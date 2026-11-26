@@ -11,6 +11,7 @@
   <nav class="menu-desktop" aria-label="Menu principal">
     <a class="nav-item" routerLink="/home" routerLinkActive="ativo">Home</a>
     <a class="nav-item" routerLink="/noticias" routerLinkActive="ativo">Notícias</a>
+    <a class="nav-item nav-vivo" routerLink="/ao-vivo" routerLinkActive="ativo">@if (aoVivoAgora) { <span class="ponto-vivo" aria-hidden="true"></span> }Ao vivo</a>
 
     <button type="button" class="nav-item" [class.ativo]="secaoAtiva('/categoria-a')" [matMenuTriggerFor]="serieAMenu">
       Categoria A <mat-icon aria-hidden="true">expand_more</mat-icon>
@@ -63,6 +64,7 @@
     <div class="grupo">
       <a class="nav-item" routerLink="/home" routerLinkActive="ativo">Home</a>
       <a class="nav-item" routerLink="/noticias" routerLinkActive="ativo">Notícias</a>
+      <a class="nav-item nav-vivo" routerLink="/ao-vivo" routerLinkActive="ativo">@if (aoVivoAgora) { <span class="ponto-vivo" aria-hidden="true"></span> }Ao vivo</a>
     </div>
     <div class="grupo">
       <span class="grupo-titulo">Categoria A</span>

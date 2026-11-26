@@ -19,6 +19,8 @@ export const routes: Routes = [
     { path: 'categoria-a/scout', data: { serie: 'A' }, loadComponent: () => import('./pages/scout/scout.component').then(m => m.ScoutComponent) },
     { path: 'categoria-b/scout', data: { serie: 'B' }, loadComponent: () => import('./pages/scout/scout.component').then(m => m.ScoutComponent) },
     { path: 'regulamento', component: RegulamentoComponent },
+    // Placar ao vivo dos jogos da noite (protótipo; ?painel=1 abre o painel do operador)
+    { path: 'ao-vivo', loadComponent: () => import('./pages/ao-vivo/ao-vivo-page.component').then(m => m.AoVivoPageComponent) },
     // Notícias do mata-mata (/noticias e /noticias/:id); o antigo /blog leva para lá
     { path: 'noticias', loadComponent: () => import('./pages/noticias/noticias.component').then(m => m.NoticiasComponent) },
     { path: 'noticias/:id', loadComponent: () => import('./pages/noticias/noticias.component').then(m => m.NoticiasComponent) },
