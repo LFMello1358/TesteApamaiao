@@ -44,6 +44,11 @@ export const TRANSMISSOES: Transmissao[] = [
     jogos: [{ categoria: 'B', hora: '20h', mandante: 'México', visitante: 'Portugal' }, { categoria: 'A', hora: '21h', mandante: 'Argentina', visitante: 'Espanha' }] },
   { data: '2026-11-25', inicio: '19:45', fim: '22:30', videoId: '81q4Au8UvfY', titulo: 'Semifinal · ida',
     jogos: [{ categoria: 'B', hora: '20h', mandante: 'Uruguai', visitante: 'Espanha' }, { categoria: 'A', hora: '21h', mandante: 'Inglaterra', visitante: 'França' }] },
+  // semifinais · volta
+  { data: '2026-12-01', inicio: '19:45', fim: '22:30', videoId: 'VId70PnzGGw', titulo: 'Semifinal · volta',
+    jogos: [{ categoria: 'B', hora: '20h', mandante: 'Portugal', visitante: 'México' }, { categoria: 'A', hora: '21h', mandante: 'Espanha', visitante: 'Argentina' }] },
+  { data: '2026-12-02', inicio: '19:45', fim: '22:30', videoId: '25XS53-bsqE', titulo: 'Semifinal · volta',
+    jogos: [{ categoria: 'B', hora: '20h', mandante: 'Espanha', visitante: 'Uruguai' }, { categoria: 'A', hora: '21h', mandante: 'França', visitante: 'Inglaterra' }] },
 ];
 
 /** Escudo de cada seleção. */

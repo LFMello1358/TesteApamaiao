@@ -176,14 +176,14 @@ export const ELENCO_SERIE_A: TimeElenco[] = [
       players: [
         { name: 'Somália', position: 'Goleiro', fouls: 8, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
         { name: 'Rodrigo Pinheiro', position: 'Zagueiro', fouls: 0, yellowCard: 0, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Victor Careca', position: 'Lateral 1', fouls: 1, yellowCard: 0, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Flavinho', position: 'Lateral 2', fouls: 1, yellowCard: 0, redCard: 0, goals: 3,suspensao: false, jogosSuspensao: 1 },
-        { name: 'Belladonna', position: 'Volante', fouls: 3, yellowCard: 1, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Rafael Almeida', position: 'Meio Campo 1', fouls: 2, yellowCard: 1, redCard: 0, goals: 9, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Victor Careca', position: 'Lateral 1', fouls: 1, yellowCard: 1, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Flavinho', position: 'Lateral 2', fouls: 1, yellowCard: 1, redCard: 0, goals: 3,suspensao: false, jogosSuspensao: 1 },
+        { name: 'Belladonna', position: 'Volante', fouls: 3, yellowCard: 2, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Rafael Almeida', position: 'Meio Campo 1', fouls: 2, yellowCard: 2, redCard: 0, goals: 9, suspensao: false, jogosSuspensao: 1 },
         { name: 'Alexandre', position: 'Meio Campo 2', fouls: 0, yellowCard: 1, redCard: 0, goals: 7, suspensao: false, jogosSuspensao: 1 },
         { name: 'Thiago Pinheiro', position: 'Atacante', fouls: 2, yellowCard: 0, redCard: 0, goals: 3, suspensao: false, jogosSuspensao: 1 },
         { name: 'Douglas', position: 'Flex 1', fouls: 1, yellowCard: 0, redCard: 0, goals: 9, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Caroço', position: 'Flex 2', fouls: 4, yellowCard: 0, redCard: 0, goals: 1, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Caroço', position: 'Flex 2', fouls: 6, yellowCard: 0, redCard: 0, goals: 1, suspensao: false, jogosSuspensao: 1 },
         { name: 'Ricardo Rego', position: 'Flex 3', fouls: 8, yellowCard: 0, redCard: 1, goals: 7, suspensao: false, jogosSuspensao: 1 }
       ],
       points: 0, games: 0, wins: 0, draws: 0, losses: 0,
@@ -213,17 +213,17 @@ export const ELENCO_SERIE_A: TimeElenco[] = [
       name: 'Espanha',
       icon: 'assets/img/espanha.png',
       players: [
-        { name: 'Lucas Milward', position: 'Goleiro', fouls: 1, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Muniz', position: 'Zagueiro', fouls: 10, yellowCard: 0, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Lucas Milward', position: 'Goleiro', fouls: 1, yellowCard: 1, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Muniz', position: 'Zagueiro', fouls: 10, yellowCard: 1, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
         { name: 'Leleco', position: 'Lateral 1', fouls: 2, yellowCard: 0, redCard: 0, goals: 11, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Guilherme Amaral', position: 'Lateral 2', fouls: 1, yellowCard: 0, redCard: 0, goals: 1, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Guilherme Amaral', position: 'Lateral 2', fouls: 1, yellowCard: 1, redCard: 0, goals: 1, suspensao: false, jogosSuspensao: 1 },
         { name: 'Leonardo Py', position: 'Volante', fouls: 3, yellowCard: 0, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Luizinho Costela', position: 'Meio Campo 1', fouls: 0, yellowCard: 1, redCard: 0, goals: 31, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Fred', position: 'Meio Campo 2', fouls: 2, yellowCard: 0, redCard: 0, goals: 7, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Luizinho Costela', position: 'Meio Campo 1', fouls: 0, yellowCard: 2, redCard: 0, goals: 31, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Fred', position: 'Meio Campo 2', fouls: 2, yellowCard: 1, redCard: 0, goals: 8, suspensao: false, jogosSuspensao: 1 },
         { name: 'Mauricio Batata', position: 'Atacante', fouls: 10, yellowCard: 0, redCard: 0, goals: 13, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Villander', position: 'Flex 1', fouls: 7, yellowCard: 0, redCard: 0, goals: 11, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Villander', position: 'Flex 1', fouls: 7, yellowCard: 1, redCard: 0, goals: 11, suspensao: false, jogosSuspensao: 1 },
         { name: 'Leco', position: 'Flex 2', fouls: 1, yellowCard: 0, redCard: 0, goals: 3, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Francisco N.', position: 'Flex 3', fouls: 0, yellowCard: 1, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 }
+        { name: 'Francisco N.', position: 'Flex 3', fouls: 0, yellowCard: 2, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 }
       ],
       points: 0, games: 0, wins: 0, draws: 0, losses: 0,
       goalsFor: 0, goalsAgainst: 0, woLosses: 0, SaldoGols: 0
@@ -386,7 +386,7 @@ export const PLACARES_MATA_MATA_SERIE_A: PlacaresMataMata = {
     },
 
     semifinais: {
-      s1: { idaA: 2, idaB: 0, voltaA: null, voltaB: null },
+      s1: { idaA: 2, idaB: 0, voltaA: 0, voltaB: 1 },
       s2: { idaA: 2, idaB: 5, voltaA: null, voltaB: null }
     },
 
@@ -439,10 +439,10 @@ export const ARTILHARIA_SERIE_A: Artilheiro[] = [
       { name: 'Thiago Rangel', goals: 9, time: 'Inglaterra', icon: 'assets/img/inglaterra.png' },
       { name: 'Artur', goals: 8, time: 'México', icon: 'assets/img/mexico.png' },
       { name: 'Bruno Pão', goals: 8, time: 'Inglaterra', icon: 'assets/img/inglaterra.png' },
+      { name: 'Fred', goals: 8, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'Alexandre', goals: 7, time: 'Argentina', icon: 'assets/img/argentina.png' },
       { name: 'Coutinho', goals: 7, time: 'México', icon: 'assets/img/mexico.png' },
       { name: 'Felix', goals: 7, time: 'Portugal', icon: 'assets/img/portugal.png' },
-      { name: 'Fred', goals: 7, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'Reseck', goals: 7, time: 'França', icon: 'assets/img/frança.png' },
       { name: 'Ricardo Rego', goals: 7, time: 'Argentina', icon: 'assets/img/argentina.png' },
       { name: 'Bernardo Filé', goals: 6, time: 'Alemanha', icon: 'assets/img/alemanha.png' },
@@ -522,7 +522,7 @@ export const GOLEIROS_SERIE_A: Goleiro[] = [
       },
       {
         name: 'Somália',
-        goalsConceded: 69,
+        goalsConceded: 70,
         time: 'Argentina',
         icon: 'assets/img/argentina.png'
       },

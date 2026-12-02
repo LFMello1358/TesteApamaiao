@@ -681,5 +681,64 @@ export const NOTICIAS: Noticia[] = [
       "🟨 Konte, Ricardinho (URU) · Cristiano Motta (ESP)",
       "Volta: Espanha × Uruguai — 02/12, 20h (Espanha tem a vantagem do empate)"
     ]
+  },
+  {
+    "id": "a-s1-volta",
+    "categoria": "A",
+    "tipo": "jogo",
+    "rodada": "Semifinal · volta",
+    "data": "2026-12-01",
+    "titulo": "Argentina na final: Espanha vence por 1 a 0, mas a vantagem da ida leva os argentinos à decisão",
+    "linhaFina": "Fred marca para a Espanha, que não consegue o segundo gol; a Argentina segura o agregado de 2 a 1 e espera França ou Inglaterra",
+    "chapeu": "Semifinal · volta",
+    "jogo": {
+      "mandante": "Espanha",
+      "visitante": "Argentina",
+      "placarMandante": 1,
+      "placarVisitante": 0
+    },
+    "corpo": [
+      "A Argentina está na final da Categoria A. Na volta da semifinal, em 1º de dezembro, perdeu para a Espanha por 1 a 0, mas os dois gols da ida fizeram a diferença: 2 a 1 no agregado e vaga garantida na decisão.",
+      "A Espanha jogou em casa e precisava de dois gols de diferença para avançar pela vantagem do empate. Fred abriu o placar e chegou a 8 gols na temporada, mas o segundo não veio. A defesa argentina, com Somália no gol, não deixou o placar mudar mais.",
+      "Foi um jogo de muito contato e de arbitragem atenta: onze amarelos, sete para a Espanha e quatro para a Argentina. O técnico argentino, Victor, também foi expulso pela arbitragem durante a partida.",
+      "A Espanha se despede de cabeça erguida, depois de uma campanha de terceira colocada e de uma semifinal disputada até o fim. Luizinho Costela termina o mata-mata com 31 gols na temporada, a cinco do líder Luiz Fellipe. E o voo do Batata Airlines no mata-mata fica remarcado para 2027: a tripulação garante que o avião está abastecido.",
+      "A Argentina espera agora o vencedor de França × Inglaterra, que decidem a outra vaga em 2 de dezembro. A final terá o primeiro jogo em 10 de dezembro e o segundo em 17 de dezembro, às 21h."
+    ],
+    "destaques": [
+      "⚽ Fred (ESP)",
+      "🟨 Lucas Milward, Muniz, Guilherme Amaral, Luizinho Costela, Fred, Villander, Francisco (ESP)",
+      "🟨 Victor Careca, Flavinho, Belladonna, Rafael Almeida (ARG)",
+      "Agregado: Argentina 2 × 1 Espanha (Argentina na final)",
+      "Final: 10/12 e 17/12, 21h"
+    ]
+  },
+  {
+    "id": "b-s1-volta",
+    "categoria": "B",
+    "tipo": "jogo",
+    "rodada": "Semifinal · volta",
+    "data": "2026-12-01",
+    "titulo": "México na final: empate por 1 a 1 com Portugal confirma a goleada da ida",
+    "linhaFina": "Serginho marca de novo e o México fecha o agregado em 5 a 1; Juneco faz o gol português",
+    "chapeu": "Semifinal · volta",
+    "jogo": {
+      "mandante": "Portugal",
+      "visitante": "México",
+      "placarMandante": 1,
+      "placarVisitante": 1
+    },
+    "corpo": [
+      "O México é finalista da Categoria B. Depois dos 4 a 0 da ida, o time empatou com Portugal por 1 a 1 na volta, em 1º de dezembro, e fechou o agregado em 5 a 1.",
+      "Portugal, que jogou em casa e precisava de uma vitória por quatro gols, marcou com Juneco, o segundo gol dele na temporada. O México respondeu com o capitão Serginho, que balançou a rede pela segunda semifinal seguida e chegou a 9 gols no ano.",
+      "Portugal se despede depois de uma campanha sólida, com a segunda melhor pontuação da primeira fase e uma classificação suada nas quartas contra a Holanda. Uma temporada para guardar com orgulho.",
+      "Para a final, o México não terá o volante Marcio Lima no primeiro jogo: ele recebeu o terceiro amarelo no mata-mata e cumpre suspensão. O adversário sai de Espanha × Uruguai, em 2 de dezembro. A decisão começa em 10 de dezembro, às 20h, e o segundo jogo é em 16 de dezembro."
+    ],
+    "destaques": [
+      "⚽ Juneco (POR)",
+      "⚽ Serginho (MEX)",
+      "🟨 Marcio Lima (MEX) — suspenso no 1º jogo da final",
+      "Agregado: México 5 × 1 Portugal (México na final)",
+      "Final: 10/12 e 16/12"
+    ]
   }
 ];

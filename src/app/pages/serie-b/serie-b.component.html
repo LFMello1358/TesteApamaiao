@@ -242,8 +242,8 @@
           </div>
 
           <div class="mata-datas">
-            <span>1º JOGO: 10/12/2026 • 20:00@if (confrontoFinal.timeA) { • mando: {{ confrontoFinal.timeA.name }}}</span>
-            <span>2º JOGO: 16/12/2026 • 21:00@if (confrontoFinal.timeB) { • mando: {{ confrontoFinal.timeB.name }}}</span>
+            <span>1º JOGO: 10/12/2026 • 20:00@if (confrontoFinal.timeA && confrontoFinal.timeB) { • mando: {{ confrontoFinal.timeA.name }}}</span>
+            <span>2º JOGO: 16/12/2026 • 21:00@if (confrontoFinal.timeA && confrontoFinal.timeB) { • mando: {{ confrontoFinal.timeB.name }}}</span>
           </div>
 
           <div class="mata-status">
