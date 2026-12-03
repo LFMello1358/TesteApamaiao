@@ -97,6 +97,35 @@
           </article>
         }
 
+        @if (outro(); as o) {
+          @if (o.p.status === 'encerrado') {
+            <section class="resultado" [attr.aria-label]="'Resultado final da Categoria ' + o.cat">
+              <div class="res-topo">
+                <span class="res-tag">Fim de jogo · Categoria {{ o.cat }}</span>
+                <button type="button" class="res-ver" (click)="escolher(o.cat)">Ver jogo</button>
+              </div>
+              <div class="res-placar">
+                <span class="res-time"><img [src]="escudos[o.jogo.mandante]" alt="" />{{ o.jogo.mandante }}</span>
+                <b>{{ o.p.mandante }}–{{ o.p.visitante }}</b>
+                <span class="res-time dir">{{ o.jogo.visitante }}<img [src]="escudos[o.jogo.visitante]" alt="" /></span>
+              </div>
+              @if ((o.p.gols ?? []).length) {
+                <div class="res-autores">
+                  <ul>
+                    @for (g of golsDoLado(o.p, 'mandante'); track $index) { <li>⚽ {{ g.jogador || 'Gol' }} <small>{{ g.minuto }}</small></li> }
+                  </ul>
+                  <ul class="dir">
+                    @for (g of golsDoLado(o.p, 'visitante'); track $index) { <li>{{ g.jogador || 'Gol' }} <small>{{ g.minuto }}</small> ⚽</li> }
+                  </ul>
+                </div>
+              }
+              @if (o.ida; as ida) {
+                <p class="res-agregado">Agregado: {{ o.jogo.mandante }} {{ ida.mandante + o.p.mandante }}–{{ ida.visitante + o.p.visitante }} {{ o.jogo.visitante }}</p>
+              }
+            </section>
+          }
+        }
+
         <nav class="links" aria-label="Mais">
           <a [href]="link(t)" target="_blank" rel="noopener">Assistir no YouTube<span class="sr-only"> (abre em nova aba)</span></a>
           <a routerLink="/noticias">Notícias do mata-mata</a>
