@@ -740,5 +740,118 @@ export const NOTICIAS: Noticia[] = [
       "Agregado: México 5 × 1 Portugal (México na final)",
       "Final: 10/12 e 16/12"
     ]
+  },
+  {
+    "id": "a-s2-volta",
+    "categoria": "A",
+    "tipo": "jogo",
+    "rodada": "Semifinal · volta",
+    "data": "2026-12-02",
+    "titulo": "França na final: Topiquinho faz dois, vitória por 3 a 1 e agregado de 8 a 3 sobre a Inglaterra",
+    "linhaFina": "Xingu também marca; Thiago Rangel desconta e vence o duelo particular com o Rei desta vez",
+    "chapeu": "Semifinal · volta",
+    "jogo": {
+      "mandante": "França",
+      "visitante": "Inglaterra",
+      "placarMandante": 3,
+      "placarVisitante": 1
+    },
+    "corpo": [
+      "A França confirmou em casa o que tinha construído na ida. Em 2 de dezembro, venceu a Inglaterra por 3 a 1, fechou o agregado em 8 a 3 e vai disputar a final da Categoria A contra a Argentina.",
+      "Desta vez o protagonista não foi o Rei. Topiquinho marcou duas vezes, chegou a 22 gols na temporada e se firmou como o segundo nome do ataque francês. Xingu completou a conta com o quinto gol dele no ano.",
+      "E o duelo particular da semana, aquele que movimentou os grupos de WhatsApp? Na ida, deu Rei 3 × 1 Thiago Rangel. Na volta, Thiago Rangel marcou, chegou a 10 gols, e o Luiz Fellipe passou em branco. No agregado das provocações, Sua Majestade ainda leva vantagem, mas Thiago saiu de campo com o direito de responder no grupo.",
+      "A Inglaterra se despede com a cabeça erguida. Oitava colocada na primeira fase, derrubou o líder Uruguai nas quartas e chegou à semifinal sob o comando do estrategista Super Pão. Igor Natário levou amarelo.",
+      "A final da Categoria A começa em 10 de dezembro, às 21h, na casa da Argentina. O segundo jogo é em 17 de dezembro, com mando francês e a vantagem do empate para a França, melhor colocada na primeira fase."
+    ],
+    "destaques": [
+      "⚽ Topiquinho (FRA) — 2 gols",
+      "⚽ Xingu (FRA)",
+      "⚽ Thiago Rangel (ING)",
+      "🟨 Igor Natário (ING)",
+      "Agregado: França 8 × 3 Inglaterra (França na final)",
+      "Final: Argentina × França — 10/12 e 17/12, 21h"
+    ]
+  },
+  {
+    "id": "b-s2-volta",
+    "categoria": "B",
+    "tipo": "jogo",
+    "rodada": "Semifinal · volta",
+    "data": "2026-12-02",
+    "titulo": "Igor Brasil decide: Espanha vence o Uruguai por 2 a 1 e vai à final pela vantagem do empate",
+    "linhaFina": "A líder da Categoria B devolve a derrota da ida, empata o agregado em 2 a 2 e enfrenta o México na decisão",
+    "chapeu": "Semifinal · volta",
+    "jogo": {
+      "mandante": "Espanha",
+      "visitante": "Uruguai",
+      "placarMandante": 2,
+      "placarVisitante": 1
+    },
+    "corpo": [
+      "A Espanha precisava vencer por qualquer placar e venceu. Em 2 de dezembro, bateu o Uruguai por 2 a 1, igualou o agregado em 2 a 2 e garantiu a vaga na final da Categoria B pela vantagem do empate, prêmio da melhor campanha da primeira fase.",
+      "O nome da noite foi Igor Brasil. Ele marcou os dois gols espanhóis e chegou a 21 na temporada, logo atrás de Latini, que tem 22. Latini e Bazhuni deixaram o jogo machucados, e a torcida espanhola agora torce pela recuperação dos dois para a decisão.",
+      "O Uruguai vendeu caro a eliminação. Venceu a ida por 1 a 0, marcou de novo na volta com França, que chegou a 13 gols no ano, e ficou a um gol de levar a disputa para o lado uruguaio. Uma semifinal para guardar com orgulho.",
+      "A final da Categoria B começa em 10 de dezembro, às 20h, na casa do México. O segundo jogo é em 16 de dezembro, com mando espanhol e a vantagem do empate para a Espanha. O México não terá Marcio Lima no primeiro jogo, por suspensão."
+    ],
+    "destaques": [
+      "⚽ Igor Brasil (ESP) — 2 gols",
+      "⚽ França (URU)",
+      "Agregado: Espanha 2 × 2 Uruguai (Espanha na final pela vantagem do empate)",
+      "Final: México × Espanha — 10/12 (20h) e 16/12"
+    ]
+  },
+  {
+    "id": "a-final-previa",
+    "categoria": "A",
+    "tipo": "panorama",
+    "rodada": "Final",
+    "data": "2026-12-03",
+    "titulo": "A final dos meias contra o Rei: Alexandre e Rafael Almeida desafiam Topiquinho e Luiz Fellipe",
+    "linhaFina": "A Argentina chega com a dupla que decidiu a semifinal; a França, com 58 gols somados entre o Caça-Rato e Topiquinho. Primeiro jogo em 10 de dezembro",
+    "chapeu": "Final · Categoria A",
+    "jogo": null,
+    "corpo": [
+      "Está definida a decisão da Categoria A: Argentina × França. E, como toda final que se preze, ela tem duelos escritos antes mesmo do apito. De um lado, Alexandre e Rafael Almeida, os meias que colocaram a Argentina na final. Do outro, Topiquinho e Luiz Fellipe, a dupla que fez da França o ataque mais temido do mata-mata.",
+      "Os números do lado francês impressionam. O Rei, Luiz Fellipe, o Caça-Rato, tem 36 gols na temporada, sete deles no mata-mata, com dois hat-tricks seguidos. Topiquinho vem logo atrás no time, com 22, e acabou de marcar dois na volta da semifinal. Juntos, somam 58 gols em 2026.",
+      "A Argentina responde com outro tipo de argumento: decisão. Rafael Almeida (9 gols no ano) e Alexandre (7) marcaram os dois gols da ida da semifinal contra a Espanha, em menos de dez minutos, e foram esses dois gols que levaram o time à final. Rafael também marcou nas quartas, contra a Alemanha.",
+      "E tem um detalhe que o torcedor argentino gosta de lembrar: no último encontro entre os dois na primeira fase, em 31 de agosto, a Argentina venceu por 4 a 0, com gols de Alexandre e de Rafael Almeida. A França, por sua vez, tem o 7 a 2 de março, com dois do Caça-Rato, e o 1 a 1 de maio, com gol de Topiquinho. No ano, é uma vitória para cada lado e um empate.",
+      "O primeiro jogo é em 10 de dezembro, às 21h, com mando argentino. O segundo, em 17 de dezembro, é na casa da França, que tem a vantagem do empate no agregado por ter terminado a primeira fase em segundo lugar. A Argentina, quinta colocada, precisa vencer no placar somado.",
+      "Para a Argentina, uma atenção extra: Rafael Almeida e Belladonna têm dois amarelos no mata-mata e, com o terceiro, ficam fora do jogo seguinte. Para a França, a pergunta é outra: quantos gols cabem no Rei em uma final?"
+    ],
+    "destaques": [
+      "👑 Luiz Fellipe (FRA) — 36 gols no ano, 7 no mata-mata",
+      "⚽ Topiquinho (FRA) — 22 gols",
+      "⚽ Rafael Almeida (ARG) — 9 gols · Alexandre (ARG) — 7 gols",
+      "Confrontos em 2026: França 7 × 2 · 1 × 1 · Argentina 4 × 0",
+      "1º jogo: Argentina × França — 10/12, 21h",
+      "2º jogo: França × Argentina — 17/12, 21h (França tem a vantagem do empate)"
+    ]
+  },
+  {
+    "id": "b-final-previa",
+    "categoria": "B",
+    "tipo": "panorama",
+    "rodada": "Final",
+    "data": "2026-12-03",
+    "titulo": "Quatro contra quatro: Igor Brasil, Latini, Cristiano Motta e Xingu desafiam Léo Barbosa, Maguila, Serginho e Felipe",
+    "linhaFina": "A final da Categoria B tem duelo em todos os setores: o trio de ataque espanhol e o goleiro menos vazado do ano contra o miolo do México e o seu paredão. Primeiro jogo em 10 de dezembro",
+    "chapeu": "Final · Categoria B",
+    "jogo": null,
+    "corpo": [
+      "A final da Categoria B, México × Espanha, vai ser decidida por oito nomes. De um lado, Igor Brasil, Latini, Cristiano Motta e o goleiro Xingu. Do outro, Léo Barbosa, Maguila, Serginho e o goleiro Felipe. Quem vencer esses duelos leva a taça.",
+      "O ataque espanhol assusta só de ler os números. Latini, vice-artilheiro da categoria, tem 22 gols. Igor Brasil soma 21 e decidiu a semifinal com dois. Cristiano Motta tem 14. São 57 gols de um trio só, um ritmo que explica por que a Espanha terminou a primeira fase na liderança, com 81 pontos.",
+      "Lá atrás está o outro trunfo: Xingu. O goleiro espanhol sofreu só 30 gols em todo o ano e é o menos vazado da Categoria B. Para chegar à taça, o México vai precisar encontrar espaço onde quase ninguém encontrou.",
+      "O México chega com um quarteto que cresceu no mata-mata. Maguila tem 12 gols no ano. Serginho, o capitão, marcou nos dois jogos contra Portugal e chegou a 9. Léo Barbosa, com 5, deixou o dele na goleada da ida da semifinal. E no gol está Felipe, que fechou a ida contra Portugal sem sofrer gol e terminou a semifinal com apenas um gol tomado em dois jogos.",
+      "O México também tem a memória a seu favor: em 27 de março, venceu a Espanha por 2 a 0. No ano, os dois ainda empataram em 2 a 2 em junho, e a Espanha venceu por 2 a 0 em setembro.",
+      "O primeiro jogo é em 10 de dezembro, às 20h, com mando mexicano e sem Marcio Lima, suspenso. O segundo, em 16 de dezembro, é na casa da Espanha, que tem a vantagem do empate no agregado. O México precisa vencer no placar somado."
+    ],
+    "destaques": [
+      "⚽ Latini (ESP) — 22 gols · Igor Brasil — 21 · Cristiano Motta — 14",
+      "🧤 Xingu (ESP) — 30 gols sofridos, o menos vazado da categoria",
+      "⚽ Maguila (MEX) — 12 gols · Serginho — 9 · Léo Barbosa — 5",
+      "🧤 Felipe (MEX) — 1 gol sofrido na semifinal",
+      "Confrontos em 2026: México 2 × 0 · 2 × 2 · Espanha 2 × 0",
+      "1º jogo: México × Espanha — 10/12, 20h · 2º jogo: 16/12 (Espanha tem a vantagem do empate)"
+    ]
   }
 ];

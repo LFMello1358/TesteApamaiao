@@ -1199,3 +1199,48 @@ h3 {
   img { filter: grayscale(1); opacity: 0.55; }
   strong { opacity: 0.6; }
 }
+
+/* ==================================================
+   FOCO NA FINAL: final em destaque, 3º lugar compacto,
+   semifinais e quartas recolhidas em "Caminho até a final"
+================================================== */
+.mata-fase-final {
+  > h3 { color: #b6f09c; font-size: 16px; letter-spacing: 1px; text-align: center; border-bottom: 0; }
+  .mata-jogo-final {
+    padding: 22px 18px;
+    font-size: 13px;
+    border-width: 2px;
+    background: radial-gradient(120% 90% at 50% 0%, rgba(47, 163, 107, 0.35), transparent 60%),
+      linear-gradient(160deg, rgba(23, 87, 57, 0.45), rgba(0, 0, 0, 0.35));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    .mata-cabecalho { font-size: 12px; letter-spacing: 1px; }
+    .mata-equipe img { width: 68px; height: 68px; }
+    .mata-equipe strong { font-size: 16px; }
+    .mata-placar-linha strong { font-size: 22px; }
+    .mata-datas { font-size: 12px; }
+  }
+}
+.mata-fase-terceiro {
+  opacity: 0.9;
+  > h3 { font-size: 12px; }
+}
+.mata-caminho {
+  width: 100%;
+  margin: 6px 0 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+  > summary {
+    min-height: 48px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; list-style: none;
+    color: rgba(255, 255, 255, 0.85); font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: '▾'; transition: transform 0.15s ease; }
+    &:hover { color: #fff; }
+    &:focus-visible { outline: 2px solid #b6f09c; outline-offset: 2px; border-radius: 12px; }
+  }
+  &[open] > summary::after { transform: rotate(180deg); }
+  &[open] { padding: 0 14px 6px; }
+  .mata-fase { margin-top: 10px; }
+}

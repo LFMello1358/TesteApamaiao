@@ -18,162 +18,10 @@
     <h2>FASE FINAL — MATA-MATA</h2>
     <p class="mata-descricao">Campeonato 2026</p>
 
-    <!-- QUARTAS DE FINAL -->
-    <section class="mata-fase">
-
-      <h3>QUARTAS DE FINAL</h3>
-
-      <div class="mata-lista">
-
-        @for (jogo of confrontosQuartas; track $index; let i = $index) {
-          <div class="mata-jogo"
-            >
-            <div class="mata-cabecalho">
-              CONFRONTO {{ i + 1 }}
-            </div>
-            <div class="mata-duelo">
-              <!-- TIME DA ESQUERDA -->
-              <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeA">
-                @if (jogo.timeA?.icon) {
-                  <img
-                    [src]="$safeNavigationMigration(jogo.timeA?.icon)"
-                    [alt]="$safeNavigationMigration(jogo.timeA?.name)"
-                    />
-                }
-                <strong>{{ jogo.timeA?.name || 'A definir' }}</strong>
-              </div>
-              <!-- PLACARES NO CENTRO -->
-              <div class="mata-placares">
-                <div class="mata-placar-linha">
-                  <small>IDA</small>
-                  <strong>
-                    {{ jogo.placar.idaA ?? '-' }}
-                    <span>X</span>
-                    {{ jogo.placar.idaB ?? '-' }}
-                  </strong>
-                </div>
-                <div class="mata-placar-linha">
-                  <small>VOLTA</small>
-                  <strong>
-                    {{ jogo.placar.voltaA ?? '-' }}
-                    <span>X</span>
-                    {{ jogo.placar.voltaB ?? '-' }}
-                  </strong>
-                </div>
-                @if (jogo.completo) {
-                  <div class="mata-agregado">
-                    AGREGADO:
-                    {{ jogo.totalA }} X {{ jogo.totalB }}
-                  </div>
-                }
-              </div>
-              <!-- TIME DA DIREITA -->
-              <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeB">
-                @if (jogo.timeB?.icon) {
-                  <img
-                    [src]="$safeNavigationMigration(jogo.timeB?.icon)"
-                    [alt]="$safeNavigationMigration(jogo.timeB?.name)"
-                    />
-                }
-                <strong>{{ jogo.timeB?.name || 'A definir' }}</strong>
-              </div>
-            </div>
-            <div class="mata-datas">
-              <span>IDA: {{ jogo.dataIda }} • 21:00</span>
-              <span>VOLTA: {{ jogo.dataVolta }} • 21:00</span>
-            </div>
-            <div class="mata-status">
-              {{ jogo.status }}
-            </div>
-            @if (jogo.timeA && jogo.timeB) {
-              <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'quartas', confronto: i }">Estatísticas →</a>
-            }
-          </div>
-        }
-
-      </div>
-    </section>
-
-    <!-- SEMIFINAIS -->
-    <section class="mata-fase">
-
-      <h3>SEMIFINAIS</h3>
-
-      <div class="mata-lista">
-
-        @for (jogo of confrontosSemifinais; track $index; let i = $index) {
-          <div class="mata-jogo"
-            >
-            <div class="mata-cabecalho">
-              SEMIFINAL {{ i + 1 }}
-              @if (i === 1) {
-                <span>• MELHOR COLOCADO</span>
-              }
-            </div>
-            <div class="mata-duelo">
-              <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeA">
-                @if (jogo.timeA?.icon) {
-                  <img
-                    [src]="$safeNavigationMigration(jogo.timeA?.icon)"
-                    [alt]="$safeNavigationMigration(jogo.timeA?.name)"
-                    />
-                }
-                <strong>{{ jogo.timeA?.name || 'A definir' }}</strong>
-              </div>
-              <div class="mata-placares">
-                <div class="mata-placar-linha">
-                  <small>IDA</small>
-                  <strong>
-                    {{ jogo.placar.idaA ?? '-' }}
-                    <span>X</span>
-                    {{ jogo.placar.idaB ?? '-' }}
-                  </strong>
-                </div>
-                <div class="mata-placar-linha">
-                  <small>VOLTA</small>
-                  <strong>
-                    {{ jogo.placar.voltaA ?? '-' }}
-                    <span>X</span>
-                    {{ jogo.placar.voltaB ?? '-' }}
-                  </strong>
-                </div>
-                @if (jogo.completo) {
-                  <div class="mata-agregado">
-                    AGREGADO:
-                    {{ jogo.totalA }} X {{ jogo.totalB }}
-                  </div>
-                }
-              </div>
-              <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeB">
-                @if (jogo.timeB?.icon) {
-                  <img
-                    [src]="$safeNavigationMigration(jogo.timeB?.icon)"
-                    [alt]="$safeNavigationMigration(jogo.timeB?.name)"
-                    />
-                }
-                <strong>{{ jogo.timeB?.name || 'A definir' }}</strong>
-              </div>
-            </div>
-            <div class="mata-datas">
-              <span>IDA: {{ jogo.dataIda }} • 21:00@if (jogo.timeA) { • mando: {{ jogo.timeA.name }}}</span>
-              <span>VOLTA: {{ jogo.dataVolta }} • 21:00@if (jogo.timeB) { • mando: {{ jogo.timeB.name }}}</span>
-            </div>
-            <div class="mata-status">
-              {{ jogo.status }}
-            </div>
-            @if (jogo.timeA && jogo.timeB) {
-              <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'semifinais', confronto: i }">Estatísticas →</a>
-            }
-          </div>
-        }
-
-      </div>
-    </section>
-
     <!-- GRANDE FINAL -->
-    <section class="mata-fase">
+    <section class="mata-fase mata-fase-final">
 
-      <h3>GRANDE FINAL</h3>
+      <h3>🏆 GRANDE FINAL</h3>
 
       <div class="mata-lista">
 
@@ -258,7 +106,7 @@
     </section>
 
     <!-- TERCEIRO LUGAR -->
-    <section class="mata-fase">
+    <section class="mata-fase mata-fase-terceiro">
 
       <h3>DISPUTA DE 3º LUGAR</h3>
 
@@ -323,6 +171,164 @@
 
       </div>
     </section>
+
+    <!-- CAMINHO ATÉ A FINAL: semifinais e quartas recolhidas -->
+    <details class="mata-caminho">
+      <summary>Caminho até a final · semifinais e quartas</summary>
+
+    <!-- SEMIFINAIS -->
+    <section class="mata-fase">
+
+      <h3>SEMIFINAIS</h3>
+
+      <div class="mata-lista">
+
+        @for (jogo of confrontosSemifinais; track $index; let i = $index) {
+          <div class="mata-jogo"
+            >
+            <div class="mata-cabecalho">
+              SEMIFINAL {{ i + 1 }}
+              @if (i === 1) {
+                <span>• MELHOR COLOCADO</span>
+              }
+            </div>
+            <div class="mata-duelo">
+              <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeA">
+                @if (jogo.timeA?.icon) {
+                  <img
+                    [src]="$safeNavigationMigration(jogo.timeA?.icon)"
+                    [alt]="$safeNavigationMigration(jogo.timeA?.name)"
+                    />
+                }
+                <strong>{{ jogo.timeA?.name || 'A definir' }}</strong>
+              </div>
+              <div class="mata-placares">
+                <div class="mata-placar-linha">
+                  <small>IDA</small>
+                  <strong>
+                    {{ jogo.placar.idaA ?? '-' }}
+                    <span>X</span>
+                    {{ jogo.placar.idaB ?? '-' }}
+                  </strong>
+                </div>
+                <div class="mata-placar-linha">
+                  <small>VOLTA</small>
+                  <strong>
+                    {{ jogo.placar.voltaA ?? '-' }}
+                    <span>X</span>
+                    {{ jogo.placar.voltaB ?? '-' }}
+                  </strong>
+                </div>
+                @if (jogo.completo) {
+                  <div class="mata-agregado">
+                    AGREGADO:
+                    {{ jogo.totalA }} X {{ jogo.totalB }}
+                  </div>
+                }
+              </div>
+              <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeB">
+                @if (jogo.timeB?.icon) {
+                  <img
+                    [src]="$safeNavigationMigration(jogo.timeB?.icon)"
+                    [alt]="$safeNavigationMigration(jogo.timeB?.name)"
+                    />
+                }
+                <strong>{{ jogo.timeB?.name || 'A definir' }}</strong>
+              </div>
+            </div>
+            <div class="mata-datas">
+              <span>IDA: {{ jogo.dataIda }} • 21:00@if (jogo.timeA) { • mando: {{ jogo.timeA.name }}}</span>
+              <span>VOLTA: {{ jogo.dataVolta }} • 21:00@if (jogo.timeB) { • mando: {{ jogo.timeB.name }}}</span>
+            </div>
+            <div class="mata-status">
+              {{ jogo.status }}
+            </div>
+            @if (jogo.timeA && jogo.timeB) {
+              <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'semifinais', confronto: i }">Estatísticas →</a>
+            }
+          </div>
+        }
+
+      </div>
+    </section>
+
+    <!-- QUARTAS DE FINAL -->
+    <section class="mata-fase">
+
+      <h3>QUARTAS DE FINAL</h3>
+
+      <div class="mata-lista">
+
+        @for (jogo of confrontosQuartas; track $index; let i = $index) {
+          <div class="mata-jogo"
+            >
+            <div class="mata-cabecalho">
+              CONFRONTO {{ i + 1 }}
+            </div>
+            <div class="mata-duelo">
+              <!-- TIME DA ESQUERDA -->
+              <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeA">
+                @if (jogo.timeA?.icon) {
+                  <img
+                    [src]="$safeNavigationMigration(jogo.timeA?.icon)"
+                    [alt]="$safeNavigationMigration(jogo.timeA?.name)"
+                    />
+                }
+                <strong>{{ jogo.timeA?.name || 'A definir' }}</strong>
+              </div>
+              <!-- PLACARES NO CENTRO -->
+              <div class="mata-placares">
+                <div class="mata-placar-linha">
+                  <small>IDA</small>
+                  <strong>
+                    {{ jogo.placar.idaA ?? '-' }}
+                    <span>X</span>
+                    {{ jogo.placar.idaB ?? '-' }}
+                  </strong>
+                </div>
+                <div class="mata-placar-linha">
+                  <small>VOLTA</small>
+                  <strong>
+                    {{ jogo.placar.voltaA ?? '-' }}
+                    <span>X</span>
+                    {{ jogo.placar.voltaB ?? '-' }}
+                  </strong>
+                </div>
+                @if (jogo.completo) {
+                  <div class="mata-agregado">
+                    AGREGADO:
+                    {{ jogo.totalA }} X {{ jogo.totalB }}
+                  </div>
+                }
+              </div>
+              <!-- TIME DA DIREITA -->
+              <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeB">
+                @if (jogo.timeB?.icon) {
+                  <img
+                    [src]="$safeNavigationMigration(jogo.timeB?.icon)"
+                    [alt]="$safeNavigationMigration(jogo.timeB?.name)"
+                    />
+                }
+                <strong>{{ jogo.timeB?.name || 'A definir' }}</strong>
+              </div>
+            </div>
+            <div class="mata-datas">
+              <span>IDA: {{ jogo.dataIda }} • 21:00</span>
+              <span>VOLTA: {{ jogo.dataVolta }} • 21:00</span>
+            </div>
+            <div class="mata-status">
+              {{ jogo.status }}
+            </div>
+            @if (jogo.timeA && jogo.timeB) {
+              <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'quartas', confronto: i }">Estatísticas →</a>
+            }
+          </div>
+        }
+
+      </div>
+    </section>
+
+    </details>
 
   </div>
 
