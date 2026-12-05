@@ -440,6 +440,16 @@ export function quemMaisMarcouContra(jogos: SumulaDoJogo[], time: string, limite
   return somarMarcadores(jogos, (j, g) => (j.mandante === time || j.visitante === time) && g.time !== time).slice(0, limite);
 }
 
+/** Quem marcou pelo `time` nas súmulas (gols por jogador, sem gol contra). */
+export function marcadoresDoTime(jogos: SumulaDoJogo[], time: string, limite = 3): Marcador[] {
+  return somarMarcadores(jogos, (j, g) => (j.mandante === time || j.visitante === time) && g.time === time).slice(0, limite);
+}
+
+/** Artilharia da categoria somada das súmulas (gols por jogador, sem gol contra). */
+export function artilhariaDasSumulas(jogos: SumulaDoJogo[], limite = 10): Marcador[] {
+  return somarMarcadores(jogos, () => true).slice(0, limite);
+}
+
 /** Maiores atuações individuais (mais gols num único jogo). */
 export function maioresAtuacoes(jogos: SumulaDoJogo[], limite = 5): { jogador: string; time: string; gols: number; jogo: SumulaDoJogo }[] {
   return jogos.flatMap(j => j.gols.filter(g => !g.contra).map(g => ({ jogador: g.jogador, time: g.time, gols: g.gols, jogo: j })))

@@ -1,0 +1,231 @@
+<app-subnav-categoria [serie]="serie" atual="times" />
+
+@if (time(); as t) {
+  <div class="tp" [style.--c1]="t.cores[0] || null" [style.--c2]="t.cores[1] || null">
+    <!-- CAPA DO TIME -->
+    <header class="capa">
+      <div class="wrap capa-int">
+        <nav class="migalha" aria-label="Você está em">
+          <a [routerLink]="base" [queryParams]="{ aba: 'times' }">Categoria {{ serie }} · Times</a>
+        </nav>
+        <div class="capa-grade">
+          <img class="capa-escudo" [src]="t.escudo" alt="" width="200" height="200" decoding="async" />
+          <div class="capa-txt">
+            <p class="capa-selo">Categoria {{ serie }} · APAMAIÃO {{ d.temporada }}</p>
+            <h1>{{ t.nome }}</h1>
+            @if (resultadoMata(); as r) { <p class="capa-titulo">{{ r }}</p> }
+            <ul class="capa-nums" aria-label="Resumo">
+              <li><b class="num-display">{{ d.iniciada && geral() ? geral()!.pos + 'º' : '–' }}</b><span>na geral</span></li>
+              <li><b class="num-display">{{ geral()?.t?.points ?? 0 }}</b><span>pontos</span></li>
+              <li><b class="num-display">{{ jogos().length }}</b><span>jogos na fase</span></li>
+            </ul>
+          </div>
+          @if (uniformeM() || uniformeV()) {
+            <figure class="uniformes">
+              <div class="un-par">
+                @if (uniformeM()) { <div class="un"><span class="un-img" [style]="uniformeM()" role="img" [attr.aria-label]="'Uniforme mandante do ' + t.nome"></span><small>Mandante</small></div> }
+                @if (uniformeV()) { <div class="un"><span class="un-img" [style]="uniformeV()" role="img" [attr.aria-label]="'Uniforme visitante do ' + t.nome"></span><small>Visitante</small></div> }
+              </div>
+              <figcaption class="sr-only">Arte oficial dos uniformes 2027</figcaption>
+            </figure>
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap corpo">
+      @if (d.aviso) {
+        <p class="aviso" role="note">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span>{{ d.aviso }}</span>
+        </p>
+      }
+
+      <div class="duas">
+        <!-- PRÓXIMO JOGO + FORMA -->
+        <section class="bloco" aria-labelledby="tp-prox">
+          <h2 id="tp-prox">Próximo jogo</h2>
+          @if (proximo(); as p) {
+            <app-jogo-cartao [jogo]="p" [serie]="serie" [grande]="true" />
+          } @else {
+            <p class="vazio">Sem jogo marcado no momento.</p>
+          }
+          @if (forma().length) {
+            <div class="forma">
+              <h3>Últimos jogos</h3>
+              <ol class="forma-lista">
+                @for (f of forma(); track f.data) {
+                  <li [class]="'r-' + f.r" [title]="resExtenso[f.r] + ' ' + f.gp + ' a ' + f.gc + ' contra ' + f.adv">
+                    <span aria-hidden="true">{{ f.r }}</span>
+                    <span class="sr-only">{{ resExtenso[f.r] }}, {{ f.gp }} a {{ f.gc }} contra {{ f.adv }}</span>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        </section>
+
+        <!-- CAMPANHA -->
+        <section class="bloco" aria-labelledby="tp-camp">
+          <h2 id="tp-camp">Campanha</h2>
+          <div class="tabela-rola" tabindex="0" role="region" aria-label="Campanha por turno (role para o lado para ver todas as colunas)">
+            <table class="camp">
+              <caption class="sr-only">Campanha do {{ t.nome }} na fase de classificação, por turno e no total</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Fase</th>
+                  <th scope="col"><abbr title="Posição">Pos</abbr></th>
+                  <th scope="col"><abbr title="Pontos">P</abbr></th>
+                  <th scope="col"><abbr title="Jogos">J</abbr></th>
+                  <th scope="col"><abbr title="Vitórias">V</abbr></th>
+                  <th scope="col"><abbr title="Empates">E</abbr></th>
+                  <th scope="col"><abbr title="Derrotas">D</abbr></th>
+                  <th scope="col"><abbr title="Gols pró">GP</abbr></th>
+                  <th scope="col"><abbr title="Gols contra">GC</abbr></th>
+                  <th scope="col"><abbr title="Saldo de gols">SG</abbr></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of porTurno(); track r.rotulo) {
+                  <tr>
+                    <th scope="row">{{ r.rotulo }}</th>
+                    <td>{{ r.t && d.iniciada ? r.pos + 'º' : '–' }}</td>
+                    <td class="pts">{{ r.t?.points ?? 0 }}</td>
+                    <td>{{ r.t?.games ?? 0 }}</td><td>{{ r.t?.wins ?? 0 }}</td><td>{{ r.t?.draws ?? 0 }}</td><td>{{ r.t?.losses ?? 0 }}</td>
+                    <td>{{ r.t?.goalsFor ?? 0 }}</td><td>{{ r.t?.goalsAgainst ?? 0 }}</td><td>{{ sinal(r.t?.SaldoGols ?? 0) }}</td>
+                  </tr>
+                }
+                @if (geral(); as g) {
+                  <tr class="total">
+                    <th scope="row">Geral</th>
+                    <td>{{ d.iniciada ? g.pos + 'º' : '–' }}</td>
+                    <td class="pts">{{ g.t.points }}</td>
+                    <td>{{ g.t.games }}</td><td>{{ g.t.wins }}</td><td>{{ g.t.draws }}</td><td>{{ g.t.losses }}</td>
+                    <td>{{ g.t.goalsFor }}</td><td>{{ g.t.goalsAgainst }}</td><td>{{ sinal(g.t.SaldoGols) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">{{ mandos().casa }} jogos como mandante e {{ mandos().fora }} como visitante na fase de classificação.</p>
+          <a class="btn btn-s cal-link" [routerLink]="base" [queryParams]="{ aba: 'jogos', time: t.slug }">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Ver calendário do time
+          </a>
+        </section>
+      </div>
+
+      <app-scout-time class="bloco" [serie]="serie" [time]="t.slug" />
+
+      <!-- MATA-MATA -->
+      <section class="bloco" aria-labelledby="tp-mata">
+        <h2 id="tp-mata">Mata-mata</h2>
+        @if (confrontos().length) {
+          <div class="mata-lista">
+            @for (c of confrontos(); track c.fase + c.indice) {
+              <app-confronto-cartao [confronto]="c" [serie]="serie" [nivel]="3" [grande]="c.fase === 'final'" />
+            }
+          </div>
+          @if (noTerceiro()) { <p class="nota">Disputa o 3º lugar em jogo único: {{ d.terceiro.status }}.</p> }
+        } @else if (d.quartas[0].timeA) {
+          <p class="vazio">Não se classificou entre os 8 primeiros.</p>
+        } @else {
+          <p class="vazio">O mata-mata começa depois da fase de classificação: vão os 8 primeiros da geral.</p>
+        }
+      </section>
+
+      <!-- JOGOS -->
+      <section class="bloco" aria-labelledby="tp-jogos">
+        <div class="cab-link">
+          <h2 id="tp-jogos">Jogos</h2>
+          <a class="link-cal" [routerLink]="base" [queryParams]="{ aba: 'jogos', time: t.slug }">Calendário, copiar lista e salvar na agenda <span aria-hidden="true">→</span></a>
+        </div>
+        @for (g of jogosPorTurno(); track g.turno) {
+          <details class="turno" [open]="g.turno === (proximo()?.turno ?? 1)">
+            <summary><span>{{ g.turno }}º turno</span> <small>{{ g.jogos.length }} jogos</small></summary>
+            <ul class="jogos">
+              @for (j of g.jogos; track j.data + j.mandante) {
+                <li><app-jogo-cartao [jogo]="j" [serie]="serie" /></li>
+              }
+            </ul>
+          </details>
+        } @empty {
+          <p class="vazio">Nenhum jogo na tabela ainda.</p>
+        }
+        @if (jogosMata().length) {
+          <h3 class="sub">Jogos do mata-mata</h3>
+          <ul class="jogos">
+            @for (j of jogosMata(); track j.data + j.mandante) { <li><app-jogo-cartao [jogo]="j" [serie]="serie" /></li> }
+          </ul>
+        }
+      </section>
+
+      <div class="duas">
+        <!-- ELENCO -->
+        <section class="bloco" aria-labelledby="tp-elenco">
+          <h2 id="tp-elenco">Elenco</h2>
+          @if (elenco().length) {
+            <table class="lista">
+              <caption class="sr-only">Elenco do {{ t.nome }}: posição, gols e cartões</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Jogador</th>
+                  <th scope="col"><abbr title="Gols">G</abbr></th>
+                  <th scope="col"><abbr title="Cartões amarelos">CA</abbr></th>
+                  <th scope="col"><abbr title="Cartões vermelhos">CV</abbr></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of goleiros().concat(linha()); track p.name) {
+                  <tr>
+                    <th scope="row">
+                      <span class="jog">{{ p.name }}</span>
+                      <small>{{ p.position }}@if (p.suspensao) { · <em class="susp">Suspenso</em>}</small>
+                    </th>
+                    <td class="g">{{ p.goals }}</td>
+                    <td><span class="ct ct-a" [class.zero]="!p.yellowCard">{{ p.yellowCard }}</span></td>
+                    <td><span class="ct ct-v" [class.zero]="!p.redCard">{{ p.redCard }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="vazio">Elenco definido após o sorteio dos times. Os convocados de {{ d.temporada }} já estão na <a routerLink="/convocados-2027" [queryParams]="{ cat: serie }">lista de convocados</a>.</p>
+          }
+        </section>
+
+        <!-- ARTILHEIROS -->
+        <section class="bloco" aria-labelledby="tp-art">
+          <h2 id="tp-art">Artilheiros do time</h2>
+          @if (artilheiros().length) {
+            <ol class="art">
+              @for (a of artilheiros(); track a.name) {
+                <li>
+                  <span class="art-pos">{{ a.pos }}º<span class="sr-only"> na categoria</span></span>
+                  <span class="art-nome">{{ a.name }}</span>
+                  <span class="art-g"><b class="num-display">{{ a.goals }}</b> gols</span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="vazio">Nenhum gol marcado ainda.</p>
+          }
+        </section>
+      </div>
+
+      <!-- OUTROS TIMES -->
+      @if (vizinhos(); as v) {
+        <nav class="vizinhos" aria-label="Outros times da Categoria {{ serie }}">
+          <a class="cartao" [routerLink]="linkTime(v.ant.nome)"><span aria-hidden="true">←</span><img [src]="v.ant.escudo" alt="" width="36" height="36" /><span>{{ v.ant.nome }}</span></a>
+          <a class="cartao" [routerLink]="linkTime(v.prox.nome)"><span>{{ v.prox.nome }}</span><img [src]="v.prox.escudo" alt="" width="36" height="36" /><span aria-hidden="true">→</span></a>
+        </nav>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="wrap nao-achou">
+    <h1>Time não encontrado</h1>
+    <p>Este time não está na Categoria {{ serie }}.</p>
+    <a class="btn btn-p" [routerLink]="base" [queryParams]="{ aba: 'times' }">Ver os times da Categoria {{ serie }}</a>
+  </div>
+}

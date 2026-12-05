@@ -1,2 +1,14 @@
-<router-outlet></router-outlet>
+<a class="pular" href="#conteudo" (click)="pularParaConteudo($event)">Pular para o conteúdo</a>
 
+<app-topo [attr.inert]="maisAberto() ? '' : null" />
+
+<main id="conteudo" tabindex="-1" [attr.inert]="maisAberto() ? '' : null">
+  <router-outlet />
+</main>
+
+<app-rodape [attr.inert]="maisAberto() ? '' : null" />
+
+<app-tabbar />
+
+<!-- pop-up "Ao vivo" na hora dos jogos (dados em shared/data/transmissoes.ts); alimenta a pílula do topo -->
+<app-ao-vivo />

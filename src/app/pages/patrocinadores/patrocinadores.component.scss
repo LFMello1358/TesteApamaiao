@@ -1,0 +1,28 @@
+// Patrocinadores — logos em cor natural sobre azulejo branco (contrato: prototipo-2027/DESIGN.md v0.6/v0.8).
+:host { display: block; }
+
+.pt { padding-bottom: 56px; }
+.pt-capa {
+  padding-block: 32px 24px; display: grid; gap: 10px;
+  h1 { font-size: clamp(40px, 11vw, 72px); text-transform: uppercase; letter-spacing: .01em; }
+  p { margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.6; color: var(--texto-2); }
+}
+
+.pt-grade {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+@media (min-width: 560px) { .pt-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 860px) { .pt-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1100px) { .pt-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; } }
+
+.pt-item { display: grid; gap: 8px; min-width: 0; }
+.pt-placa {
+  display: block; aspect-ratio: 3 / 2; padding: 12px; border-radius: var(--r2); box-sizing: border-box; overflow: hidden; min-width: 0;
+  background: #fff; /* azulejo branco: o logo fica nas cores originais */
+  box-shadow: var(--sombra-3d); transition: transform .2s;
+  img { width: 100%; height: 100%; object-fit: contain; display: block; }
+}
+.pt-item:hover .pt-placa { transform: translateY(-2px); }
+.pt-nome { font-size: 14px; font-weight: 600; color: var(--texto-2); text-align: center; overflow-wrap: anywhere; }
+

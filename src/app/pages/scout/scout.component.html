@@ -1,317 +1,382 @@
-<app-componets></app-componets>
+<app-subnav-categoria [serie]="serie" atual="scout" />
 
-<div class="Padrao scout">
-
-  <!-- ===================== CHANCES DE TÍTULO ===================== -->
-  <section class="painel">
-    <h2>Chances na fase final</h2>
-    <div class="tabela-chances" role="table" aria-label="Chances de semifinal, final e título">
-      <div class="linha cabecalho" role="row">
-        <span role="columnheader">Seleção</span>
-        <span role="columnheader">Semi</span>
-        <span role="columnheader">Final</span>
-        <span role="columnheader" class="col-titulo">Título</span>
-      </div>
-      @for (c of chances; track c.time.name) {
-        <div class="linha" role="row" [class.eliminado]="c.eliminado">
-          <span class="time" role="cell"><img [src]="c.time.icon" [alt]="c.time.name" />{{ c.time.name }}@if (c.eliminado) { <small class="elim">eliminado</small> }</span>
-          <span role="cell">{{ c.semi | percent: '1.0-0' }}</span>
-          <span role="cell">{{ c.final | percent: '1.0-0' }}</span>
-          <span class="col-titulo" role="cell">
-            <span class="barra"><span [style.width.%]="(100 * c.titulo) / maxTitulo"></span></span>
-            <strong>{{ c.titulo | percent: '1.1-1' }}</strong>
-          </span>
-        </div>
-      }
-    </div>
-  </section>
-
-  <!-- ===================== CONFRONTOS ===================== -->
-  <section class="painel" id="raio-x">
-    <h2>Raio-X dos confrontos</h2>
-
-    <div class="botoes-fase" role="tablist">
-      @for (f of fases; track f.id) {
-        <button type="button" role="tab" [class.ativo]="fase() === f.id" [attr.aria-selected]="fase() === f.id"
-          (click)="escolherFase(f.id)">{{ f.nome }}</button>
-      }
-    </div>
-
-    @if (duelos().length > 1) {
-      <div class="duelos">
-        @for (d of duelos(); track $index) {
-          <button type="button" [class.ativo]="indice() === $index" (click)="escolherDuelo($index)">
-            <small>{{ d.rotulo }}</small>
-            <span>{{ d.timeA?.name ?? 'A definir' }} × {{ d.timeB?.name ?? 'A definir' }}</span>
-          </button>
-        }
-      </div>
+<div class="sc">
+  <header class="sc-capa wrap">
+    <h1>Scout <span class="sc-cat">Categoria {{ serie }} · {{ s.temporada }}</span></h1>
+    <p>Raio-X de cada jogo, forma dos times, corrida pela classificação e chances no mata-mata, rodada a rodada.</p>
+    @if (s.aviso) { <p class="sc-aviso" role="note">{{ s.aviso }}</p> }
+    @if (!s.iniciada) {
+      <p class="sc-nota cartao" role="status"><b>As estatísticas aparecem a partir da 1ª rodada ({{ inicio }}).</b> Por enquanto, veja os confrontos e o calendário de cada semana.</p>
+    } @else if (!s.probAtivas) {
+      <p class="sc-nota cartao" role="status">As probabilidades aparecem quando a categoria tiver pelo menos {{ minProb }} resultados ({{ s.resultados.length }} até agora).</p>
     }
+  </header>
 
-    @if (analise(); as x) {
-      <article class="confronto">
-        <div class="cartao duelo-topo">
-          <div class="lado" [class.eliminado]="duelo().perdedor?.name === x.a.nome">
-            <img [src]="x.a.icon" [alt]="x.a.nome" />
-            <strong>{{ x.a.nome }}</strong>
-            <small>{{ x.a.posicao }}º · {{ x.a.pontos }} pts</small>
-          </div>
-          <div class="chance">
-            <span class="rotulo">Chance de avançar{{ simuladorAberto() ? ' (simulação)' : '' }}</span>
-            <div class="chance-barra">
-              <span class="a" [style.flex-grow]="x.chanceA">{{ pct(x.chanceA) }}</span>
-              <span class="b" [style.flex-grow]="x.chanceB">{{ pct(x.chanceB) }}</span>
-            </div>
-            <small>Empate no agregado classifica <strong>{{ x.vantagem }}</strong> (melhor TPG)</small>
-          </div>
-          <div class="lado" [class.eliminado]="duelo().perdedor?.name === x.b.nome">
-            <img [src]="x.b.icon" [alt]="x.b.nome" />
-            <strong>{{ x.b.nome }}</strong>
-            <small>{{ x.b.posicao }}º · {{ x.b.pontos }} pts</small>
-          </div>
-        </div>
+  <!-- RODADAS: turno → semana → jogo -->
+  <section class="wrap sc-bloco" aria-labelledby="sc-rod-t">
+    <div class="secao-cab">
+      <h2 id="sc-rod-t">Jogos da semana</h2>
+      <p>Escolha o turno e a semana. Toque num jogo para abrir o Raio-X.</p>
+    </div>
 
-        <div class="grade">
-          <!-- placar oficial (somente leitura) + simulador opcional -->
-          <div class="cartao">
-            <h3>{{ simuladorAberto() ? 'Simulação de placar' : 'Placar do confronto' }}</h3>
-            <div class="placar">
-              <span></span><small>{{ x.a.nome }}</small><span></span><small>{{ x.b.nome }}</small>
-              @for (perna of [{ rotulo: 'Ida', a: 'idaA', b: 'idaB' }, { rotulo: 'Volta', a: 'voltaA', b: 'voltaB' }]; track perna.rotulo) {
-                <span class="perna">{{ perna.rotulo }}</span>
-                @if (simuladorAberto()) {
-                  <input type="number" min="0" inputmode="numeric" [attr.aria-label]="perna.rotulo + ', gols ' + x.a.nome"
-                    [value]="$any(placarUsado())[perna.a] ?? ''" (input)="simular($any(perna.a), $any($event.target).value)" />
-                  <span>×</span>
-                  <input type="number" min="0" inputmode="numeric" [attr.aria-label]="perna.rotulo + ', gols ' + x.b.nome"
-                    [value]="$any(placarUsado())[perna.b] ?? ''" (input)="simular($any(perna.b), $any($event.target).value)" />
-                } @else {
-                  <strong class="gols">{{ $any(placarOficial())[perna.a] ?? '-' }}</strong>
-                  <span>×</span>
-                  <strong class="gols">{{ $any(placarOficial())[perna.b] ?? '-' }}</strong>
-                }
-              }
-            </div>
-            @if (!simuladorAberto()) {
-              @for (j of jogosDoConfronto(); track j.rotulo) {
-                <div class="lances">
-                  <span class="perna">{{ j.rotulo }} · {{ j.data }}</span>
-                  @for (t of j.times; track t.nome) {
-                    @if (t.gols.length || t.amarelos.length || t.vermelhos.length) {
-                    <p>
-                      <strong>{{ t.nome }}:</strong>
-                      @for (g of t.gols; track g.nome) {
-                        <span class="gol" [attr.aria-label]="g.nome + ': ' + g.qtd + (g.qtd > 1 ? ' gols' : ' gol')"><span class="bolas" aria-hidden="true">{{ g.bolas }}</span> {{ g.nome }}</span>
-                      }
-                      @for (n of t.amarelos; track n) { <span class="gol"><span class="cartao-am" role="img" aria-label="Cartão amarelo"></span> {{ n }}</span> }
-                      @for (n of t.vermelhos; track n) { <span class="gol"><span class="cartao-vm" role="img" aria-label="Cartão vermelho"></span> {{ n }}</span> }
-                    </p>
-                    }
-                  }
-                </div>
-              }
-            }
-            @if (classificado(); as c) {
-              <p class="resultado">{{ c.ta }} × {{ c.tb }} no agregado: <strong>{{ c.nome }}</strong>
-                {{ simuladorAberto() ? 'avançaria' : 'avança' }}{{ c.porVantagem ? ' pela vantagem do empate' : '' }}</p>
-            } @else if (!simuladorAberto()) {
-              <p class="nota">{{ placarOficial().idaA === null ? 'Os placares aparecem aqui quando os jogos forem disputados.' : 'O placar da volta aparece aqui quando o jogo for disputado.' }}</p>
-            }
-            @if (simuladorAberto()) {
-              <p class="nota">Teste placares hipotéticos e veja quem passaria e como mudam as chances. Nada é salvo.</p>
-              <button type="button" class="botao" (click)="fecharSimulador()">Voltar ao placar oficial</button>
-            } @else {
-              <button type="button" class="botao" (click)="abrirSimulador()">Simular outro placar</button>
-            }
-          </div>
-
-          <!-- probabilidade por jogo -->
-          @if (x.volta; as v) {
-          <div class="cartao">
-            <h3>Volta · {{ v.casa }} × {{ v.fora }}</h3>
-            <p class="nota">{{ v.ida }}.</p>
-            <ul class="precisa">
-              <li><strong>{{ v.casa }}</strong> {{ v.precisaCasa }}</li>
-              <li><strong>{{ v.fora }}</strong> {{ v.precisaFora }}</li>
-            </ul>
-            <div class="tres">
-              <div><strong>{{ v.jogo.vitoriaA | percent: '1.0-0' }}</strong><small>vitória {{ v.casa }}</small></div>
-              <div><strong>{{ v.jogo.empate | percent: '1.0-0' }}</strong><small>empate</small></div>
-              <div><strong>{{ v.jogo.vitoriaB | percent: '1.0-0' }}</strong><small>vitória {{ v.fora }}</small></div>
-            </div>
-            <p class="nota">
-              Gols esperados na volta: {{ v.jogo.golsA | number: '1.1-1' }} × {{ v.jogo.golsB | number: '1.1-1' }} ·
-              placar mais provável {{ v.jogo.placarProvavel[0] }} × {{ v.jogo.placarProvavel[1] }}
-            </p>
-          </div>
-          } @else {
-          <div class="cartao">
-            <h3>Cada jogo (ida ou volta)</h3>
-            <div class="tres">
-              <div><strong>{{ x.jogo.vitoriaA | percent: '1.0-0' }}</strong><small>vitória {{ x.a.nome }}</small></div>
-              <div><strong>{{ x.jogo.empate | percent: '1.0-0' }}</strong><small>empate</small></div>
-              <div><strong>{{ x.jogo.vitoriaB | percent: '1.0-0' }}</strong><small>vitória {{ x.b.nome }}</small></div>
-            </div>
-            <p class="nota">
-              Gols esperados: {{ x.jogo.golsA | number: '1.1-1' }} × {{ x.jogo.golsB | number: '1.1-1' }} ·
-              placar mais provável {{ x.jogo.placarProvavel[0] }} × {{ x.jogo.placarProvavel[1] }}
-            </p>
-          </div>
-          }
-        </div>
-
-        <!-- comparativo -->
-        <div class="cartao">
-          <h3>Comparativo da 1ª fase</h3>
-          <div class="comparativo">
-            <span class="time-col">{{ x.a.nome }}</span><span></span><span class="time-col">{{ x.b.nome }}</span>
-            @for (l of x.comparativo; track l.rotulo) {
-              <span class="valor" [class.melhor]="l.maior ? l.a > l.b : l.a < l.b">
-                @switch (l.fmt) { @case ('pct') { {{ l.a | percent: '1.0-0' }} } @case ('dec') { {{ l.a | number: '1.1-1' }} } @default { {{ l.a }} } }
-              </span>
-              <span class="rotulo">{{ l.rotulo }}</span>
-              <span class="valor" [class.melhor]="l.maior ? l.b > l.a : l.b < l.a">
-                @switch (l.fmt) { @case ('pct') { {{ l.b | percent: '1.0-0' }} } @case ('dec') { {{ l.b | number: '1.1-1' }} } @default { {{ l.b }} } }
-              </span>
-            }
-          </div>
-          @if (x.disciplinaA.jogos) {
-            <p class="nota">Médias por jogo na 1ª fase.</p>
-          }
-        </div>
-
-        <!-- destaques dos jogadores -->
-        @if (sumulasTranscritas) {
-          <div class="grade">
-            @for (d of [{ r: x.a, dz: x.destaquesA, adv: x.b.nome }, { r: x.b, dz: x.destaquesB, adv: x.a.nome }]; track d.r.nome) {
-              <div class="cartao">
-                <h3>Destaques — {{ d.r.nome }}</h3>
-                <ul class="fatos">
-                  @if (d.dz.artilheiro; as art) {
-                    <li>
-                      <span>Artilheiro do time</span>
-                      <strong>{{ art.jogador }} · {{ art.gols }} {{ art.gols === 1 ? 'gol' : 'gols' }}</strong>
-                      <small>
-                        @if (d.r.golsPro) {Fez {{ art.gols / d.r.golsPro | percent: '1.0-0' }} dos gols do time, que marcou {{ d.r.mediaGolsPro | number: '1.1-1' }} por jogo em 2026.}
-                      </small>
-                    </li>
-                  }
-                  @if (d.dz.carrasco; as c) {
-                    <li><span>Artilheiro contra {{ d.adv }}</span><strong>{{ c.jogador }} · {{ c.gols }} {{ c.gols === 1 ? 'gol' : 'gols' }}</strong></li>
-                  } @else {
-                    <li><span>Artilheiro contra {{ d.adv }}</span><strong>Ninguém marcou nos jogos entre os dois</strong></li>
-                  }
-                  <!-- "Mais regular (jogos marcando)" fica fora por enquanto: depende de registros de jogo incompletos.
-                       O cálculo continua em destaques().regular para voltar depois. -->
-                  <li><span>Jogos sem sofrer gols</span><strong>{{ d.r.semSofrerGols }} de {{ d.r.jogos }} jogos</strong></li>
-                  @if (d.dz.melhorAtuacao; as m) {
-                    <li><span>Melhor atuação</span><strong>{{ m.jogador }} · {{ m.gols }} gols em {{ m.jogo.mandante }} × {{ m.jogo.visitante }} ({{ dataBr(m.jogo.data) }})</strong></li>
-                  }
-                  @if (d.r.maiorVitoria; as mv) {
-                    <li><span>Maior vitória do time</span><strong>{{ mv.gp }} × {{ mv.gc }} contra {{ mv.adversario }}</strong></li>
-                  }
-                  <li><span>Campanha</span><strong>{{ d.r.vitorias }}V {{ d.r.empates }}E {{ d.r.derrotas }}D · {{ d.r.golsPro }} GP / {{ d.r.golsContra }} GC</strong></li>
-                </ul>
-              </div>
-            }
-          </div>
-
-          <div class="grade tres-colunas">
-            <div class="cartao">
-              <h3>Quem marcou neste confronto</h3>
-              <ul class="marcadores">
-                @for (m of x.marcadores; track m.time + m.jogador) {
-                  <li><span>{{ m.jogador }} <small>{{ m.time }}</small></span><strong>{{ m.gols }}</strong></li>
-                } @empty {
-                  <li class="vazio">Nenhum gol registrado nestes jogos.</li>
-                }
-              </ul>
-              <p class="nota">Todos os jogos entre os dois em 2026.</p>
-            </div>
-            @for (lado of [{ nome: x.a.nome, lista: x.ameacaParaA }, { nome: x.b.nome, lista: x.ameacaParaB }]; track lado.nome) {
-              <div class="cartao">
-                <h3>Quem mais marcou contra {{ lado.nome }}</h3>
-                <ul class="marcadores">
-                  @for (m of lado.lista; track m.time + m.jogador) {
-                    <li><span>{{ m.jogador }} <small>{{ m.time }}</small></span><strong>{{ m.gols }}</strong></li>
-                  }
-                </ul>
-                <p class="nota">Na temporada inteira.</p>
-              </div>
-            }
-          </div>
-        }
-
-        <div class="grade">
-          <div class="cartao">
-            <h3>Retrospecto</h3>
-            <p class="placar-resumo">
-              {{ x.a.nome }} <strong>{{ x.historico.vitoriasA }}</strong> V ·
-              <strong>{{ x.historico.empates }}</strong> E ·
-              <strong>{{ x.historico.vitoriasB }}</strong> V {{ x.b.nome }}
-            </p>
-            <ul class="lista-jogos">
-              @for (j of x.historico.jogos; track j.jogo.data) {
-                <li>
-                  <small>{{ quando(j.jogo) }} · {{ dataBr(j.jogo.data) }}</small>
-                  <span>{{ j.jogo.mandante }} <strong>{{ j.jogo.gols[0] }} × {{ j.jogo.gols[1] }}</strong> {{ j.jogo.visitante }}</span>
-                </li>
-              } @empty {
-                <li>Sem jogos registrados entre os dois.</li>
-              }
-            </ul>
-            <p class="nota">Gols no confronto: {{ x.a.nome }} {{ x.historico.golsA }} × {{ x.historico.golsB }} {{ x.b.nome }}</p>
-          </div>
-
-          <div class="cartao">
-            <h3>Últimos 5 jogos</h3>
-            @for (r of [x.a, x.b]; track r.nome) {
-              <div class="forma">
-                <span class="forma-time">{{ r.nome }}</span>
-                @for (j of r.forma; track j.jogo.data) {
-                  <span [class]="'bola ' + j.resultado"
-                    [title]="quando(j.jogo) + ': ' + j.jogo.mandante + ' ' + j.jogo.gols[0] + ' x ' + j.jogo.gols[1] + ' ' + j.jogo.visitante">{{ j.resultado }}</span>
-                }
-              </div>
-            }
-            <p class="nota">Passe o mouse sobre a bolinha para ver o placar.</p>
-          </div>
-        </div>
-      </article>
-    } @else {
-      <p class="aguardando">Este confronto ainda depende dos resultados da fase anterior.</p>
-    }
-  </section>
-
-  <!-- ===================== RESENHA ===================== -->
-  <section class="painel">
-    <h2>Resenha da 1ª fase</h2>
-    <div class="curiosidades">
-      @for (c of curiosidades; track c.titulo) {
-        <div class="curiosidade">
-          <small>{{ c.titulo }}</small>
-          <strong>{{ c.valor }}</strong>
-          <span>{{ c.detalhe }}</span>
-        </div>
+    <div class="abas sc-abas" role="tablist" aria-label="Turnos e fase final" (keydown)="teclaAba($event)">
+      @for (g of grupos; track g.id) {
+        <button #aba type="button" role="tab" [id]="'sc-aba-' + g.id" aria-controls="sc-painel"
+                [attr.aria-selected]="grupo() === g.id" [tabindex]="grupo() === g.id ? 0 : -1" (click)="escolherGrupo(g.id)">{{ g.rotulo }}</button>
       }
     </div>
-    @if (maioresAtuacoes.length) {
-      <h3 class="subtitulo">Maiores atuações individuais</h3>
-      <ol class="marcadores atuacoes">
-        @for (m of maioresAtuacoes; track m.jogo.data + m.jogador; let i = $index) {
+
+    <div id="sc-painel" role="tabpanel" [attr.aria-labelledby]="'sc-aba-' + grupo()" class="sc-painel">
+      <div class="sc-semana">
+        <button type="button" class="btn btn-s sc-seta" (click)="mudarSemana(-1)" [disabled]="idxSemana() <= 0" aria-label="Semana anterior">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <label class="sc-sel">
+          <span class="sr-only">Semana</span>
+          <select (change)="escolherSemana($event)">
+            @for (w of semanas(); track w; let i = $index) {
+              <option [value]="w" [selected]="w === semana()">Semana {{ i + 1 }} · {{ semanaRotulo(w) }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="btn btn-s sc-seta" (click)="mudarSemana(1)" [disabled]="idxSemana() >= semanas().length - 1" aria-label="Próxima semana">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <ul class="sc-jogos" aria-live="polite">
+        @for (j of jogosDaSemana(); track j.id) {
           <li>
-            <b class="pos">{{ i + 1 }}</b>
-            <span class="quem">{{ m.jogador }} <small>{{ m.jogo.mandante }} × {{ m.jogo.visitante }} · {{ dataBr(m.jogo.data) }}</small></span>
-            <strong>{{ m.gols }} gols</strong>
+            <a class="sc-jogo cartao" [routerLink]="[]" [queryParams]="params(j)" queryParamsHandling="merge" replaceUrl
+               [class.ativo]="selecionado(j)" [attr.aria-current]="selecionado(j) ? 'true' : null" (click)="irParaRaioX()"
+               [style.--cm]="s.info[j.mandante]?.cores?.[0] || null" [style.--cv]="s.info[j.visitante]?.cores?.[0] || null">
+              <span class="sc-jogo-topo">
+                <span class="sc-jogo-data">{{ dataCurta(j.data) }}@if (j.horario) { · {{ hora(j.horario) }} }</span>
+                <span class="sc-jogo-rot">{{ j.rotulo }}</span>
+              </span>
+              <span class="sc-jogo-meio">
+                <span class="sc-eq" [class.indef]="!escudo(j.mandante)">
+                  @if (escudo(j.mandante)) { <img [src]="escudo(j.mandante)" alt="" width="32" height="32" loading="lazy" /> }
+                  <b>{{ j.mandante }}</b>
+                </span>
+                @if (j.golsM !== null) {
+                  <span class="sc-placar num-display">{{ j.golsM }}<i>×</i>{{ j.golsV }}</span>
+                } @else {
+                  <span class="sc-x num-display" aria-hidden="true">×</span><span class="sr-only">contra</span>
+                }
+                <span class="sc-eq sc-eq-v" [class.indef]="!escudo(j.visitante)">
+                  @if (escudo(j.visitante)) { <img [src]="escudo(j.visitante)" alt="" width="32" height="32" loading="lazy" /> }
+                  <b>{{ j.visitante }}</b>
+                </span>
+              </span>
+            </a>
           </li>
+        } @empty {
+          <li class="vazio">Sem jogos nesta semana.</li>
         }
-      </ol>
+      </ul>
+    </div>
+  </section>
+
+  <!-- RAIO-X -->
+  <section id="raio-x" class="wrap sc-bloco" aria-labelledby="sc-rx-t">
+    @if (raioConfronto(); as c) {
+      <div class="secao-cab">
+        <h2 id="sc-rx-t">Raio-X do confronto</h2>
+        <p>{{ c.titulo }} · ida e volta. Empate no agregado classifica o melhor colocado da 1ª fase.</p>
+      </div>
+      <div class="rx-cab cartao">
+        <ul class="rx-pernas">
+          @for (p of c.pernas; track p.id) {
+            <li>
+              <span class="rx-perna-rot">{{ p.perna === 'ida' ? 'Ida' : 'Volta' }} · {{ dataCurta(p.data) }}@if (p.horario) { · {{ hora(p.horario) }} }</span>
+              <span class="rx-perna-jogo">
+                <span>{{ p.mandante }}</span>
+                @if (p.golsM !== null) { <b class="num-display">{{ p.golsM }} × {{ p.golsV }}</b> } @else { <b class="num-display rx-vs">×</b> }
+                <span>{{ p.visitante }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        @if (c.duelo.timeA && c.duelo.timeB) {
+          @if (c.totalA !== null) {
+            <p class="rx-agregado">Agregado: <b>{{ c.duelo.timeA.name }} {{ c.totalA }} × {{ c.totalB }} {{ c.duelo.timeB.name }}</b></p>
+          }
+          <p class="rx-info">Vantagem do empate: <b>{{ c.vantagem }}</b> (melhor colocado na 1ª fase).</p>
+          @if (c.duelo.vencedor) {
+            <p class="rx-info rx-ok">{{ c.fase === 'final' ? 'Campeão' : 'Classificado' }}: <b>{{ c.duelo.vencedor.name }}</b></p>
+          } @else if (c.chanceA !== null) {
+            <div class="rx-chance">
+              <h3>Chance de avançar</h3>
+              <div class="barra2" role="img" [attr.aria-label]="c.duelo.timeA.name + ' ' + pct(c.chanceA) + ', ' + c.duelo.timeB.name + ' ' + pct(1 - c.chanceA)">
+                <span class="b-a" [style.width]="largura(c.chanceA)"></span><span class="b-b"></span>
+              </div>
+              <p class="barra2-leg"><span>{{ c.duelo.timeA.name }} <b>{{ pct(c.chanceA) }}</b></span><span><b>{{ pct(1 - c.chanceA) }}</b> {{ c.duelo.timeB.name }}</span></p>
+            </div>
+          }
+          @if (c.precisa; as v) {
+            <div class="rx-volta">
+              <p>{{ v.ida }}. Na volta:</p>
+              <ul>
+                <li><b>{{ v.casa }}</b> {{ v.precisaCasa }}.</li>
+                <li><b>{{ v.fora }}</b> {{ v.precisaFora }}.</li>
+              </ul>
+            </div>
+          }
+        } @else {
+          <p class="rx-info">Os times deste confronto saem da classificação da 1ª fase (quartas 1º×8º, 2º×7º, 3º×6º e 4º×5º) e dos confrontos anteriores.</p>
+        }
+      </div>
+    } @else if (raioJogo(); as rj) {
+      <div class="secao-cab">
+        <h2 id="sc-rx-t">Raio-X do jogo</h2>
+        <p>{{ rj.jogo.rotulo }} · {{ dataCurta(rj.jogo.data) }}@if (rj.jogo.horario) { · {{ hora(rj.jogo.horario) }} }</p>
+      </div>
+      <div class="rx-cab rx-jogo cartao" [style.--cm]="s.info[rj.jogo.mandante]?.cores?.[0] || null" [style.--cv]="s.info[rj.jogo.visitante]?.cores?.[0] || null">
+        <div class="rx-lado">
+          @if (escudo(rj.jogo.mandante)) { <img [src]="escudo(rj.jogo.mandante)" alt="" width="72" height="72" /> }
+          @if (linkTime(rj.jogo.mandante); as l) { <a [routerLink]="l">{{ rj.jogo.mandante }}</a> } @else { <span class="indef">{{ rj.jogo.mandante }}</span> }
+          <small>Mandante</small>
+        </div>
+        <div class="rx-meio">
+          @if (rj.jogado) {
+            <span class="st st-fim">Encerrado</span>
+            <b class="num-display rx-placar">{{ rj.jogo.golsM }}<i>×</i>{{ rj.jogo.golsV }}</b>
+          } @else {
+            <span class="st st-agendado">{{ rj.jogo.data === s.hoje ? 'Hoje' : 'Agendado' }}</span>
+            <b class="num-display rx-placar rx-vs">×</b>
+          }
+        </div>
+        <div class="rx-lado">
+          @if (escudo(rj.jogo.visitante)) { <img [src]="escudo(rj.jogo.visitante)" alt="" width="72" height="72" /> }
+          @if (linkTime(rj.jogo.visitante); as l) { <a [routerLink]="l">{{ rj.jogo.visitante }}</a> } @else { <span class="indef">{{ rj.jogo.visitante }}</span> }
+          <small>Visitante</small>
+        </div>
+        @if (rj.gols.length || rj.contra.length) {
+          <div class="rx-gols">
+            <h3>Gols do jogo</h3>
+            <ul>
+              @for (g of rj.gols; track g.time + g.jogador) { <li>{{ g.jogador }} <small>({{ g.time }})</small>@if (g.gols > 1) { <b> ×{{ g.gols }}</b> }</li> }
+              @for (g of rj.contra; track g.time + g.jogador) { <li>Gol contra <small>(a favor do {{ g.time }})</small></li> }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+
+    @if (raio(); as r) {
+      @if (r.nResultados === 0) {
+        <p class="sc-vazio">Ainda não há resultados {{ r.base === 'antes' ? 'antes deste jogo' : 'na categoria' }}. As estatísticas aparecem a partir da 1ª rodada ({{ inicio }}).</p>
+      } @else {
+        <p class="rx-base">{{ r.base === 'antes' ? 'Números de antes do jogo' : 'Números até agora' }} · {{ r.nResultados }} {{ r.nResultados === 1 ? 'resultado' : 'resultados' }} na categoria.</p>
+
+        @if (r.prob; as p) {
+          <div class="rx-prob cartao">
+            <h3>{{ r.base === 'antes' ? 'O que o modelo esperava' : raioConfronto() ? 'Probabilidades do próximo jogo' : 'Probabilidades' }}</h3>
+            <div class="barra3" role="img" [attr.aria-label]="'Vitória do ' + r.a.nome + ' ' + pct(p.vitoriaA) + ', empate ' + pct(p.empate) + ', vitória do ' + r.b.nome + ' ' + pct(p.vitoriaB)">
+              <span class="b-a" [style.width]="largura(p.vitoriaA)"></span><span class="b-e" [style.width]="largura(p.empate)"></span><span class="b-b"></span>
+            </div>
+            <dl class="rx-prob-leg">
+              <div><dt>{{ r.a.nome }}</dt><dd class="num-display">{{ pct(p.vitoriaA) }}</dd></div>
+              <div><dt>Empate</dt><dd class="num-display">{{ pct(p.empate) }}</dd></div>
+              <div><dt>{{ r.b.nome }}</dt><dd class="num-display">{{ pct(p.vitoriaB) }}</dd></div>
+            </dl>
+            <p class="rx-provavel">Placar mais provável: <b>{{ r.a.nome }} {{ p.placarProvavel[0] }} × {{ p.placarProvavel[1] }} {{ r.b.nome }}</b></p>
+          </div>
+        }
+
+        <div class="rx-times">
+          @for (l of [r.a, r.b]; track l.nome) {
+            <article class="rx-time cartao">
+              <h3>@if (l.escudo) { <img [src]="l.escudo" alt="" width="32" height="32" /> }{{ l.nome }}</h3>
+              <ul class="rx-nums">
+                <li><b class="num-display">{{ l.pos ? l.pos + 'º' : '–' }}</b><span>posição</span></li>
+                <li><b class="num-display">{{ l.pontos }}</b><span>pontos</span></li>
+                <li><b class="num-display">{{ l.vitorias }}-{{ l.empates }}-{{ l.derrotas }}</b><span><abbr title="vitórias, empates e derrotas">V-E-D</abbr></span></li>
+                <li><b class="num-display">{{ l.golsPro }}:{{ l.golsContra }}</b><span>gols pró:contra</span></li>
+              </ul>
+              <div class="rx-forma">
+                <h4>Últimos 5</h4>
+                @if (l.forma.length) {
+                  <ol class="forma">
+                    @for (f of l.forma; track f.data + f.adv) {
+                      <li [class]="'r-' + f.r" [title]="resExtenso[f.r] + ' ' + f.gp + ' a ' + f.gc + ' contra ' + f.adv">
+                        <span aria-hidden="true">{{ f.r }}</span><span class="sr-only">{{ resExtenso[f.r] }}, {{ f.gp }} a {{ f.gc }} contra {{ f.adv }}</span>
+                      </li>
+                    }
+                  </ol>
+                } @else { <p class="mini">Ainda sem jogos.</p> }
+              </div>
+              <div>
+                <h4>Quem marca</h4>
+                @if (l.marcadores.length) {
+                  <ol class="rx-marc">
+                    @for (m of l.marcadores; track m.jogador) { <li><span>{{ m.jogador }}</span><b>{{ m.gols }} {{ m.gols === 1 ? 'gol' : 'gols' }}</b></li> }
+                  </ol>
+                } @else { <p class="mini">Sem gols registrados nas súmulas.</p> }
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (r.comparativo.length) {
+          <div class="rx-comp cartao">
+            <h3>Comparativo</h3>
+            <p class="rx-comp-leg"><span>{{ r.a.nome }}</span><span>{{ r.b.nome }}</span></p>
+            <ul>
+              @for (l of r.comparativo; track l.rotulo) {
+                <li>
+                  <span class="cv" [class.melhor]="melhor(l) === 'a'">{{ valor(l, l.a) }}</span>
+                  <span class="cm">
+                    <span class="cr">{{ l.rotulo }}</span>
+                    <span class="barra2" aria-hidden="true"><span class="b-a" [style.width]="largura(fatia(l))"></span><span class="b-b"></span></span>
+                  </span>
+                  <span class="cv" [class.melhor]="melhor(l) === 'b'">{{ valor(l, l.b) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="rx-h2h cartao">
+          <h3>Confronto direto em {{ s.temporada }}</h3>
+          @if (r.h2h.jogos.length) {
+            <p><b>{{ r.a.nome }}</b> {{ r.h2h.vitoriasA }} {{ r.h2h.vitoriasA === 1 ? 'vitória' : 'vitórias' }} · {{ r.h2h.empates }} {{ r.h2h.empates === 1 ? 'empate' : 'empates' }} · <b>{{ r.b.nome }}</b> {{ r.h2h.vitoriasB }} {{ r.h2h.vitoriasB === 1 ? 'vitória' : 'vitórias' }} · gols {{ r.h2h.golsA }} a {{ r.h2h.golsB }}</p>
+            <ul>
+              @for (h of r.h2h.jogos; track h.jogo.data) {
+                <li>{{ dataCurta(h.jogo.data) }} · {{ h.jogo.mandante }} {{ h.jogo.gols[0] }} × {{ h.jogo.gols[1] }} {{ h.jogo.visitante }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="mini">Primeiro encontro dos dois em {{ s.temporada }}.</p>
+          }
+        </div>
+      }
     }
   </section>
 
-  <p class="rodape">
-    Estimativas estatísticas, não oficiais. Modelo de Poisson com força de ataque e defesa calculada nos
-    {{ totalJogos }} jogos de 2026, 1ª fase e mata-mata (o 3º turno pesa mais e os jogos do mata-mata valem o dobro, pela forma atual); empate no agregado
-    classifica o melhor TPG, como diz o regulamento. Valem como palpite para a resenha, não como previsão.
+  <!-- CORRIDA / CHANCES DE TÍTULO -->
+  <section class="wrap sc-bloco" aria-labelledby="sc-cor-t">
+    @if (titulo(); as ch) {
+      <div class="secao-cab">
+        <h2 id="sc-cor-t">Chances de título</h2>
+        <p>Probabilidade de cada classificado chegar à semifinal, à final e ser campeão, com os placares já disputados.</p>
+      </div>
+      <div class="tabela-rola" tabindex="0" role="region" aria-label="Chances de título">
+        <table class="tab">
+          <caption class="sr-only">Chances de semifinal, final e título na Categoria {{ serie }}</caption>
+          <thead><tr><th scope="col">Time</th><th scope="col">Semifinal</th><th scope="col">Final</th><th scope="col">Título</th></tr></thead>
+          <tbody>
+            @for (c of ch; track c.time.name) {
+              <tr [class.fora]="c.eliminado">
+                <th scope="row"><span class="tn">@if (escudo(c.time.name)) { <img [src]="escudo(c.time.name)" alt="" width="24" height="24" /> }{{ c.time.name }}@if (c.eliminado) { <small> · eliminado</small> }</span></th>
+                <td>{{ pct(c.semi) }}</td><td>{{ pct(c.final) }}</td>
+                <td><span class="pbar"><span [style.width]="largura(c.titulo)"></span></span><b>{{ pct(c.titulo) }}</b></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="secao-cab">
+        <h2 id="sc-cor-t">Corrida pela classificação</h2>
+        <p>Os {{ vagas }} primeiros da soma dos 3 turnos vão ao mata-mata. Classificação calculada dos resultados, com o bônus de campeão (+3) e vice (+1) de cada turno encerrado.</p>
+      </div>
+      @if (s.iniciada) {
+        <div class="tabela-rola" tabindex="0" role="region" aria-label="Corrida pela classificação (role para o lado para ver todas as colunas)">
+          <table class="tab">
+            <caption class="sr-only">Classificação da Categoria {{ serie }} e chances de terminar entre os {{ vagas }} primeiros e em 1º lugar</caption>
+            <thead>
+              <tr>
+                <th scope="col"><abbr title="Posição">Pos</abbr></th><th scope="col">Time</th>
+                <th scope="col"><abbr title="Pontos (total de pontos ganhos)">P</abbr></th><th scope="col"><abbr title="Jogos">J</abbr></th>
+                <th scope="col"><abbr title="Saldo de gols">SG</abbr></th>
+                @if (temCorrida()) { <th scope="col"><abbr [title]="'Chance de terminar entre os ' + vagas + ' primeiros'">G-{{ vagas }}</abbr></th><th scope="col"><abbr title="Chance de terminar em 1º lugar">1º</abbr></th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of corrida(); track l.t.name) {
+                <tr [class.corte]="l.pos === vagas">
+                  <td>{{ l.pos }}º</td>
+                  <th scope="row"><span class="tn">@if (escudo(l.t.name)) { <img [src]="escudo(l.t.name)" alt="" width="24" height="24" /> }{{ l.t.name }}</span></th>
+                  <td><b>{{ l.t.points }}</b></td><td>{{ l.t.games }}</td><td>{{ l.t.SaldoGols > 0 ? '+' : '' }}{{ l.t.SaldoGols }}</td>
+                  @if (temCorrida()) {
+                    <td><span class="pbar"><span [style.width]="largura(l.c?.top8 ?? 0)"></span></span><b>{{ pct(l.c?.top8 ?? 0) }}</b></td>
+                    <td>{{ pct(l.c?.primeiro ?? 0) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (temCorrida()) { <p class="mini">Chances: 3.000 simulações dos jogos que faltam com o modelo de Poisson.</p> }
+      } @else {
+        <p class="sc-vazio">A tabela e as chances de G-{{ vagas }} aparecem a partir da 1ª rodada ({{ inicio }}).</p>
+      }
+    }
+
+    <h3 class="sc-sub">{{ s.faseFinal ? 'Chaveamento' : s.iniciada ? 'Chaveamento se a fase terminasse hoje' : 'Caminho até o título' }}</h3>
+    <div class="chave">
+      @for (col of chave(); track col.id) {
+        <div class="chave-col">
+          <h4>{{ col.nome }}</h4>
+          <ul>
+            @for (it of col.itens; track it.i) {
+              <li>
+                <a class="chave-jogo cartao" [routerLink]="[]" [queryParams]="{ fase: it.fase, confronto: it.i, jogo: null }" queryParamsHandling="merge" replaceUrl (click)="irParaRaioX()">
+                  @for (nm of it.nomes; track $index) {
+                    <span class="chave-time" [class.venceu]="it.d.vencedor?.name === nm" [class.indef]="!escudo(nm)">
+                      @if (escudo(nm)) { <img [src]="escudo(nm)" alt="" width="20" height="20" /> }{{ nm }}
+                    </span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    <ul class="sc-notas">@for (n of notas; track n) { <li>{{ n }}</li> }</ul>
+  </section>
+
+  <!-- DESTAQUES -->
+  <section class="wrap sc-bloco" aria-labelledby="sc-dst-t">
+    <div class="secao-cab">
+      <h2 id="sc-dst-t">Destaques</h2>
+      <p>Semana de {{ semanaRotulo(semana()) }} e temporada.</p>
+    </div>
+    @if (!s.iniciada) {
+      <p class="sc-vazio">Os destaques (resultados, maiores atuações, artilheiros e curiosidades) aparecem a partir da 1ª rodada ({{ inicio }}).</p>
+    } @else {
+      <div class="dst">
+        <div class="cartao dst-c">
+          <h3>Resultados da semana</h3>
+          @if (resultadosSemana().length) {
+            <ul class="dst-l">@for (j of resultadosSemana(); track j.id) { <li><span>{{ j.mandante }} <b>{{ j.golsM }} × {{ j.golsV }}</b> {{ j.visitante }}</span></li> }</ul>
+          } @else { <p class="mini">Nenhum resultado nesta semana ainda.</p> }
+          <h3>Maiores atuações da semana</h3>
+          @if (atuacoesSemana().length) {
+            <ol class="dst-l">@for (a of atuacoesSemana(); track a.jogador + a.jogo.data) { <li><span>{{ a.jogador }} <small>({{ a.time }})</small></span><b>{{ a.gols }} {{ a.gols === 1 ? 'gol' : 'gols' }}</b></li> }</ol>
+          } @else { <p class="mini">Sem súmulas desta semana.</p> }
+        </div>
+        <div class="cartao dst-c">
+          <h3>Artilheiros da temporada</h3>
+          @if (artilheiros.length) {
+            <ol class="dst-l">@for (a of artilheiros; track a.jogador + a.time) { <li><span>{{ a.jogador }} <small>({{ a.time }})</small></span><b>{{ a.gols }}</b></li> }</ol>
+          } @else { <p class="mini">Sem gols registrados nas súmulas.</p> }
+        </div>
+        @if (curiosidades.length) {
+          <div class="cartao dst-c dst-cur">
+            <h3>Curiosidades da 1ª fase</h3>
+            <dl>@for (c of curiosidades; track c.titulo) { <div><dt>{{ c.titulo }}</dt><dd><b>{{ c.valor }}</b><small>{{ c.detalhe }}</small></dd></div> }</dl>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <p class="sc-rodape wrap">
+    Números do Scout são estimativas estatísticas, não oficiais: modelo de Poisson com força de ataque e defesa calculada só com os jogos de {{ s.temporada }}.
+    <a [routerLink]="linkJogos.path" [queryParams]="linkJogos.query">Tabela oficial da Categoria {{ serie }}</a>.
   </p>
 </div>

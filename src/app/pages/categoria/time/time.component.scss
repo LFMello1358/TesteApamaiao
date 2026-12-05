@@ -1,0 +1,134 @@
+// Página do time — contrato: prototipo-2027/DESIGN.md. Cor do time só como luz de fundo (--c1/--c2).
+:host { display: block; min-width: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+.tp { min-width: 0; padding-bottom: 56px; }
+
+/* ---------- capa ---------- */
+.capa {
+  border-bottom: var(--borda); padding-block: 16px 32px;
+  background:
+    radial-gradient(ellipse 70% 90% at 15% 0%, color-mix(in srgb, var(--c1, var(--royal)) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 70% at 100% 100%, color-mix(in srgb, var(--c2, var(--vermelho)) 12%, transparent), transparent 70%);
+}
+.migalha a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-2); font-weight: 600; font-size: 14px; }
+.migalha a::before { content: "←"; margin-right: 6px; }
+.migalha a:hover { color: var(--texto); }
+.capa-grade { display: grid; gap: 20px; justify-items: center; text-align: center; padding-top: 8px; }
+.capa-escudo { width: 160px; height: 160px; object-fit: contain; }
+.capa-txt { display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.capa-selo {
+  margin: 0; display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ouro) 55%, transparent); color: var(--ouro);
+  font: 700 12px var(--fonte); letter-spacing: .12em; text-transform: uppercase;
+}
+h1 { font-size: clamp(44px, 13vw, 88px); line-height: .92; text-transform: uppercase; overflow-wrap: anywhere; }
+.capa-titulo { margin: 0; font: 800 20px var(--fonte-titulo); text-transform: uppercase; color: var(--ouro); }
+.capa-nums { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; }
+.capa-nums li { display: grid; gap: 2px; }
+.capa-nums b { font-size: 44px; line-height: 1; }
+.capa-nums span { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); }
+.uniformes { margin: 0; }
+.un-par { display: flex; gap: 12px; justify-content: center; }
+.un { display: grid; justify-items: center; gap: 6px; }
+.un-img { display: block; border-radius: var(--r2); background-color: var(--texto); border: var(--borda); }
+.un small { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
+@media (min-width: 900px) {
+  .capa { padding-block: 16px 44px; }
+  .capa-grade { grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; text-align: left; gap: 32px; align-items: center; }
+  .capa-escudo { width: 200px; height: 200px; }
+  .capa-txt { justify-items: start; }
+  .capa-nums { justify-content: start; }
+}
+
+/* ---------- corpo ---------- */
+.corpo { display: grid; gap: 32px; padding-top: 20px; min-width: 0; }
+.aviso {
+  margin: 0; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r2);
+  background: color-mix(in srgb, var(--ouro) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--ouro) 30%, var(--linha));
+  font-size: 15px; line-height: 1.4;
+}
+.aviso svg { flex: none; color: var(--ouro); margin-top: 1px; }
+.duas { display: grid; gap: 32px; min-width: 0; }
+@media (min-width: 1000px) { .duas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.bloco { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.bloco h2 { font-size: clamp(24px, 6vw, 32px); text-transform: uppercase; }
+.bloco h3, .sub { font-size: 18px; text-transform: uppercase; color: var(--texto-2); }
+.nota { margin: 0; font-size: 14px; color: var(--texto-2); }
+.vazio { margin: 0; padding: 16px; border-radius: var(--r2); border: 1px dashed var(--linha); color: var(--texto-2); }
+.vazio a { color: var(--ouro); font-weight: 700; }
+
+.forma { display: grid; gap: 8px; }
+.forma-lista { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.forma-lista li { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r1); font: 800 16px var(--fonte); }
+.r-V { background: var(--verde); color: var(--fundo); }
+.r-E { background: var(--card-2); color: var(--texto); border: var(--borda); }
+.r-D { background: var(--vermelho); color: #fff; }
+
+/* campanha */
+.tabela-rola { overflow-x: auto; border-radius: var(--r2); border: var(--borda); background: var(--card); }
+.camp { width: 100%; min-width: 520px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.camp th, .camp td { height: 44px; padding: 0 6px; text-align: center; font-size: 15px; }
+.camp thead th { height: 38px; font: 700 12px var(--fonte); letter-spacing: .06em; color: var(--texto-2); background: var(--fundo-2); }
+.camp abbr { text-decoration: none; }
+.camp tbody tr { border-top: 1px solid var(--linha); }
+.camp tbody th { text-align: left; padding-left: 12px; font-weight: 700; white-space: nowrap; position: sticky; left: 0; background: var(--card); }
+.camp td.pts { font: 400 22px var(--fonte-display); }
+.camp tr.total { background: color-mix(in srgb, var(--ouro) 8%, transparent); }
+.camp tr.total th { background: color-mix(in srgb, var(--ouro) 8%, var(--card)); color: var(--ouro); }
+
+/* mata-mata e jogos */
+.mata-lista, .jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .mata-lista, .jogos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .jogos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.turno { border: var(--borda); border-radius: var(--r2); background: color-mix(in srgb, var(--card) 50%, transparent); }
+.turno summary {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; cursor: pointer;
+  font: 800 18px var(--fonte-titulo); text-transform: uppercase; list-style: none;
+}
+.turno summary::-webkit-details-marker { display: none; }
+.turno summary::after { content: "+"; margin-left: auto; font: 400 24px var(--fonte); color: var(--texto-2); }
+.turno[open] summary::after { content: "−"; }
+.turno summary small { font: 600 14px var(--fonte); text-transform: none; color: var(--texto-2); }
+.turno .jogos { padding: 0 12px 12px; }
+
+/* elenco */
+.lista { width: 100%; border-collapse: collapse; background: var(--card); border: var(--borda); border-radius: var(--r2); overflow: hidden; font-variant-numeric: tabular-nums; }
+.lista th, .lista td { padding: 8px 10px; min-height: 48px; text-align: center; font-size: 15px; }
+.lista thead th { font: 700 12px var(--fonte); letter-spacing: .06em; color: var(--texto-2); background: var(--fundo-2); }
+.lista thead th:first-child, .lista tbody th { text-align: left; }
+.lista abbr { text-decoration: none; }
+.lista tbody tr { border-top: 1px solid var(--linha); }
+.lista tbody th { display: grid; gap: 2px; font-weight: 400; }
+.jog { font-weight: 700; font-size: 16px; }
+.lista small { color: var(--texto-2); font-size: 13px; }
+.susp { font-style: normal; color: var(--vermelho); font-weight: 700; }
+.g { font: 400 22px var(--fonte-display); }
+.ct { display: inline-grid; place-items: center; min-width: 22px; height: 28px; border-radius: 4px; font-weight: 800; font-size: 13px; }
+.ct-a { background: var(--ouro); color: var(--fundo); }
+.ct-v { background: var(--vermelho); color: #fff; }
+.ct.zero { background: none; color: var(--texto-2); font-weight: 600; }
+
+/* artilheiros */
+.art { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.art li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: var(--r2); background: var(--card); border: var(--borda); }
+.art-pos { font-weight: 800; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.art-nome { font-weight: 700; overflow-wrap: anywhere; }
+.art-g { color: var(--texto-2); font-size: 13px; } .art-g b { font-size: 28px; color: var(--ouro); margin-right: 4px; }
+
+/* vizinhos */
+.vizinhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vizinhos a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 14px; color: var(--texto); font: 700 16px var(--fonte-titulo); min-width: 0; }
+.vizinhos a:last-child { justify-content: flex-end; text-align: right; }
+.vizinhos img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.vizinhos span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nao-achou { display: grid; gap: 12px; justify-items: start; padding-block: 56px; }
+.nao-achou h1 { font-size: 40px; }
+.nao-achou p { margin: 0; color: var(--texto-2); }
+
+/* link para o calendário do time (aba Jogos da categoria com ?time=) */
+.cal-link { justify-self: start; }
+.cal-link:hover { border-color: var(--ouro); }
+.cab-link { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.link-cal { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ouro); font-weight: 700; text-decoration: none; }
+.link-cal:hover { text-decoration: underline; text-underline-offset: 3px; }

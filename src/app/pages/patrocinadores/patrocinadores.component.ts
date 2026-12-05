@@ -1,12 +1,13 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { PATROCINADORES } from '../../shared/data/patrocinadores';
 
+/** /patrocinadores: todos os patrocinadores oficiais (logos em cor natural, azulejo branco). */
 @Component({
   selector: 'app-patrocinadores',
-  imports: [],
   templateUrl: './patrocinadores.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './patrocinadores.component.scss'
+  styleUrl: './patrocinadores.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatrocinadoresComponent {
-
+  readonly patrocinadores = [...PATROCINADORES].sort((a, b) => a.alt.localeCompare(b.alt, 'pt-BR'));
 }

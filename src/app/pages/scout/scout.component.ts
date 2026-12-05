@@ -1,332 +1,215 @@
-import { ChangeDetectionStrategy, Component, ElementRef, LOCALE_ID, afterNextRender, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { DecimalPipe, PercentPipe, registerLocaleData } from '@angular/common';
-import localePt from '@angular/common/locales/pt';
-import { ComponetsComponent } from '../../componentes/componets/componets.component';
-import { Artilheiro, Jogo, PlacarConfronto, PlacaresMataMata, SumulaDoJogo, TimeElenco, TimeTurno } from '../../shared/models/campeonato.model';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, linkedSignal, viewChildren } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SubnavCategoriaComponent } from '../../shell/subnav-categoria.component';
+import { linkSecao } from '../../shell/navegacao';
+import { curiosidades, maioresAtuacoes, montarMataMata, Duelo, PLACAR_VAZIO } from '../../shared/campeonato/scout';
+import { NOTAS_FASE_FINAL_2027 } from '../../shared/data/2027/tabela-2027';
+import { PlacaresMataMata } from '../../shared/models/campeonato.model';
+import { dataCurta, hora, rotaTime } from '../categoria/categoria.dados';
 import {
-  ARTILHARIA_SERIE_A, ELENCO_SERIE_A, PLACARES_MATA_MATA_SERIE_A, TURNO_1_SERIE_A, TURNO_2_SERIE_A, TURNO_3_SERIE_A,
-} from '../../shared/data/serie-a.data';
-import {
-  ARTILHARIA_SERIE_B, ELENCO_SERIE_B, PLACARES_MATA_MATA_SERIE_B, TURNO_1_SERIE_B, TURNO_2_SERIE_B, TURNO_3_SERIE_B,
-} from '../../shared/data/serie-b.data';
-import { JOGOS_SERIE_A } from '../../shared/data/jogos-serie-a';
-import { JOGOS_SERIE_B } from '../../shared/data/jogos-serie-b';
-import { SUMULAS_SERIE_A } from '../../shared/data/sumulas-serie-a';
-import { SUMULAS_SERIE_B } from '../../shared/data/sumulas-serie-b';
-import { CALENDARIO_MATA_MATA, DatasConfronto } from '../../shared/data/calendario-mata-mata';
-import {
-  Duelo, chancesTitulo, classificacaoGeral, criarModelo, curiosidades, destaques, disciplina, historico,
-  maioresAtuacoes, marcadoresDoConfronto, montarMataMata, posicao, probAvancar, probJogo, quemMaisMarcouContra, resumoTime,
-} from '../../shared/campeonato/scout';
+  FaseMM, Grupo, INICIO_TEMPORADA, JogoScout, LinhaComparativo, MIN_RESULTADOS_PROB, VAGAS_MATA_MATA, artilheiros, chancesNaFaseFinal,
+  corrida, eliminados, raioX, raioXConfronto, scoutDaSerie, sumulaDoJogo,
+} from './scout.dados';
 
-type Fase = 'quartas' | 'semifinais' | 'final';
+type Selecao = { tipo: 'jogo'; jogo: JogoScout } | { tipo: 'confronto'; fase: FaseMM; indice: number };
 
-interface DadosSerie {
-  turnos: TimeTurno[][];
-  jogos: Jogo[];
-  elenco: TimeElenco[];
-  placares: PlacaresMataMata;
-  sumulas: SumulaDoJogo[];
-  artilharia: Artilheiro[];
+const GRUPOS: { id: Grupo; rotulo: string }[] = [
+  { id: 1, rotulo: '1º turno' }, { id: 2, rotulo: '2º turno' }, { id: 3, rotulo: '3º turno' }, { id: 'final', rotulo: 'Fase final' },
+];
+const FASES: FaseMM[] = ['quartas', 'semifinais', 'final', 'terceiro'];
+const RES_EXTENSO = { V: 'Vitória', E: 'Empate', D: 'Derrota' } as const;
+
+function placaresVazios(): PlacaresMataMata {
+  return { quartas: { q1: PLACAR_VAZIO, q2: PLACAR_VAZIO, q3: PLACAR_VAZIO, q4: PLACAR_VAZIO }, semifinais: { s1: PLACAR_VAZIO, s2: PLACAR_VAZIO }, final: PLACAR_VAZIO, terceiroLugar: { golsA: null, golsB: null } };
 }
 
-const DADOS: Record<'A' | 'B', DadosSerie> = {
-  A: { turnos: [TURNO_1_SERIE_A, TURNO_2_SERIE_A, TURNO_3_SERIE_A], jogos: JOGOS_SERIE_A, elenco: ELENCO_SERIE_A, placares: PLACARES_MATA_MATA_SERIE_A, sumulas: SUMULAS_SERIE_A, artilharia: ARTILHARIA_SERIE_A },
-  B: { turnos: [TURNO_1_SERIE_B, TURNO_2_SERIE_B, TURNO_3_SERIE_B], jogos: JOGOS_SERIE_B, elenco: ELENCO_SERIE_B, placares: PLACARES_MATA_MATA_SERIE_B, sumulas: SUMULAS_SERIE_B, artilharia: ARTILHARIA_SERIE_B },
-};
-
-registerLocaleData(localePt, 'pt-BR');
-
+/**
+ * Scout da temporada (/categoria-a|b/scout): todas as rodadas e fases de 2027.
+ * Seletor de rodadas (turno → semana → jogo), Raio-X do jogo (?jogo=n) ou do confronto do mata-mata
+ * (?fase=&confronto=, links antigos), corrida pela classificação / chances de título e destaques da semana.
+ * Dados: scout.dados.ts (classificação calculada dos resultados; Poisson só com resultados de 2027).
+ */
 @Component({
   selector: 'app-scout',
-  imports: [ComponetsComponent, DecimalPipe, PercentPipe],
-  // números no padrão brasileiro (70,3%) só nesta página
-  providers: [{ provide: LOCALE_ID, useValue: 'pt-BR' }],
+  imports: [RouterLink, SubnavCategoriaComponent],
   templateUrl: './scout.component.html',
   styleUrl: './scout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScoutComponent {
-  private readonly rota = inject(ActivatedRoute).snapshot;
-  readonly serie: 'A' | 'B' = this.rota.data['serie'] === 'B' ? 'B' : 'A';
+  private readonly rota = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly serie: 'A' | 'B' = this.rota.snapshot.data['serie'] === 'B' ? 'B' : 'A';
+  readonly s = scoutDaSerie(this.serie);
+  readonly linkJogos = linkSecao(this.serie, 'jogos');
+  readonly grupos = GRUPOS;
+  readonly notas = NOTAS_FASE_FINAL_2027;
+  readonly inicio = INICIO_TEMPORADA;
+  readonly minProb = MIN_RESULTADOS_PROB;
+  readonly vagas = VAGAS_MATA_MATA;
+  readonly resExtenso = RES_EXTENSO;
+  readonly dataCurta = dataCurta;
+  readonly hora = hora;
 
-  private readonly dados = DADOS[this.serie];
-  /** Classificação oficial da 1ª fase (posição e TPG não mudam no mata-mata). */
-  readonly geral = classificacaoGeral(this.dados.turnos);
-  /** Súmulas da 1ª fase (Resenha da 1ª fase) e do mata-mata. */
-  private readonly sumulasFase1 = this.dados.sumulas.filter(s => !s.fase);
-  private readonly sumulasMataMata = this.dados.sumulas.filter(s => s.fase);
-  /** Temporada inteira: jogos da 1ª fase + jogos do mata-mata já disputados. */
-  private readonly jogosTemporada: Jogo[] = [
-    ...this.dados.jogos,
-    ...this.sumulasMataMata.map(s => {
-      const gols = (t: string) => s.gols.filter(g => g.time === t).reduce((x, g) => x + g.gols, 0);
-      return { turno: 3 as const, data: s.data, mandante: s.mandante, visitante: s.visitante, gols: [gols(s.mandante), gols(s.visitante)] as [number, number], fase: s.fase, perna: s.perna };
-    }),
-  ];
-  /** Campanha na temporada: totais da 1ª fase + resultados do mata-mata (pontos/TPG continuam os da 1ª fase). */
-  private readonly geralTemporada: TimeTurno[] = this.geral.map(t => {
-    const r = { ...t };
-    for (const j of this.jogosTemporada.filter(j => j.fase && (j.mandante === t.name || j.visitante === t.name))) {
-      const casa = j.mandante === t.name, gp = j.gols[casa ? 0 : 1], gc = j.gols[casa ? 1 : 0];
-      r.games++; r.goalsFor += gp; r.goalsAgainst += gc; r.SaldoGols += gp - gc;
-      if (gp > gc) r.wins++; else if (gp === gc) r.draws++; else r.losses++;
+  private readonly qp = toSignal(this.rota.queryParamMap, { initialValue: this.rota.snapshot.queryParamMap });
+  private readonly abas = viewChildren<ElementRef<HTMLButtonElement>>('aba');
+
+  /** Jogo/confronto aberto no Raio-X: ?jogo=n, ?fase=&confronto= (links antigos) ou o próximo jogo. */
+  readonly selecao = computed<Selecao>(() => {
+    const q = this.qp();
+    const n = Number(q.get('jogo'));
+    const porN = n ? this.s.agenda.find(j => j.n === n) : undefined;
+    if (porN) return { tipo: 'jogo', jogo: porN };
+    const f = q.get('fase') as FaseMM | null;
+    if (f && FASES.includes(f)) {
+      if (f === 'terceiro') return { tipo: 'jogo', jogo: this.s.agenda.find(j => j.fase === 'terceiro')! };
+      return { tipo: 'confronto', fase: f, indice: Math.max(0, Number(q.get('confronto')) || 0) };
     }
-    return r;
+    const p = this.s.proximo ?? this.s.agenda.filter(j => j.golsM !== null).at(-1) ?? this.s.agenda[0];
+    return p.fase && p.fase !== 'terceiro' ? { tipo: 'confronto', fase: p.fase, indice: p.indice ?? 0 } : { tipo: 'jogo', jogo: p };
   });
-  readonly totalJogos = this.jogosTemporada.length;
-  private readonly modelo = criarModelo(this.jogosTemporada);
-  readonly mataMata = montarMataMata(this.geral, this.dados.placares);
-  /** Eliminados no mata-mata (perderam um confronto já decidido). */
-  private readonly eliminados = new Set(
-    [...this.mataMata.quartas, ...this.mataMata.semifinais, this.mataMata.final].map(d => d.perdedor?.name).filter((n): n is string => !!n));
-  /** Chances na fase final: quem segue vivo primeiro; os eliminados vão para o fim, em cinza (ordem alfabética). */
-  readonly chances = (() => {
-    const todas = chancesTitulo(this.modelo, this.geral, this.mataMata).map(c => ({ ...c, eliminado: this.eliminados.has(c.time.name) }));
-    return [...todas.filter(c => !c.eliminado),
-      ...todas.filter(c => c.eliminado).sort((a, b) => a.time.name.localeCompare(b.time.name, 'pt-BR'))];
-  })();
-  readonly curiosidades = curiosidades(this.dados.jogos, this.geral);
-  readonly maxTitulo = Math.max(...this.chances.map(c => c.titulo), 0.0001);
-  /** Jogos com súmula transcrita (gols por jogador, cartões, ausências). */
-  readonly sumulasTranscritas = this.dados.sumulas.length;
-  readonly maioresAtuacoes = maioresAtuacoes(this.sumulasFase1, 10);
 
-  /** Gols de cada jogador pela tabela do time (elenco completo; a artilharia da página só lista parte dos jogadores). */
-  private readonly golsDoElenco: Artilheiro[] = this.dados.elenco.flatMap(t =>
-    t.players.map(p => ({ name: p.name.trim(), goals: p.goals, time: t.name, icon: t.icon })));
-
-  /** Jogos do time na temporada. */
-  private jogosNaTemporada(time: string): number {
-    return this.geralTemporada.find(t => t.name === time)?.games ?? 0;
-  }
-
-  /** Resumo do time na temporada, com a posição oficial da 1ª fase. */
-  private resumo(time: string) {
-    return { ...resumoTime(time, this.geralTemporada, this.jogosTemporada, this.dados.elenco), posicao: posicao(this.geral, time) + 1 };
-  }
-
-  readonly fases: { id: Fase; nome: string }[] = [
-    { id: 'quartas', nome: 'Quartas' },
-    { id: 'semifinais', nome: 'Semifinais' },
-    { id: 'final', nome: 'Final' },
-  ];
-  // ?fase=quartas&confronto=2 (vindo do 'Estatísticas' de um confronto na página da categoria)
-  private readonly faseInicial = (['quartas', 'semifinais', 'final'] as Fase[]).find(f => f === this.rota.queryParamMap.get('fase'));
-  /** Sem ?confronto na URL, o Raio-X abre no jogo do dia (ou no próximo jogo do calendário) desta categoria. */
-  private readonly jogoDoDia = this.rota.queryParamMap.has('confronto') ? null : this.acharJogoDoDia();
-  readonly fase = signal<Fase>(this.faseInicial ?? this.jogoDoDia?.fase ?? 'quartas');
-  readonly indice = signal(this.jogoDoDia?.indice ?? Math.max(0, Number(this.rota.queryParamMap.get('confronto')) || 0));
-
-  /**
-   * Confronto do jogo de hoje ou, se não houver, do próximo jogo pelo calendário do mata-mata
-   * (só confrontos com os dois times já definidos). Depois do último jogo, fica na fase mais adiantada.
-   */
-  private acharJogoDoDia(): { fase: Fase; indice: number } | null {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const d = new Date();
-    const hoje = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const cal = CALENDARIO_MATA_MATA[this.serie];
-    const fases: [Fase, Duelo[], DatasConfronto[]][] = [
-      ['quartas', this.mataMata.quartas, cal.quartas],
-      ['semifinais', this.mataMata.semifinais, cal.semifinais],
-      ['final', [this.mataMata.final], [cal.final]],
-    ];
-    let proximo: { fase: Fase; indice: number; data: string } | null = null;
-    let ultimoDefinido: { fase: Fase; indice: number } | null = null;
-    for (const [fase, duelos, datas] of fases) {
-      for (const [indice, duelo] of duelos.entries()) {
-        if (!duelo.timeA || !duelo.timeB || !datas[indice]) continue;
-        ultimoDefinido = { fase, indice };
-        const data = [datas[indice].ida, datas[indice].volta].find(x => x >= hoje);
-        if (data && (!proximo || data < proximo.data)) proximo = { fase, indice, data };
-      }
-    }
-    return proximo ?? ultimoDefinido;
-  }
-  /** Simulador aberto? Por padrão a página mostra só o placar oficial. */
-  readonly simuladorAberto = signal(false);
-  /** Placar hipotético do simulador (null = ainda igual ao oficial). */
-  readonly simulacao = signal<PlacarConfronto | null>(null);
-
-  readonly duelos = computed<Duelo[]>(() => {
-    const f = this.fase();
-    return f === 'quartas' ? this.mataMata.quartas : f === 'semifinais' ? this.mataMata.semifinais : [this.mataMata.final];
+  /** Jogo de referência da seleção (no confronto: a próxima perna, ou a última). */
+  readonly jogoRef = computed<JogoScout>(() => {
+    const sel = this.selecao();
+    if (sel.tipo === 'jogo') return sel.jogo;
+    const pernas = this.s.agenda.filter(j => j.fase === sel.fase && j.indice === Math.min(sel.indice, sel.fase === 'quartas' ? 3 : sel.fase === 'semifinais' ? 1 : 0));
+    return pernas.find(j => j.golsM === null) ?? pernas.at(-1) ?? this.s.agenda[0];
   });
-  readonly duelo = computed(() => this.duelos()[Math.min(this.indice(), this.duelos().length - 1)]);
-  readonly placarOficial = computed(() => this.duelo().placar);
-  readonly placarUsado = computed(() => (this.simuladorAberto() && this.simulacao()) || this.duelo().placar);
 
-  /** Análise completa do confronto selecionado (null enquanto os times não estão definidos). */
-  readonly analise = computed(() => {
-    const d = this.duelo();
-    if (!d.timeA || !d.timeB) return null;
-    const a = d.timeA.name, b = d.timeB.name;
-    const vantagemA = posicao(this.geral, a) <= posicao(this.geral, b);
-    const pA = probAvancar(this.modelo, a, b, this.placarUsado(), vantagemA);
-    // Regra da página: o que diz "1ª fase" fica só com a 1ª fase; o resto é a temporada (1ª fase + mata-mata).
-    const ra = this.resumo(a);
-    const rb = this.resumo(b);
-    // "Comparativo da 1ª fase"
-    const fa = resumoTime(a, this.geral, this.dados.jogos, this.dados.elenco);
-    const fb = resumoTime(b, this.geral, this.dados.jogos, this.dados.elenco);
-    const da = disciplina(this.sumulasFase1, a);
-    const db = disciplina(this.sumulasFase1, b);
-    // gols nos jogos entre os dois na temporada (1ª fase + mata-mata)
-    const marcadores = marcadoresDoConfronto(this.dados.sumulas, a, b);
-    const carrasco = (t: string) => marcadores.find(m => m.time === t) ?? null;
-    const comparativo = [
-      { rotulo: 'Pontos (TPG)', a: fa.pontos, b: fb.pontos, fmt: 'int', maior: true },
-      { rotulo: 'Aproveitamento', a: fa.aproveitamento, b: fb.aproveitamento, fmt: 'pct', maior: true },
-      { rotulo: 'Vitórias', a: fa.vitorias, b: fb.vitorias, fmt: 'int', maior: true },
-      { rotulo: 'Gols marcados por jogo', a: fa.mediaGolsPro, b: fb.mediaGolsPro, fmt: 'dec', maior: true },
-      { rotulo: 'Gols sofridos por jogo', a: fa.mediaGolsContra, b: fb.mediaGolsContra, fmt: 'dec', maior: false },
-      { rotulo: 'Jogos sem sofrer gol', a: fa.semSofrerGols, b: fb.semSofrerGols, fmt: 'int', maior: true },
-      { rotulo: 'Maior sequência invicta', a: fa.invencibilidade, b: fb.invencibilidade, fmt: 'int', maior: true },
-    ];
-    if (da.jogos && db.jogos) {
-      comparativo.push(
-        { rotulo: 'Amarelos por jogo', a: da.amarelosPorJogo, b: db.amarelosPorJogo, fmt: 'dec', maior: false },
-        { rotulo: 'Expulsões', a: da.vermelhos, b: db.vermelhos, fmt: 'int', maior: false },
-        { rotulo: 'Ausências por jogo', a: da.ausenciasPorJogo, b: db.ausenciasPorJogo, fmt: 'dec', maior: false },
-      );
-    }
+  readonly grupo = linkedSignal<Grupo>(() => this.jogoRef().grupo);
+  readonly semanas = computed(() => [...new Set(this.s.agenda.filter(j => j.grupo === this.grupo() && j.semana).map(j => j.semana))].sort());
+  readonly semana = linkedSignal<string>(() => {
+    const ref = this.jogoRef(), lista = this.semanas();
+    if (ref.grupo === this.grupo() && lista.includes(ref.semana)) return ref.semana;
+    const jogos = this.s.agenda.filter(j => j.grupo === this.grupo());
+    const prox = jogos.find(j => j.golsM === null && j.data >= this.s.hoje);
+    return prox?.semana ?? (jogos.every(j => j.golsM !== null) ? lista.at(-1)! : lista[0]);
+  });
+  readonly idxSemana = computed(() => this.semanas().indexOf(this.semana()));
+  readonly jogosDaSemana = computed(() => this.s.agenda.filter(j => j.grupo === this.grupo() && j.semana === this.semana()));
+
+  // ---------- Raio-X ----------
+  readonly raioJogo = computed(() => {
+    const sel = this.selecao();
+    if (sel.tipo !== 'jogo') return null;
+    const j = sel.jogo;
+    const jogado = j.golsM !== null;
+    const sumula = jogado ? sumulaDoJogo(this.s, j) : null;
     return {
-      a: ra,
-      b: rb,
-      disciplinaA: da,
-      disciplinaB: db,
-      destaquesA: { ...destaques(this.dados.sumulas, a, b, this.golsDoElenco, this.jogosNaTemporada(a)), carrasco: carrasco(a) },
-      destaquesB: { ...destaques(this.dados.sumulas, b, a, this.golsDoElenco, this.jogosNaTemporada(b)), carrasco: carrasco(b) },
-      vantagem: vantagemA ? a : b,
-      chanceA: pA,
-      chanceB: 1 - pA,
-      jogo: probJogo(this.modelo, a, b),
-      volta: this.situacaoDaVolta(a, b, vantagemA),
-      historico: historico(this.jogosTemporada, a, b),
-      marcadores: marcadores,
-      ameacaParaA: quemMaisMarcouContra(this.dados.sumulas, a),
-      ameacaParaB: quemMaisMarcouContra(this.dados.sumulas, b),
-      comparativo,
+      jogo: j, jogado,
+      raio: j.definido ? raioX(this.s, j.mandante, j.visitante, jogado ? j.data : null) : null,
+      gols: sumula ? sumula.gols.filter(g => !g.contra) : [],
+      contra: sumula ? sumula.gols.filter(g => g.contra) : [],
     };
   });
+  readonly raioConfronto = computed(() => {
+    const sel = this.selecao();
+    return sel.tipo === 'confronto' ? raioXConfronto(this.s, sel.fase, sel.indice) : null;
+  });
+  readonly raio = computed(() => this.raioJogo()?.raio ?? this.raioConfronto()?.raio ?? null);
 
-  /**
-   * Depois da ida (e antes da volta): o jogo que falta, com o mandante da volta (quem tem a vantagem)
-   * à esquerda, as chances desse jogo e o que cada time precisa para avançar.
-   */
-  private situacaoDaVolta(a: string, b: string, vantagemA: boolean) {
-    const p = this.placarUsado();
-    if (p.idaA === null || p.idaB === null || (p.voltaA !== null && p.voltaB !== null)) return null;
-    const casa = vantagemA ? a : b, fora = vantagemA ? b : a;
-    const saldoA = p.idaA - p.idaB; // do ponto de vista de A
-    const precisa = (time: string) => {
-      const ehA = time === a;
-      const saldo = ehA ? saldoA : -saldoA;
-      const temVantagem = ehA ? vantagemA : !vantagemA;
-      const m = -saldo + (temVantagem ? 0 : 1); // menor diferença de gols que serve na volta
-      if (m <= -1) return `avança com empate, vitória ou até perdendo por ${-m} gol${-m > 1 ? 's' : ''}`;
-      if (m === 0) return 'avança com empate ou vitória';
-      if (m === 1) return 'precisa vencer por qualquer placar';
-      return `precisa vencer por ${m} gols de diferença`;
-    };
-    const lider = saldoA === 0 ? null : (saldoA > 0 ? a : b);
-    return {
-      casa, fora,
-      jogo: probJogo(this.modelo, casa, fora),
-      ida: lider ? `${lider} venceu a ida por ${Math.max(p.idaA, p.idaB)} a ${Math.min(p.idaA, p.idaB)}` : `A ida terminou empatada em ${p.idaA} a ${p.idaB}`,
-      precisaCasa: precisa(casa),
-      precisaFora: precisa(fora),
-    };
-  }
-
-  constructor() {
-    // veio de um confronto específico: rola direto até o raio-x
-    if (this.faseInicial) {
-      const host = inject(ElementRef<HTMLElement>);
-      afterNextRender(() => {
-        const alvo = host.nativeElement.querySelector('#raio-x');
-        if (!alvo) return;
-        // desconta o cabeçalho do site quando ele fica fixo no topo
-        const nav = document.querySelector('app-componets .navbar');
-        const fixo = nav && ['fixed', 'sticky'].includes(getComputedStyle(nav).position);
-        const folga = (fixo ? nav!.getBoundingClientRect().height : 0) + 12;
-        window.scrollTo({ top: alvo.getBoundingClientRect().top + window.scrollY - folga });
-      });
-    }
-  }
-
-  escolherFase(f: Fase): void {
-    this.fase.set(f);
-    this.indice.set(0);
-    this.fecharSimulador();
-  }
-
-  escolherDuelo(i: number): void {
-    this.indice.set(i);
-    this.fecharSimulador();
-  }
-
-  abrirSimulador(): void {
-    this.simulacao.set({ ...this.duelo().placar });
-    this.simuladorAberto.set(true);
-  }
-
-  fecharSimulador(): void {
-    this.simuladorAberto.set(false);
-    this.simulacao.set(null);
-  }
-
-  simular(campo: keyof PlacarConfronto, valor: string): void {
-    const n = valor === '' ? null : Math.max(0, Math.min(30, Math.floor(Number(valor))));
-    this.simulacao.set({ ...(this.simulacao() ?? this.duelo().placar), [campo]: Number.isNaN(n) ? null : n });
-  }
-
-  /** Quem avança com o placar em uso (oficial ou simulado), se os dois jogos já tiverem placar. */
-  readonly classificado = computed(() => {
-    const d = this.duelo(), p = this.placarUsado();
-    if (!d.timeA || !d.timeB || [p.idaA, p.idaB, p.voltaA, p.voltaB].some(v => v === null)) return null;
-    const ta = p.idaA! + p.voltaA!, tb = p.idaB! + p.voltaB!;
-    if (ta !== tb) return { nome: ta > tb ? d.timeA.name : d.timeB.name, porVantagem: false, ta, tb };
-    const vantagemA = posicao(this.geral, d.timeA.name) <= posicao(this.geral, d.timeB.name);
-    return { nome: vantagemA ? d.timeA.name : d.timeB.name, porVantagem: true, ta, tb };
+  // ---------- Corrida / chances ----------
+  readonly corrida = computed(() => {
+    const c = corrida(this.s);
+    return this.s.geral.map((t, i) => ({ pos: i + 1, t, c: c?.get(t.name) ?? null }));
+  });
+  readonly temCorrida = computed(() => !!corrida(this.s));
+  readonly titulo = computed(() => {
+    const ch = chancesNaFaseFinal(this.s);
+    if (!ch) return null;
+    const fora = eliminados(this.s);
+    const lista = ch.map(c => ({ ...c, eliminado: fora.has(c.time.name) }));
+    return [...lista.filter(c => !c.eliminado), ...lista.filter(c => c.eliminado)];
+  });
+  /** Chaveamento: o oficial na fase final; antes, "se a fase terminasse hoje". */
+  readonly chave = computed(() => {
+    const mm = this.s.faseFinal ? this.s.mataMata : montarMataMata(this.s.iniciada ? this.s.geral : [], placaresVazios());
+    const col = (fase: FaseMM, ds: Duelo[]) => ds.map((d, i) => ({ fase, i, d, nomes: this.nomesDuelo(d, fase, i) }));
+    return [
+      { id: 'quartas' as FaseMM, nome: 'Quartas', itens: col('quartas', mm.quartas) },
+      { id: 'semifinais' as FaseMM, nome: 'Semifinais', itens: col('semifinais', mm.semifinais) },
+      { id: 'final' as FaseMM, nome: 'Final', itens: col('final', [mm.final]) },
+    ];
   });
 
-  /** Gols e cartões de cada jogo já disputado do confronto selecionado (ida, volta). */
-  readonly jogosDoConfronto = computed(() => {
-    const d = this.duelo(), f = this.fase();
-    if (!d.timeA || !d.timeB) return [];
-    const a = d.timeA.name, b = d.timeB.name;
-    const nomes = (l: { time: string; jogador: string }[], t: string) => l.filter(x => x.time === t).map(x => x.jogador.trim());
-    // uma bolinha por gol, na frente de cada jogador: "⚽ Costela", "⚽⚽ Fred"
-    const gols = (s: SumulaDoJogo, t: string) => s.gols.filter(g => g.time === t)
-      .map(g => ({ bolas: '⚽'.repeat(Math.max(1, g.gols)), nome: g.jogador.trim() + (g.contra ? ' (contra)' : ''), qtd: g.gols }));
-    return this.sumulasMataMata
-      .filter(s => s.fase === f && [s.mandante, s.visitante].sort().join() === [a, b].sort().join())
-      .sort((x, y) => x.data.localeCompare(y.data))
-      .map(s => ({
-        rotulo: s.perna === 'volta' ? 'Volta' : s.perna === 'ida' ? 'Ida' : 'Jogo',
-        data: this.dataBr(s.data),
-        times: [a, b].map(t => ({ nome: t, gols: gols(s, t), amarelos: nomes(s.amarelos, t), vermelhos: nomes(s.vermelhos, t) })),
-      }));
+  // ---------- Destaques ----------
+  readonly resultadosSemana = computed(() => this.jogosDaSemana().filter(j => j.golsM !== null));
+  readonly atuacoesSemana = computed(() => {
+    const dias = new Set(this.resultadosSemana().map(j => j.data));
+    return maioresAtuacoes(this.s.sumulas.filter(x => dias.has(x.data)), 5);
   });
+  readonly artilheiros = artilheiros(this.s, 5);
+  readonly curiosidades = this.s.resultadosFase1.length ? curiosidades(this.s.resultadosFase1, this.s.geral).slice(0, 6) : [];
 
-  /** "3º turno" ou "Quartas · ida". */
-  quando(j: Jogo): string {
-    if (!j.fase) return `${j.turno}º turno`;
-    const fase = { quartas: 'Quartas', semifinais: 'Semifinal', final: 'Final', terceiro: '3º lugar' }[j.fase];
-    return j.perna && j.perna !== 'unico' ? `${fase} · ${j.perna}` : fase;
+  // ---------- ações ----------
+  escolherGrupo(g: Grupo): void { this.grupo.set(g); }
+  teclaAba(ev: KeyboardEvent): void {
+    const i = GRUPOS.findIndex(g => g.id === this.grupo());
+    const n = GRUPOS.length;
+    const novo = ev.key === 'ArrowRight' ? (i + 1) % n : ev.key === 'ArrowLeft' ? (i - 1 + n) % n : ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : -1;
+    if (novo < 0) return;
+    ev.preventDefault();
+    this.grupo.set(GRUPOS[novo].id);
+    this.abas()[novo]?.nativeElement.focus();
+  }
+  mudarSemana(delta: number): void {
+    const l = this.semanas(), i = this.idxSemana() + delta;
+    if (i >= 0 && i < l.length) this.semana.set(l[i]);
+  }
+  escolherSemana(ev: Event): void { this.semana.set((ev.target as HTMLSelectElement).value); }
+
+  /** Parâmetros do link de um jogo para o Raio-X. */
+  params(j: JogoScout): Record<string, string | number | null> {
+    if (j.n) return { jogo: j.n, fase: null, confronto: null };
+    return { jogo: null, fase: j.fase, confronto: j.fase === 'terceiro' ? null : j.indice };
+  }
+  selecionado(j: JogoScout): boolean {
+    const sel = this.selecao();
+    return sel.tipo === 'jogo' ? sel.jogo.id === j.id : j.fase === sel.fase && j.indice === sel.indice;
+  }
+  /** Depois de escolher um jogo, leva o Raio-X para a tela (útil no celular). */
+  irParaRaioX(): void {
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('#raio-x')?.scrollIntoView({ block: 'start' }));
   }
 
-  /** Porcentagem da barra de chance: "<1%" quando é quase zero, para não mostrar "0%". */
-  pct(p: number): string {
-    if (p > 0 && p < 0.005) return '<1%';
-    if (p < 1 && p > 0.995) return '>99%';
-    return `${Math.round(p * 100)}%`;
+  // ---------- formatação ----------
+  escudo(nome: string): string { return this.s.info[nome]?.escudo ?? ''; }
+  linkTime(nome: string): string[] | null { return this.s.info[nome] ? rotaTime(this.serie, nome) : null; }
+  semanaRotulo(seg: string): string {
+    if (!seg) return 'Data a definir';
+    const [a, m, d] = seg.split('-').map(Number);
+    const fim = new Date(a, m - 1, d + 4);
+    const dd = (x: number) => String(x).padStart(2, '0');
+    return `${dd(d)}/${dd(m)} a ${dd(fim.getDate())}/${dd(fim.getMonth() + 1)}`;
   }
-
-  dataBr(iso: string): string {
-    return iso.split('-').reverse().join('/');
+  pct(x: number): string {
+    if (x <= 0) return '0%';
+    if (x >= 1) return '100%';
+    if (x < 0.01) return '<1%';
+    if (x > 0.99) return '>99%';
+    return Math.round(x * 100) + '%';
+  }
+  largura(x: number): string { return Math.max(0, Math.min(100, x * 100)).toFixed(1) + '%'; }
+  valor(l: LinhaComparativo, v: number): string {
+    return l.fmt === 'pct' ? this.pct(v) : l.fmt === 'dec' ? v.toFixed(1).replace('.', ',') : l.fmt === 'pos' ? v + 'º' : String(v);
+  }
+  /** Fatia do lado A na barra do comparativo (quem é melhor ocupa mais). */
+  fatia(l: LinhaComparativo): number {
+    const a = l.fmt === 'pos' ? 1 / l.a : l.a, b = l.fmt === 'pos' ? 1 / l.b : l.b;
+    if (a + b === 0) return 0.5;
+    const f = a / (a + b);
+    return l.maior || l.fmt === 'pos' ? f : 1 - f;
+  }
+  melhor(l: LinhaComparativo): 'a' | 'b' | null {
+    if (l.a === l.b) return null;
+    return (l.maior ? l.a > l.b : l.a < l.b) ? 'a' : 'b';
+  }
+  private nomesDuelo(d: Duelo, fase: FaseMM, i: number): [string, string] {
+    const pos = d.rotulo.match(/(\d+)º x (\d+)º/);
+    const SEMI = [['3º melhor das quartas', '2º melhor das quartas'], ['4º melhor das quartas', '1º melhor das quartas']];
+    const ph = (k: 0 | 1) => pos ? `${pos[k + 1]}º colocado` : fase === 'final' ? `Vencedor da Semifinal ${k + 1}` : SEMI[i]?.[k] ?? 'A definir';
+    return [d.timeA?.name ?? ph(0), d.timeB?.name ?? ph(1)];
   }
 }

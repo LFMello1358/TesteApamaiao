@@ -1,0 +1,69 @@
+import { inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
+
+export type Serie = 'A' | 'B';
+export type SecaoCategoria = 'jogos' | 'times' | 'scout' | 'convocados';
+
+/** Seções da categoria, na ordem da faixa e dos menus do topo. */
+export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: string }[] = [
+  { id: 'jogos', rotulo: 'Tabela e jogos', curto: 'Tabela e jogos' },
+  { id: 'times', rotulo: 'Times', curto: 'Times' },
+  { id: 'scout', rotulo: 'Scout', curto: 'Scout' },
+  { id: 'convocados', rotulo: 'Convocados 2027', curto: 'Convocados' },
+];
+
+/** Caminho + query de uma seção da categoria (para [routerLink] + [queryParams]). */
+export function linkSecao(serie: Serie, secao: SecaoCategoria): { path: string; query: Record<string, string> | null } {
+  const base = '/categoria-' + serie.toLowerCase();
+  switch (secao) {
+    case 'times': return { path: base, query: { aba: 'times' } };
+    case 'scout': return { path: base + '/scout', query: null };
+    case 'convocados': return { path: '/convocados-2027', query: { cat: serie } };
+    default: return { path: base, query: null };
+  }
+}
+
+/** Onde a pessoa está: categoria e seção (ou null fora das páginas de categoria). */
+export function lerLocal(url: string): { serie: Serie | null; secao: SecaoCategoria | null } {
+  const [caminho, busca = ''] = url.split('#')[0].split('?');
+  const q = new URLSearchParams(busca);
+  const m = caminho.match(/^\/categoria-([ab])(\/.*)?$/i);
+  if (m) {
+    const serie = m[1].toUpperCase() as Serie;
+    const resto = m[2] ?? '';
+    if (resto.startsWith('/scout')) return { serie, secao: 'scout' };
+    if (resto.startsWith('/times') || q.get('aba') === 'times') return { serie, secao: 'times' };
+    return { serie, secao: 'jogos' };
+  }
+  if (caminho.startsWith('/convocados-2027')) {
+    // a página de convocados abre na B quando não há ?cat
+    return { serie: q.get('cat') === 'A' ? 'A' : 'B', secao: 'convocados' };
+  }
+  return { serie: null, secao: null };
+}
+
+/** URL atual como signal (chame dentro de um contexto de injeção). */
+export function urlAtual() {
+  const router = inject(Router);
+  return toSignal(
+    router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), map(e => e.urlAfterRedirects)),
+    { initialValue: router.url },
+  );
+}
+
+/** Título da aba do navegador para cada rota. */
+export function tituloDaRota(url: string): string {
+  const marca = 'APAMAIÃO';
+  const caminho = url.split(/[?#]/)[0];
+  const { serie, secao } = lerLocal(url);
+  if (serie && secao) {
+    const nome = SECOES_CATEGORIA.find(s => s.id === secao)!.rotulo;
+    return secao === 'jogos' ? `Categoria ${serie} · ${marca}` : `${nome} · Categoria ${serie} · ${marca}`;
+  }
+  if (caminho.startsWith('/noticias')) return `Notícias · ${marca}`;
+  if (caminho.startsWith('/regulamento')) return `Regulamento · ${marca}`;
+  if (caminho.startsWith('/patrocinadores')) return `Patrocinadores · ${marca}`;
+  return `${marca} · Campeonato de Pais e Mestres do Abel`;
+}

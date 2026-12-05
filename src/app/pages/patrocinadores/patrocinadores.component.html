@@ -1,1 +1,18 @@
-<p>patrocinadores works!</p>
+<div class="pt">
+  <header class="pt-capa wrap">
+    <h1>Patrocinadores</h1>
+    <p>Obrigado a quem acredita no APAMAIÃO. São {{ patrocinadores.length }} parceiros que ajudam a colocar o campeonato em campo, rodada após rodada.</p>
+  </header>
+
+  <section class="wrap" aria-labelledby="pt-lista-t">
+    <h2 id="pt-lista-t" class="sr-only">Patrocinadores oficiais</h2>
+    <ul class="pt-grade">
+      @for (p of patrocinadores; track p.src) {
+        <li class="pt-item">
+          <span class="pt-placa"><img [src]="p.src" [alt]="p.alt" loading="lazy" decoding="async" /></span>
+          <span class="pt-nome" aria-hidden="true">{{ p.alt }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

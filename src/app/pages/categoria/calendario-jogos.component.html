@@ -1,0 +1,233 @@
+<div class="cal" [style.--ct1]="time()?.cores?.[0] || null">
+  <!-- MEU TIME -->
+  <section class="meu cartao" aria-labelledby="meu-tit">
+    <div class="meu-cab">
+      <h3 id="meu-tit">Meu time</h3>
+      <p>Escolha o seu time para destacar os jogos dele no calendário e salvar na agenda.</p>
+    </div>
+    <div class="escolha" role="group" aria-labelledby="meu-tit">
+      <button type="button" class="esc esc-todos" [attr.aria-pressed]="!time()" (click)="escolherTime('')">
+        <span class="esc-todos-ic" aria-hidden="true">{{ d().times.length }}</span><span class="esc-nome">Todos</span>
+      </button>
+      @for (t of d().times; track t.slug) {
+        <button type="button" class="esc" [attr.aria-pressed]="time()?.slug === t.slug" [style.--c]="t.cores[0] || null"
+                [attr.aria-label]="t.nome" [title]="t.nome" (click)="escolherTime(t.slug)">
+          <img [src]="t.escudo" alt="" width="34" height="34" decoding="async" />
+          <span class="esc-nome" aria-hidden="true">{{ sigla(t.nome) }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (d().aviso) {
+    <p class="cal-aviso" role="note"><b>Tabela fictícia.</b> {{ d().aviso }}</p>
+  }
+
+  <div class="cal-grade-dupla">
+    <!-- CALENDÁRIO -->
+    <section class="mesbox cartao" aria-labelledby="mes-tit">
+      <header class="mes-cab">
+        <button type="button" class="mes-nav" (click)="mudarMes(-1)" [disabled]="mesIdx() === 0" aria-label="Mês anterior">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="mes-tit">
+          <h3 id="mes-tit" aria-live="polite">{{ mes()?.rotulo }}</h3>
+          <p>{{ jogosNoMes() }} {{ jogosNoMes() === 1 ? 'jogo' : 'jogos' }}@if (time(); as t) { do {{ t.nome }}} no mês</p>
+        </div>
+        <button type="button" class="mes-nav" (click)="mudarMes(1)" [disabled]="mesIdx() === meses().length - 1" aria-label="Próximo mês">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+
+      <div class="mes-pilulas" role="group" aria-label="Ir para o mês">
+        @for (m of meses(); track m.chave; let i = $index) {
+          <button type="button" [attr.aria-pressed]="i === mesIdx()" [attr.aria-label]="m.rotulo"
+                  (click)="direcao.set(i >= mesIdx() ? 'prox' : 'ant'); mesIdx.set(i); diaSel.set(null)">{{ m.rotulo.slice(0, 3) }}</button>
+        }
+      </div>
+
+      @for (m of [mes()]; track m?.chave) {
+        <table class="grade" [class.ant]="direcao() === 'ant'" [class.com-time]="!!time()">
+          <caption class="sr-only">Jogos de {{ m?.rotulo }}@if (time(); as t) {, destacando o {{ t.nome }}}. Toque num dia para ver os detalhes.</caption>
+          <thead>
+            <tr>
+              @for (c of cabecalho; track c.curto) { <th scope="col"><abbr [title]="c.longo">{{ c.curto }}</abbr></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (sem of semanas(); track sem[0].iso) {
+              <tr>
+                @for (dia of sem; track dia.iso) {
+                  <td [class.fora]="!dia.noMes" [class.fds]="dia.fds">
+                    @if (dia.noMes) {
+                      @if (dia.jogos.length || dia.bloqueio) {
+                        <button type="button" class="dia" [class.bloq]="!!dia.bloqueio && !dia.jogos.length" [class.meu]="!!time() && dia.meus.length"
+                                [class.outro]="!!time() && !dia.meus.length && dia.jogos.length" [class.hoje]="dia.hoje"
+                                [attr.aria-pressed]="diaSel() === dia.iso" [attr.aria-label]="rotuloDia(dia)" (click)="selecionar(dia)">
+                          <span class="dia-n">{{ dia.n }}</span>
+                          @for (j of dia.meus; track j.ev.id) {
+                            <span class="conf" aria-hidden="true">
+                              <span class="conf-esc">
+                                @if (escudo(j.ev.mandante)) { <img [src]="escudo(j.ev.mandante)" alt="" width="22" height="22" loading="lazy" decoding="async" /> } @else { <i>{{ sigla(j.ev.mandante) }}</i> }
+                                @if (escudo(j.ev.visitante)) { <img [src]="escudo(j.ev.visitante)" alt="" width="22" height="22" loading="lazy" decoding="async" /> } @else { <i>{{ sigla(j.ev.visitante) }}</i> }
+                              </span>
+                              <span class="conf-sig">{{ sigla(j.ev.mandante) }} <em>×</em> {{ sigla(j.ev.visitante) }}</span>
+                              <span class="conf-h">{{ horaCurta(j.ev.horario) }}@if (j.ev.previsto) {<sup>*</sup>}</span>
+                            </span>
+                          }
+                          @if (time() && !dia.meus.length && dia.jogos.length) { <span class="ponto" aria-hidden="true"></span> }
+                          @if (dia.bloqueio) { <span class="bloq-rot" aria-hidden="true">{{ dia.bloqueio }}</span> }
+                        </button>
+                      } @else {
+                        <span class="dia vazio" [class.hoje]="dia.hoje"><span class="dia-n">{{ dia.n }}</span></span>
+                      }
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <ul class="leg" aria-label="Legenda">
+        @if (time()) {
+          <li><i class="lg-meu"></i>Jogo do {{ time()!.nome }}</li>
+          <li><i class="lg-ponto"></i>Jogo de outros times</li>
+        } @else {
+          <li><i class="lg-jogo"></i>Dia com jogo</li>
+        }
+        <li><i class="lg-bloq"></i>Sem jogo (feriado/evento)</li>
+        <li><sup>*</sup> horário previsto</li>
+      </ul>
+    </section>
+
+    <!-- DIA ESCOLHIDO -->
+    <section class="diabox cartao" aria-labelledby="dia-tit" aria-live="polite">
+      @if (diaAtivo(); as dia) {
+        <h3 id="dia-tit"><span>{{ tituloDia(dia.iso) }}</span>@if (dia.hoje) { <span class="st st-vivo">Hoje</span> }</h3>
+        @if (dia.bloqueio) {
+          <p class="d-bloq"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M9 14l6 5M15 14l-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sem jogo · {{ dia.bloqueio }}</p>
+        }
+        @for (j of dia.jogos; track j.ev.id) {
+          <article class="d-jogo" [class.apagado]="!!time() && !dia.meus.includes(j)">
+            <p class="d-fase">{{ j.ev.fase }} · {{ horaCurta(j.ev.horario) }}@if (j.ev.previsto) { <small>(horário previsto)</small> }</p>
+            <div class="d-conf">
+              @for (lado of [j.ev.mandante, j.ev.visitante]; track $index) {
+                @if (linkTime(lado); as l) {
+                  <a class="d-time" [routerLink]="l"><img [src]="escudo(lado)" alt="" width="40" height="40" decoding="async" /><span>{{ lado }}</span></a>
+                } @else {
+                  <span class="d-time indef"><i aria-hidden="true">{{ sigla(lado) }}</i><span>{{ lado }}</span></span>
+                }
+                @if ($first) { <span class="d-x num-display" aria-hidden="true">×</span> }
+              }
+            </div>
+            <div class="d-acoes">
+              <a class="btn btn-s btn-mini" [href]="google(j)" target="_blank" rel="noopener"
+                 [attr.aria-label]="'Adicionar ' + j.ev.mandante + ' × ' + j.ev.visitante + ' ao Google Agenda (abre em nova aba)'">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Google Agenda
+              </a>
+              <button type="button" class="btn btn-s btn-mini" (click)="baixarUm(j)" [attr.aria-label]="'Baixar ' + j.ev.mandante + ' × ' + j.ev.visitante + ' para a agenda do celular ou computador (.ics)'">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Apple / Outlook
+              </button>
+            </div>
+          </article>
+        }
+        @if (!dia.jogos.length && !dia.bloqueio) { <p class="d-vazio">Nenhum jogo neste dia.</p> }
+      } @else {
+        <h3 id="dia-tit">Toque num dia</h3>
+        <p class="d-vazio">Escolha um dia com jogo no calendário para ver o confronto, o horário e salvar na agenda.</p>
+      }
+    </section>
+  </div>
+
+  <!-- AÇÕES + LISTA -->
+  <section class="lista-box cartao" aria-labelledby="lista-tit">
+    <div class="lista-cab">
+      @if (time(); as t) {
+        <img [src]="t.escudo" alt="" width="56" height="56" decoding="async" />
+        <div>
+          <h3 id="lista-tit">Jogos do {{ t.nome }}</h3>
+          <p>{{ itensTime().length }} jogos na Categoria {{ serie() }}@if (proximoTime(); as p) { · próximo: <button type="button" class="link" (click)="irParaData(p.ev.data)">{{ diaSemana(p.ev.data) }} {{ ddmm(p.ev.data) }} contra {{ p.adv }}</button>}</p>
+        </div>
+      } @else {
+        <div>
+          <h3 id="lista-tit">Todos os jogos da Categoria {{ serie() }}</h3>
+          <p>{{ itens().length }} jogos com data. Escolha um time acima para ver só os jogos dele.</p>
+        </div>
+      }
+    </div>
+
+    <div class="acoes" role="group" aria-label="Salvar ou compartilhar os jogos">
+      <button type="button" class="btn btn-p" (click)="copiar()">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Copiar lista
+      </button>
+      <button type="button" class="btn btn-s" (click)="baixarIcs()">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M12 12v6M9 15l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Salvar na agenda (Apple/Outlook/celular)
+      </button>
+      <p class="feedback" role="status" aria-live="polite">@if (feedback()) { <span>{{ feedback() }}</span> }</p>
+    </div>
+
+    <details class="como">
+      <summary>Como salvar no Google Agenda, iPhone ou Android</summary>
+      <ul>
+        <li><b>iPhone e Mac:</b> toque em “Salvar na agenda”; o arquivo .ics abre direto no app Calendário, é só confirmar “Adicionar tudo”.</li>
+        <li><b>Google Agenda (computador):</b> baixe o arquivo .ics, abra <a href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">calendar.google.com › Configurações › Importar e exportar</a>, escolha o arquivo e a agenda e clique em “Importar”. Os jogos aparecem também no celular Android.</li>
+        <li><b>Um jogo de cada vez no Google:</b> use o botão “Google Agenda” de cada jogo (aqui na lista ou no dia escolhido do calendário). O Google não aceita vários jogos por link.</li>
+        <li><b>Outlook:</b> abra o arquivo .ics baixado ou importe em Calendário › Adicionar calendário › Carregar do arquivo.</li>
+      </ul>
+      <p>Jogos da fase de classificação aparecem às {{ previsto }} (<b>horário previsto</b>, a tabela oficial ainda não traz o horário de cada jogo). O mata-mata já tem horário oficial. Duração de 1 hora na agenda.</p>
+    </details>
+
+    @if (time()) {
+      <ol class="jl">
+        @for (j of itensTime(); track j.ev.id) {
+          <li [class.passou]="j.ev.data < hoje" [class.prox]="proximoTime() === j">
+            <button type="button" class="jl-data" (click)="irParaData(j.ev.data)" [attr.aria-label]="'Ver ' + tituloDia(j.ev.data) + ' no calendário'">
+              <span class="jl-dia">{{ diaSemana(j.ev.data) }}</span><b class="num-display">{{ ddmm(j.ev.data) }}</b>
+            </button>
+            <div class="jl-adv">
+              @if (escudo(j.adv)) { <img [src]="escudo(j.adv)" alt="" width="32" height="32" loading="lazy" decoding="async" /> } @else { <i class="jl-indef" aria-hidden="true">{{ sigla(j.adv) }}</i> }
+              <span><b>{{ j.adv }}</b><small>{{ j.rodada }}</small></span>
+            </div>
+            <span class="jl-mando" [class.casa]="j.casa">{{ j.casa ? 'Mandante' : 'Visitante' }}</span>
+            <span class="jl-h">{{ horaCurta(j.ev.horario) }}@if (j.ev.previsto) {<sup aria-label="horário previsto">*</sup>}</span>
+            <a class="jl-g" [href]="google(j)" target="_blank" rel="noopener" [attr.aria-label]="'Adicionar ' + j.ev.mandante + ' × ' + j.ev.visitante + ' ao Google Agenda (abre em nova aba)'" title="Adicionar ao Google Agenda">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>Google</span>
+            </a>
+          </li>
+        }
+      </ol>
+      @if (!mataDefinido()) {
+        <p class="nota-mm">Mata-mata: se o {{ time()!.nome }} ficar entre os 8 primeiros, as quartas começam em 08/11 (datas na aba Mata-mata). Os jogos entram aqui assim que os classificados forem definidos.</p>
+      }
+    } @else {
+      <details class="todos" [open]="verTodos()" (toggle)="verTodos.set($any($event.target).open)">
+        <summary>Ver a lista completa ({{ itens().length }} jogos)</summary>
+        @if (verTodos()) {
+          <ol class="jl jl-todos">
+            @for (j of itens(); track j.ev.id) {
+              <li [class.passou]="j.ev.data < hoje">
+                <button type="button" class="jl-data" (click)="irParaData(j.ev.data)" [attr.aria-label]="'Ver ' + tituloDia(j.ev.data) + ' no calendário'">
+                  <span class="jl-dia">{{ diaSemana(j.ev.data) }}</span><b class="num-display">{{ ddmm(j.ev.data) }}</b>
+                </button>
+                <div class="jl-adv"><span><b>{{ j.ev.mandante }} × {{ j.ev.visitante }}</b><small>{{ j.ev.fase }}</small></span></div>
+                <span class="jl-h">{{ horaCurta(j.ev.horario) }}@if (j.ev.previsto) {<sup aria-label="horário previsto">*</sup>}</span>
+                <a class="jl-g" [href]="google(j)" target="_blank" rel="noopener" [attr.aria-label]="'Adicionar ' + j.ev.mandante + ' × ' + j.ev.visitante + ' ao Google Agenda (abre em nova aba)'" title="Adicionar ao Google Agenda">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <span>Google</span>
+                </a>
+              </li>
+            }
+          </ol>
+        }
+      </details>
+    }
+    <p class="rodape">* Horário previsto ({{ previsto }}).@if (d().aviso) { {{ d().aviso }} O texto copiado e o arquivo da agenda também levam este aviso.}</p>
+  </section>
+</div>

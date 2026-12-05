@@ -1,0 +1,349 @@
+<app-subnav-categoria [serie]="serie" [atual]="secao()" />
+
+<div class="cat">
+  <!-- CAPA -->
+  <header class="capa">
+    <svg class="capa-campo" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="30" y="20" width="1140" height="360" rx="6" />
+        <line x1="600" y1="20" x2="600" y2="380" />
+        <circle cx="600" cy="200" r="76" />
+        <rect x="30" y="110" width="120" height="180" />
+        <rect x="1050" y="110" width="120" height="180" />
+      </g>
+    </svg>
+    <div class="wrap capa-int">
+      <div class="capa-txt">
+        <p class="capa-selo">APAMAIÃO {{ d.temporada }} · {{ faseAtual }}</p>
+        <h1>Categoria <span>{{ serie }}</span></h1>
+        <ul class="capa-nums" aria-label="Resumo da categoria">
+          <li><b class="num-display">{{ d.times.length }}</b><span>times</span></li>
+          <li><b class="num-display">{{ jogados }}<small>/{{ totalJogos }}</small></b><span>jogos disputados</span></li>
+          <li><b class="num-display">3</b><span>turnos</span></li>
+        </ul>
+        @if (campeao) {
+          <p class="capa-campeao">
+            <img [src]="escudo(campeao.name)" alt="" width="40" height="40" />
+            <span>Campeão {{ d.temporada }}: <a [routerLink]="linkTime(campeao.name)">{{ campeao.name }}</a></span>
+          </p>
+        }
+      </div>
+      @if (d.proximo; as p) {
+        <section class="capa-prox" aria-labelledby="prox-titulo">
+          <h2 id="prox-titulo" class="mini-tit">Próximo jogo</h2>
+          <app-jogo-cartao [jogo]="p" [serie]="serie" [grande]="true" />
+        </section>
+      }
+    </div>
+  </header>
+
+  <div class="wrap corpo">
+    @if (d.aviso) {
+      <p class="aviso" role="note">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>{{ d.aviso }}</span>
+      </p>
+    }
+
+    <!-- ABAS -->
+    <div class="abas-sec" role="tablist" aria-label="Seções da categoria" (keydown)="teclaAba($event)">
+      @for (a of abas; track a.id) {
+        <button #botaoAba type="button" role="tab" [id]="'aba-' + a.id" [attr.aria-controls]="'painel-' + a.id"
+                [attr.aria-selected]="aba() === a.id" [tabIndex]="aba() === a.id ? 0 : -1" (click)="irPara(a.id)">
+          {{ a.rotulo }}
+        </button>
+      }
+    </div>
+
+    <!-- ===================== TABELA ===================== -->
+    @if (aba() === 'tabela') {
+      <section class="painel" role="tabpanel" id="painel-tabela" aria-labelledby="aba-tabela" tabindex="0">
+        <div class="painel-cab">
+          <h2>{{ tituloTabela() }}</h2>
+          <div class="chips" role="group" aria-label="Escolher classificação">
+            @for (f of filtrosTabela; track f.id) {
+              <button type="button" [attr.aria-pressed]="filtroTabela() === f.id" (click)="filtroTabela.set(f.id)">{{ f.rotulo }}</button>
+            }
+          </div>
+        </div>
+
+        @if (!d.iniciada) {
+          <p class="vazio-linha">A classificação começa a contar no primeiro jogo@if (d.jogos[0]; as j) {, {{ dataCurta(j.data) }}}. Por enquanto, todos com zero.</p>
+        }
+
+        <div class="tabela-rola" tabindex="0" role="region" [attr.aria-label]="tituloTabela() + ' (role para o lado para ver todas as colunas)'">
+          <table class="classif">
+            <caption class="sr-only">{{ tituloTabela() }} da Categoria {{ serie }}@if (filtroTabela() === 'geral') {: os {{ classificados }} primeiros vão às quartas de final}</caption>
+            <thead>
+              <tr>
+                <th scope="col"><abbr title="Posição">#</abbr></th>
+                <th scope="col" class="c-time">Time</th>
+                <th scope="col"><abbr title="Pontos">P</abbr></th>
+                <th scope="col"><abbr title="Jogos">J</abbr></th>
+                <th scope="col"><abbr title="Vitórias">V</abbr></th>
+                <th scope="col"><abbr title="Empates">E</abbr></th>
+                <th scope="col"><abbr title="Derrotas">D</abbr></th>
+                <th scope="col"><abbr title="Gols pró">GP</abbr></th>
+                <th scope="col"><abbr title="Gols contra">GC</abbr></th>
+                <th scope="col"><abbr title="Saldo de gols">SG</abbr></th>
+                <th scope="col"><abbr title="Derrotas por W.O.">WO</abbr></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of tabela(); track t.name; let i = $index) {
+                <tr [class.lider]="d.iniciada && i === 0" [class.zona]="d.iniciada && filtroTabela() === 'geral' && i < classificados"
+                    [class.corte]="filtroTabela() === 'geral' && i === classificados - 1">
+                  <td><span class="pos">{{ i + 1 }}</span></td>
+                  <th scope="row" class="c-time">
+                    <a [routerLink]="linkTime(t.name)">
+                      <img [src]="escudo(t.name) || t.icon" alt="" width="28" height="28" loading="lazy" decoding="async" />
+                      <span>{{ t.name }}</span>
+                    </a>
+                  </th>
+                  <td class="pts">{{ t.points }}</td>
+                  <td>{{ t.games }}</td>
+                  <td>{{ t.wins }}</td>
+                  <td>{{ t.draws }}</td>
+                  <td>{{ t.losses }}</td>
+                  <td>{{ t.goalsFor }}</td>
+                  <td>{{ t.goalsAgainst }}</td>
+                  <td>{{ t.SaldoGols > 0 ? '+' : '' }}{{ t.SaldoGols }}</td>
+                  <td>{{ t.woLosses }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (filtroTabela() === 'geral') {
+          <ul class="legenda" aria-label="Legenda">
+            <li><i class="lg-lider" aria-hidden="true"></i>Líder</li>
+            <li><i class="lg-zona" aria-hidden="true"></i>1º ao {{ classificados }}º: classificados às quartas de final</li>
+            <li><span class="lg-txt">Desempate: pontos, vitórias, saldo de gols, gols pró</span></li>
+          </ul>
+        } @else {
+          <p class="nota">Pontos do turno já com o bônus de campeão e vice do turno, como no regulamento.</p>
+        }
+      </section>
+    }
+
+    <!-- ===================== JOGOS ===================== -->
+    @if (aba() === 'jogos') {
+      <section class="painel" role="tabpanel" id="painel-jogos" aria-labelledby="aba-jogos" tabindex="0">
+        <div class="painel-cab">
+          <h2>Jogos</h2>
+          <div class="abas visao" role="group" aria-label="Como ver os jogos">
+            <button type="button" [attr.aria-pressed]="visaoJogos() === 'calendario'" (click)="visaoJogos.set('calendario')">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Calendário
+            </button>
+            <button type="button" [attr.aria-pressed]="visaoJogos() === 'lista'" (click)="visaoJogos.set('lista')">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              Lista por semana
+            </button>
+          </div>
+        </div>
+        @if (visaoJogos() === 'calendario') {
+          <app-calendario-jogos [serie]="serie" />
+        } @else {
+        <div class="painel-cab">
+          <div class="chips" role="group" aria-label="Escolher fase">
+            @for (f of filtrosJogos; track f.id) {
+              <button type="button" [attr.aria-pressed]="filtroJogos() === f.id" (click)="filtroJogos.set(f.id)">{{ f.rotulo }}</button>
+            }
+          </div>
+        </div>
+        <p class="nota" aria-live="polite">{{ jogosNoFiltro() }} jogos@if (filtroJogos() !== 'mata') { · um por dia, de segunda a sexta}. Datas sem jogo aparecem marcadas.</p>
+
+        @for (w of semanas(); track w.inicio) {
+          <section class="semana" [class.atual]="w.atual" [attr.aria-labelledby]="'sem-' + w.inicio">
+            <h3 [id]="'sem-' + w.inicio">
+              @if (w.n > 0) { <span class="sem-n">Semana {{ w.n }}</span> }
+              <span class="sem-d">{{ ddmm(w.inicio) }} a {{ ddmm(w.fim) }}</span>
+              @if (w.atual) { <span class="st st-agendado">Próximos jogos</span> }
+            </h3>
+            <ul class="sem-lista">
+              @for (it of w.itens; track $index) {
+                @if (it.tipo === 'jogo') {
+                  <li><app-jogo-cartao [jogo]="it.jogo" [serie]="serie" /></li>
+                } @else {
+                  <li class="bloq">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M9 14l6 5M15 14l-6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span class="bloq-txt"><b>{{ periodo(it.de, it.ate) }}</b> <span>Sem jogo · <em>{{ it.rotulo }}</em></span></span>
+                  </li>
+                }
+              }
+            </ul>
+          </section>
+        } @empty {
+          <p class="vazio">Nenhum jogo nesta fase ainda.</p>
+        }
+        }
+
+        @if (d.pdfs.length) {
+          <section class="pdfs" aria-labelledby="pdf-titulo">
+            <h3 id="pdf-titulo">Tabela de jogos em PDF</h3>
+            <div class="pdf-botoes">
+              @for (p of d.pdfs; track p.url) {
+                <button type="button" class="btn btn-s" [attr.aria-pressed]="pdfAtual() === p.url" (click)="abrirPdf(p.url)">{{ p.rotulo }}</button>
+              }
+            </div>
+            @if (pdfAtual(); as url) {
+              <div class="pdf-barra">
+                <button type="button" class="btn btn-s" (click)="zoomMenos()" aria-label="Diminuir zoom">−</button>
+                <span class="num">{{ (zoom() * 100).toFixed(0) }}%</span>
+                <button type="button" class="btn btn-s" (click)="zoomMais()" aria-label="Aumentar zoom">+</button>
+                <a class="btn btn-p" [href]="url" target="_blank" rel="noopener">Abrir o PDF</a>
+              </div>
+              <div class="pdf-caixa">
+                <pdf-viewer [src]="url" [original-size]="false" [render-text]="true" [show-all]="true" [zoom]="zoom()" [autoresize]="true" />
+              </div>
+            }
+          </section>
+        }
+      </section>
+    }
+
+    <!-- ===================== MATA-MATA ===================== -->
+    @if (aba() === 'mata-mata') {
+      <section class="painel" role="tabpanel" id="painel-mata-mata" aria-labelledby="aba-mata-mata" tabindex="0">
+        <div class="painel-cab">
+          <h2>Mata-mata</h2>
+          <p>Os 8 primeiros da classificação geral. Ida na casa do pior colocado, volta na do melhor; empate no agregado classifica o melhor colocado.</p>
+        </div>
+
+        @if (!d.quartas[0].timeA) {
+          <p class="vazio-linha">Os confrontos saem quando terminar a fase de classificação. As datas já estão definidas.</p>
+        }
+
+        <div class="chave">
+          <section class="fase" aria-labelledby="f-quartas">
+            <h3 id="f-quartas">Quartas de final</h3>
+            <div class="fase-lista">
+              @for (c of d.quartas; track c.indice) { <app-confronto-cartao [confronto]="c" [serie]="serie" /> }
+            </div>
+          </section>
+          <section class="fase" aria-labelledby="f-semis">
+            <h3 id="f-semis">Semifinais</h3>
+            <div class="fase-lista">
+              @for (c of d.semifinais; track c.indice) { <app-confronto-cartao [confronto]="c" [serie]="serie" /> }
+            </div>
+            <p class="nota">Os 4 classificados são reordenados pela campanha: melhor × pior e 2º × 3º.</p>
+          </section>
+          <section class="fase fase-final" aria-labelledby="f-final">
+            <h3 id="f-final">Final</h3>
+            <div class="fase-lista">
+              <app-confronto-cartao [confronto]="d.final" [serie]="serie" [grande]="true" />
+              @let t = d.terceiro;
+              <article class="terceiro cartao" aria-labelledby="t-tit">
+                <header class="t-topo">
+                  <p id="t-tit" class="t-tit" role="heading" aria-level="4">Disputa de 3º lugar</p>
+                  <span class="t-quando">{{ dataCurta(t.data) }}@if (t.horario) { · {{ t.horario.replace(':00', 'h') }}} · jogo único</span>
+                </header>
+                <div class="t-meio">
+                  @for (n of [t.nomeA, t.nomeB]; track $index; let k = $index) {
+                    @if (escudo(n)) {
+                      <a class="t-time" [routerLink]="linkTime(n)" [class.saiu]="!!t.perdedor && t.perdedor.name === n">
+                        <img [src]="escudo(n)" alt="" width="36" height="36" loading="lazy" /><span>{{ n }}</span>
+                      </a>
+                    } @else {
+                      <span class="t-time indef"><i aria-hidden="true"></i><span>{{ n }}</span></span>
+                    }
+                    @if (k === 0) {
+                      <span class="t-placar num-display">{{ t.placar.golsA ?? '–' }}<i>×</i>{{ t.placar.golsB ?? '–' }}</span>
+                    }
+                  }
+                </div>
+                <p class="t-status" [class.ok]="!!t.vencedor">{{ t.status }}</p>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+    }
+
+    <!-- ===================== ARTILHARIA ===================== -->
+    @if (aba() === 'artilharia') {
+      <section class="painel" role="tabpanel" id="painel-artilharia" aria-labelledby="aba-artilharia" tabindex="0">
+        <div class="painel-cab"><h2>Artilharia</h2></div>
+        <div class="art-grade">
+          <section class="art-bloco" aria-labelledby="art-tit">
+            <h3 id="art-tit">Artilheiros</h3>
+            @if (lider) {
+              <div class="art-lider cartao">
+                <img [src]="escudo(lider.time) || lider.icon" alt="" width="64" height="64" />
+                <div>
+                  <p class="art-rot">Artilheiro da categoria</p>
+                  <p class="art-nome">{{ lider.name }}</p>
+                  <a class="art-time" [routerLink]="linkTime(lider.time)">{{ lider.time }}</a>
+                </div>
+                <p class="art-gols"><b class="num-display">{{ lider.goals }}</b><span>gols</span></p>
+              </div>
+              <table class="lista">
+                <caption class="sr-only">Os {{ d.artilheirosTop.length }} maiores artilheiros da Categoria {{ serie }}</caption>
+                <thead><tr><th scope="col"><abbr title="Posição">#</abbr></th><th scope="col">Jogador</th><th scope="col">Time</th><th scope="col">Gols</th></tr></thead>
+                <tbody>
+                  @for (a of d.artilheirosTop; track a.name + a.time; let i = $index) {
+                    <tr>
+                      <td class="pos">{{ i + 1 }}</td>
+                      <th scope="row">{{ a.name }}</th>
+                      <td><a class="mini-time" [routerLink]="linkTime(a.time)"><img [src]="escudo(a.time) || a.icon" alt="" width="24" height="24" loading="lazy" /><span>{{ a.time }}</span></a></td>
+                      <td class="gols num-display">{{ a.goals }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="vazio">A artilharia começa com o primeiro gol da temporada.</p>
+            }
+          </section>
+
+          <section class="art-bloco" aria-labelledby="gol-tit">
+            <h3 id="gol-tit">Goleiros menos vazados</h3>
+            @if (d.goleiros.length) {
+              <table class="lista">
+                <caption class="sr-only">Goleiros menos vazados da Categoria {{ serie }}</caption>
+                <thead><tr><th scope="col"><abbr title="Posição">#</abbr></th><th scope="col">Goleiro</th><th scope="col">Time</th><th scope="col"><abbr title="Gols sofridos">GS</abbr></th></tr></thead>
+                <tbody>
+                  @for (g of d.goleiros; track g.name + g.time; let i = $index) {
+                    <tr>
+                      <td class="pos">{{ i + 1 }}</td>
+                      <th scope="row">{{ g.name }}</th>
+                      <td><a class="mini-time" [routerLink]="linkTime(g.time)"><img [src]="escudo(g.time) || g.icon" alt="" width="24" height="24" loading="lazy" /><span>{{ g.time }}</span></a></td>
+                      <td class="gols num-display">{{ g.goalsConceded }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="vazio">Os goleiros entram aqui depois do sorteio dos elencos e dos primeiros jogos.</p>
+            }
+          </section>
+        </div>
+      </section>
+    }
+
+    <!-- ===================== TIMES ===================== -->
+    @if (aba() === 'times') {
+      <section class="painel" role="tabpanel" id="painel-times" aria-labelledby="aba-times" tabindex="0">
+        <div class="painel-cab">
+          <h2>Times</h2>
+          <p>Os {{ d.times.length }} times da Categoria {{ serie }}. Toque para ver campanha, jogos e elenco.</p>
+        </div>
+        <ul class="times">
+          @for (t of cardsTimes; track t.slug) {
+            <li>
+              <a class="time cartao" [routerLink]="linkTime(t.nome)" [style.--c1]="t.cores[0] || null">
+                <img [src]="t.escudo" alt="" width="96" height="96" loading="lazy" decoding="async" />
+                <span class="time-nome">{{ t.nome }}</span>
+                <span class="time-info">
+                  @if (d.iniciada) { {{ t.posicao }}º · {{ t.pontos }} pts } @else { {{ t.jogadores ? t.jogadores + ' jogadores' : 'Elenco após o sorteio' }} }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>

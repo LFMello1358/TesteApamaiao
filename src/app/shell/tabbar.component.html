@@ -1,0 +1,65 @@
+<nav class="tabbar" aria-label="Principal" [attr.inert]="aberto() ? '' : null">
+  <a routerLink="/home" [class.ativo]="caminho() === '/home'" [attr.aria-current]="caminho() === '/home' ? 'page' : null">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+    Início
+  </a>
+  @for (s of ['A', 'B']; track s) {
+    @let ativa = local().serie === s;
+    <a [routerLink]="'/categoria-' + s.toLowerCase()" class="tab-cat" [class.ativo]="ativa"
+       [attr.aria-current]="ativa && local().secao === 'jogos' && !url().includes('aba=') ? 'page' : null">
+      <span class="tab-letra" aria-hidden="true">{{ s }}</span>
+      Categoria {{ s }}
+    </a>
+  }
+  <a routerLink="/regulamento" [class.ativo]="caminho() === '/regulamento'" [attr.aria-current]="caminho() === '/regulamento' ? 'page' : null">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>
+    Regulamento
+  </a>
+  <button #botaoMais type="button" [class.ativo]="maisAtivo()" [attr.aria-expanded]="aberto()" aria-controls="folha-mais" aria-haspopup="dialog" (click)="alternar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    Mais
+  </button>
+</nav>
+
+@if (aberto()) {
+  <div class="mais-fundo" (click)="fechar()" aria-hidden="true"></div>
+  <div #folha class="mais-folha" id="folha-mais" role="dialog" aria-modal="true" aria-labelledby="folha-mais-titulo" (keydown)="teclaFolha($event)">
+    <div class="folha-cab">
+      <h2 id="folha-mais-titulo">Mais</h2>
+      <button type="button" class="folha-fechar" (click)="fechar()" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="folha-rolagem">
+      @if (aoVivo(); as t) {
+        <a class="item item-vivo" [href]="'https://www.youtube.com/watch?v=' + t.videoId" target="_blank" rel="noopener">
+          <b><span class="ponto" aria-hidden="true"></span>Ao vivo agora</b>
+          <small>{{ t.titulo }} · assistir no YouTube<span class="sr-only">, abre em nova aba</span></small>
+        </a>
+      }
+      <a class="item" routerLink="/noticias" [class.ativo]="caminho().startsWith('/noticias')" [attr.aria-current]="caminho().startsWith('/noticias') ? 'page' : null">
+        <b>Notícias</b><small>Resenha das rodadas e do mata-mata</small>
+      </a>
+      <a class="item" routerLink="/patrocinadores" [class.ativo]="caminho() === '/patrocinadores'" [attr.aria-current]="caminho() === '/patrocinadores' ? 'page' : null">
+        <b>Patrocinadores</b><small>Quem apoia o campeonato</small>
+      </a>
+
+      <h3 class="folha-grupo">Redes do campeonato</h3>
+      <div class="redes">
+        <a [href]="linkInstagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" [attr.d]="iInstagram"/></svg>
+          Instagram<span class="sr-only">, abre em nova aba</span>
+        </a>
+        <a [href]="linkYoutube" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" [attr.d]="iYoutube"/></svg>
+          YouTube<span class="sr-only">, abre em nova aba</span>
+        </a>
+      </div>
+
+      <div class="folha-base">
+        <p>Atualizado {{ atualizado }}</p>
+      </div>
+    </div>
+  </div>
+}

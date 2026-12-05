@@ -1,119 +1,164 @@
-<app-componets></app-componets>
-
-<main class="jornal">
+<div class="nt">
   @if (aberta(); as n) {
     <!-- ===================== MATÉRIA ===================== -->
-    <article class="materia">
-      <a class="voltar" routerLink="/noticias">← Todas as notícias</a>
+    <article class="nt-materia wrap">
+      <a class="nt-voltar" routerLink="/noticias">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        Todas as notícias
+      </a>
 
-      <span class="chapeu">Cat. {{ n.categoria }} · {{ n.chapeu }}</span>
+      <p class="nt-chapeu"><span class="nt-tag" [class.cat-b]="n.categoria === 'B'">Cat. {{ n.categoria }}</span> {{ n.chapeu }}</p>
       <h1>{{ n.titulo }}</h1>
-      <p class="linha-fina">{{ n.linhaFina }}</p>
-      <p class="assinatura"><img src="assets/img/Boneco_apamaiao.jpeg" alt="" />Redação APAMAIÃO · {{ dataBr(n.data) }}</p>
+      <p class="nt-linha-fina">{{ n.linhaFina }}</p>
+      <p class="nt-assinatura">
+        <img src="assets/img/Boneco_apamaiao.jpeg" alt="" width="36" height="36" />
+        <span>Redação APAMAIÃO · <time [attr.datetime]="n.data">{{ dataBr(n.data) }}</time></span>
+      </p>
 
       @if (n.jogo; as j) {
-        <div class="placar-grande" [attr.aria-label]="j.mandante + ' ' + j.placarMandante + ' a ' + j.placarVisitante + ' ' + j.visitante">
-          <span class="time"><img [src]="escudos[j.mandante]" alt="" />{{ j.mandante }}</span>
-          <span class="gols">{{ j.placarMandante }} <small>×</small> {{ j.placarVisitante }}</span>
-          <span class="time"><img [src]="escudos[j.visitante]" alt="" />{{ j.visitante }}</span>
+        <div class="nt-placar cartao" role="img" [attr.aria-label]="j.mandante + ' ' + j.placarMandante + ' a ' + j.placarVisitante + ' ' + j.visitante">
+          <span class="nt-placar-time">
+            @if (escudo(j.mandante); as e) { <img [src]="e" alt="" width="56" height="56" /> }
+            <b>{{ j.mandante }}</b>
+          </span>
+          <span class="nt-placar-gols num-display" aria-hidden="true">{{ j.placarMandante }}<i>×</i>{{ j.placarVisitante }}</span>
+          <span class="nt-placar-time">
+            @if (escudo(j.visitante); as e) { <img [src]="e" alt="" width="56" height="56" /> }
+            <b>{{ j.visitante }}</b>
+          </span>
         </div>
       }
 
       @if (n.destaques.length) {
-        <ul class="destaques">
-          @for (d of n.destaques; track d) { <li>{{ d }}</li> }
-        </ul>
+        <section class="nt-destaques" aria-labelledby="nt-destaques-t">
+          <h2 id="nt-destaques-t">Destaques</h2>
+          <ul>@for (d of n.destaques; track d) { <li>{{ d }}</li> }</ul>
+        </section>
       }
 
-      <div class="texto">
+      <div class="nt-texto">
         @for (p of n.corpo; track $index) { <p>{{ p }}</p> }
       </div>
 
-      <div class="acoes">
-        <a class="botao" [routerLink]="scout(n)">Ver o confronto no Scout</a>
+      <div class="nt-acoes">
+        <a class="btn btn-p" [routerLink]="scout(n)">Ver o confronto no Scout</a>
         @if (video(n); as v) {
-          <a class="botao video" [href]="v" target="_blank" rel="noopener">Assistir à transmissão</a>
+          <a class="btn btn-s" [href]="v" target="_blank" rel="noopener">Assistir à transmissão<span class="sr-only"> (abre o YouTube em nova aba)</span></a>
         }
       </div>
     </article>
 
     @if (relacionadas().length) {
-      <section class="mais">
-        <h2>Mais da Categoria {{ n.categoria }}</h2>
-        <div class="grade">
+      <section class="nt-mais wrap" aria-labelledby="nt-mais-t">
+        <h2 id="nt-mais-t">Mais da Categoria {{ n.categoria }}</h2>
+        <ul class="nt-grade">
           @for (r of relacionadas(); track r.id) {
-            <a class="card" [routerLink]="['/noticias', r.id]">
-              <span class="chapeu">Cat. {{ r.categoria }} · {{ r.chapeu }}</span>
-              <strong>{{ r.titulo }}</strong>
-              <small>{{ dataBr(r.data) }}</small>
-            </a>
+            <li>
+              <a class="nt-card cartao" [routerLink]="['/noticias', r.id]">
+                <span class="nt-chapeu"><span class="nt-tag" [class.cat-b]="r.categoria === 'B'">Cat. {{ r.categoria }}</span> {{ r.chapeu }}</span>
+                <strong>{{ r.titulo }}</strong>
+                <small><time [attr.datetime]="r.data">{{ dataBr(r.data) }}</time></small>
+              </a>
+            </li>
           }
-        </div>
+        </ul>
       </section>
     }
+  } @else if (naoEncontrada()) {
+    <!-- ===================== ID QUE NÃO EXISTE ===================== -->
+    <section class="nt-capa wrap">
+      <h1>Matéria não encontrada</h1>
+      <p>Este link não leva a nenhuma matéria da Resenha. Ela pode ter sido de outra temporada ou o endereço pode estar incompleto.</p>
+      <div class="nt-acoes">
+        <a class="btn btn-p" routerLink="/noticias">Ver a Resenha</a>
+        <a class="btn btn-s" routerLink="/home">Ir para o início</a>
+      </div>
+    </section>
   } @else {
     <!-- ===================== CAPA ===================== -->
-    <header class="cabecalho">
-      <img class="mascote" src="assets/img/Boneco_apamaiao.jpeg" alt="Mascote do APAMAIÃO 2026" />
-      <div class="titulo">
-        <span class="selo">Mata-mata 2026</span>
-        <h1>Notícias do APAMAIÃO</h1>
-        <p>Os bastidores, os gols e o que está em jogo em cada confronto da fase final.</p>
-      </div>
+    <header class="nt-capa wrap">
+      <h1>Resenha</h1>
+      <p>Os bastidores, os gols e o que está em jogo em cada rodada das Categorias A e B.</p>
     </header>
 
-    <!-- celular: uma categoria por vez (no computador as duas ficam lado a lado e o seletor some) -->
-    <div class="seletor" role="tablist" aria-label="Escolher a categoria">
-      @for (c of categorias; track c) {
-        <button type="button" role="tab" [class.ativo]="abaMobile() === c" [class.cat-b]="c === 'B'"
-          [attr.aria-selected]="abaMobile() === c" (click)="escolherAba(c)">Categoria {{ c }}</button>
-      }
-    </div>
-
-    <!-- uma seção por rodada; a mais recente aberta, as anteriores recolhidas -->
-    @for (r of rodadas; track r.nome; let primeira = $first) {
-      <details class="rodada" [open]="primeira">
-        <summary>
-          <span class="rodada-nome">{{ r.nome }}</span>
-          <span class="rodada-info">{{ r.total }} matérias · até {{ dataBr(r.data) }}</span>
-        </summary>
-
-        <div class="colunas">
+    @if (!temNoticias) {
+      <section class="wrap" aria-labelledby="nt-vazio-t">
+        <div class="nt-vazio cartao">
+          <img class="nt-vazio-mascote" src="assets/img/Boneco_apamaiao.jpeg" alt="" width="96" height="96" />
+          <div class="nt-vazio-texto">
+            <span class="st st-agendado">Temporada 2027</span>
+            <h2 id="nt-vazio-t">A Resenha 2027 começa na 1ª rodada, em 01/02</h2>
+            <p>
+              A cada rodada, uma matéria por jogo e um panorama de cada categoria: quem marcou, quem decidiu e o que
+              muda na tabela. Enquanto a bola não rola, confira a lista de convocados e o regulamento.
+            </p>
+            <div class="nt-acoes">
+              <a class="btn btn-p" routerLink="/convocados-2027">Convocados 2027</a>
+              <a class="btn btn-s" routerLink="/regulamento">Regulamento</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    } @else {
+      <!-- celular: uma categoria por vez (no computador as duas ficam lado a lado e as abas somem) -->
+      <div class="wrap nt-abas-linha">
+        <div class="abas nt-abas" role="tablist" aria-label="Categoria" (keydown)="teclaAba($event)">
           @for (c of categorias; track c) {
-            <section class="coluna" [class.cat-b]="c === 'B'" [class.oculta-mobile]="abaMobile() !== c"
-              [attr.aria-label]="r.nome + ' · Categoria ' + c">
-              <h2 class="coluna-titulo">Categoria {{ c }}</h2>
-
-              @if (r[c].destaque; as d) {
-                <a class="manchete" [routerLink]="['/noticias', d.id]">
-                  <span class="chapeu">Panorama</span>
-                  <h3>{{ d.titulo }}</h3>
-                  <p>{{ d.linhaFina }}</p>
-                  <span class="ler">Ler matéria →</span>
-                </a>
-              }
-
-              <ul class="lista-jogos">
-                @for (n of r[c].jogos; track n.id) {
-                  <li>
-                    <a [routerLink]="['/noticias', n.id]">
-                      @if (n.jogo; as j) {
-                        <span class="placar-linha">
-                          <span class="t"><img [src]="escudos[j.mandante]" alt="" />{{ j.mandante }}</span>
-                          <b>{{ j.placarMandante }} × {{ j.placarVisitante }}</b>
-                          <span class="t"><img [src]="escudos[j.visitante]" alt="" />{{ j.visitante }}</span>
-                          <small>{{ diaMes(n.data) }}</small>
-                        </span>
-                      }
-                      <strong>{{ n.titulo }}</strong>
-                    </a>
-                  </li>
-                }
-              </ul>
-            </section>
+            <button type="button" role="tab" [id]="'nt-aba-' + c" [attr.aria-selected]="abaMobile() === c"
+              [attr.tabindex]="abaMobile() === c ? 0 : -1" (click)="escolherAba(c)">Categoria {{ c }}</button>
           }
         </div>
-      </details>
+      </div>
+
+      <!-- uma seção por rodada; a mais recente aberta, as anteriores recolhidas -->
+      <div class="wrap nt-rodadas">
+        @for (r of rodadas; track r.nome; let primeira = $first) {
+          <details class="nt-rodada" [open]="primeira">
+            <summary>
+              <span class="nt-rodada-nome">{{ r.nome }}</span>
+              <span class="nt-rodada-info">{{ r.total }} {{ r.total === 1 ? 'matéria' : 'matérias' }} · até {{ dataBr(r.data) }}</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+
+            <div class="nt-colunas">
+              @for (c of categorias; track c) {
+                <section class="nt-coluna" [class.oculta-mobile]="abaMobile() !== c" [attr.aria-label]="r.nome + ' · Categoria ' + c">
+                  <h2 class="nt-coluna-t">Categoria <span>{{ c }}</span></h2>
+
+                  @if (r[c].destaque; as d) {
+                    <a class="nt-manchete cartao" [routerLink]="['/noticias', d.id]">
+                      <span class="nt-chapeu">Panorama</span>
+                      <h3>{{ d.titulo }}</h3>
+                      <p>{{ d.linhaFina }}</p>
+                      <span class="nt-ler">Ler matéria <span aria-hidden="true">→</span></span>
+                    </a>
+                  }
+
+                  <ul class="nt-lista">
+                    @for (n of r[c].jogos; track n.id) {
+                      <li>
+                        <a [routerLink]="['/noticias', n.id]">
+                          @if (n.jogo; as j) {
+                            <span class="nt-placar-linha">
+                              <span class="t">@if (escudo(j.mandante); as e) { <img [src]="e" alt="" width="22" height="22" /> }{{ j.mandante }}</span>
+                              <b class="num-display">{{ j.placarMandante }}×{{ j.placarVisitante }}</b>
+                              <span class="t">@if (escudo(j.visitante); as e) { <img [src]="e" alt="" width="22" height="22" /> }{{ j.visitante }}</span>
+                              <small>{{ diaMes(n.data) }}</small>
+                            </span>
+                          }
+                          <strong>{{ n.titulo }}</strong>
+                        </a>
+                      </li>
+                    } @empty {
+                      @if (!r[c].destaque) { <li class="nt-sem">Sem matérias desta categoria na rodada.</li> }
+                    }
+                  </ul>
+                </section>
+              }
+            </div>
+          </details>
+        }
+      </div>
     }
   }
-</main>
+</div>

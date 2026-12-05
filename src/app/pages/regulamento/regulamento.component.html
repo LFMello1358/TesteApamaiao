@@ -1,1 +1,152 @@
-<p>regulamento works!</p>
+<div class="rg">
+  <!-- CAPA -->
+  <header class="rg-capa wrap">
+    <h1 id="rg-h1">Regulamento</h1>
+    <p class="rg-vigencia"><strong>Regulamento 2026</strong> — vale até a publicação do regulamento 2027.</p>
+    <p class="rg-sub">{{ titulo[1] }} · {{ titulo[2] }}</p>
+    <p class="rg-intro">
+      O regulamento oficial do APAMAIÃO, item por item, como está no documento aprovado pela Diretoria.
+      Use o índice para pular para um capítulo ou a busca para achar uma regra. Em caso de dúvida, vale o PDF original.
+    </p>
+    <div class="rg-acoes">
+      <a class="btn btn-p" [href]="pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>
+        Abrir o regulamento (PDF)
+        <span class="sr-only">(abre em nova aba)</span>
+      </a>
+      @if (leitorAberto()) {
+        <button type="button" class="btn btn-s" (click)="fecharLeitor()" aria-controls="rg-leitor">Fechar o leitor de PDF</button>
+      } @else {
+        <button type="button" class="btn btn-s" (click)="abrirLeitor()" aria-controls="rg-leitor">Ler o PDF aqui na página</button>
+      }
+    </div>
+    <dl class="rg-nums">
+      <div><dt>Capítulos</dt><dd class="num-display">{{ totalCapitulos }}</dd></div>
+      <div><dt>Itens</dt><dd class="num-display">{{ totalArtigos }}</dd></div>
+      <div><dt>Páginas no PDF</dt><dd class="num-display">{{ paginas }}</dd></div>
+    </dl>
+  </header>
+
+  <!-- LEITOR DO PDF (carrega só quando pedido) -->
+  @if (leitorAberto()) {
+    <section id="rg-leitor" class="rg-leitor wrap" aria-labelledby="rg-leitor-t">
+      <div class="rg-leitor-cab">
+        <h2 id="rg-leitor-t">PDF original <small>página {{ paginaPdf() }} de {{ paginas }}</small></h2>
+        <div class="rg-leitor-acoes">
+          <a class="btn btn-s" [href]="pdf" target="_blank" rel="noopener">Abrir em nova aba<span class="sr-only"> (PDF)</span></a>
+          <button type="button" class="btn btn-s" (click)="fecharLeitor()">Fechar</button>
+        </div>
+      </div>
+      <div class="rg-pdf cartao">
+        <pdf-viewer [src]="pdf" [page]="paginaPdf()" (pageChange)="paginaPdf.set($event)" [show-all]="true" [original-size]="false"
+          [render-text]="true" [fit-to-page]="true" [zoom-scale]="'page-width'" [stick-to-page]="true" class="rg-pdf-viewer" />
+      </div>
+    </section>
+  }
+
+  <div class="rg-corpo wrap">
+    <!-- ÍNDICE: no celular recolhido; no computador fixo ao lado -->
+    <nav class="rg-indice" aria-labelledby="rg-indice-t">
+      <button type="button" class="rg-indice-bt" [attr.aria-expanded]="indiceAberto()" aria-controls="rg-indice-lista"
+        (click)="indiceAberto.set(!indiceAberto())">
+        <span id="rg-indice-t">Índice</span>
+        <small>{{ capitulos().length }} {{ capitulos().length === 1 ? 'capítulo' : 'capítulos' }}</small>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ol id="rg-indice-lista" class="rg-indice-lista" [class.aberto]="indiceAberto()">
+        @for (c of capitulos(); track c.id) {
+          <li>
+            <a [href]="'regulamento#' + c.id" (click)="ir($event, c.id)" [attr.aria-current]="capAtual() === c.id ? 'true' : null">
+              <b class="num-display">{{ c.numero || '·' }}</b>
+              <span>{{ c.titulo }}</span>
+              @if (buscando()) { <small>{{ c.artigos }}</small> }
+            </a>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <div class="rg-principal">
+      <!-- BUSCA -->
+      <div class="rg-busca" role="search">
+        <label for="rg-busca-campo">Buscar no regulamento</label>
+        <div class="rg-campo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="rg-busca-campo" type="search" autocomplete="off" placeholder="Ex.: cartão amarelo, goleiro by, WO"
+            aria-describedby="rg-busca-status" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+          @if (busca()) {
+            <button type="button" class="rg-limpar" (click)="limparBusca()" aria-label="Limpar a busca">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          }
+        </div>
+        <p id="rg-busca-status" class="rg-status" role="status">
+          @if (buscando()) {
+            {{ achados() === 0 ? 'Nenhum item encontrado.' : achados() + (achados() === 1 ? ' item encontrado.' : ' itens encontrados.') }}
+          }
+        </p>
+      </div>
+
+      <!-- TEXTO -->
+      <div class="rg-texto">
+        @for (c of capitulos(); track c.id) {
+          <section class="rg-cap" [id]="c.id" [attr.aria-labelledby]="idTitulo(c)">
+            <h2 [id]="idTitulo(c)">
+              @if (c.numero) { <span class="rg-cap-n num-display">{{ c.numero }}</span> }
+              <span>{{ c.titulo }}</span>
+            </h2>
+
+            @if (c.id === 'preambulo' && !buscando()) {
+              <p class="rg-titulo-doc">{{ titulo[0] }} · {{ titulo[1] }} · “{{ titulo[2] }}”</p>
+            }
+
+            @for (i of c.itens; track i.id) {
+              @if (i.subtitulo) {
+                <h3 class="rg-subt" [id]="i.id"><span class="rg-subt-n">{{ i.numero }}</span> {{ i.subtitulo }}</h3>
+              } @else {
+                <article class="rg-art" [id]="i.id" [attr.aria-label]="'Item ' + i.numero">
+                  <header class="rg-art-cab">
+                    <span class="rg-num">{{ i.numero }}</span>
+                    <span class="rg-art-acoes">
+                      <button type="button" class="rg-icone" (click)="copiarLink(i)" [attr.aria-label]="'Copiar link do item ' + i.numero" title="Copiar link">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+                      </button>
+                      <button type="button" class="rg-pag" (click)="abrirLeitor(i.pagina)" [attr.aria-label]="'Ver o item ' + i.numero + ' no PDF, página ' + i.pagina">
+                        p. {{ i.pagina }}
+                      </button>
+                    </span>
+                  </header>
+                  @for (t of i.trechos; track $index) {
+                    @if (t.tipo === 'p') {
+                      <p [class.rg-pena]="t.pena" [class.rg-par]="t.rotulo && !t.pena">
+                        @if (t.rotulo) {<strong class="rg-rotulo">{{ t.rotulo }}</strong>}@for (x of partes(t.texto); track $index) {@if (x.m) {<mark>{{ x.t }}</mark>} @else {<span>{{ x.t }}</span>}}
+                      </p>
+                    } @else {
+                      <ul [class.rg-sem-marcador]="t.semMarcador">
+                        @for (li of t.itens; track $index) {
+                          <li>@for (x of partes(li); track $index) {@if (x.m) {<mark>{{ x.t }}</mark>} @else {<span>{{ x.t }}</span>}}</li>
+                        }
+                      </ul>
+                    }
+                  }
+                </article>
+              }
+            }
+          </section>
+        } @empty {
+          <div class="rg-vazio">
+            <p>Nada no regulamento com “{{ busca() }}”. Tente outra palavra (por exemplo, “suspensão” ou “uniforme”).</p>
+            <button type="button" class="btn btn-s" (click)="limparBusca()">Limpar a busca</button>
+          </div>
+        }
+
+        <p class="rg-fim">
+          Transcrição do PDF oficial ({{ paginas }} páginas). A numeração é a do documento original.
+          <a [href]="pdf" target="_blank" rel="noopener">Abrir o PDF original<span class="sr-only"> (nova aba)</span></a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <p class="rg-aviso" role="status" aria-live="polite">{{ aviso() }}</p>
+</div>

@@ -2,9 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { ComponetsComponent } from '../../componentes/componets/componets.component';
 import { NOTICIAS, Noticia } from '../../shared/data/noticias';
-import { ESCUDOS, PLAYLIST_2026, TRANSMISSOES } from '../../shared/data/transmissoes';
+import { time2027 } from '../../shared/data/2027/times-2027';
 
 type Categoria = 'A' | 'B';
 
@@ -16,14 +15,17 @@ export interface Rodada {
   B: { destaque: Noticia | null; jogos: Noticia[] };
 }
 
+/** Matéria com link de vídeo opcional (quando a matéria tiver `video`, aparece o botão da transmissão). */
+type ComVideo = Noticia & { video?: string };
+
 /**
- * Notícias do mata-mata: capa com a matéria principal e a lista de matérias;
- * /noticias/:id abre a matéria completa (link compartilhável).
- * As matérias ficam em shared/data/noticias.ts.
+ * Resenha / notícias: capa por rodada (A | B lado a lado; no celular, uma categoria por vez)
+ * e /noticias/:id com a matéria completa (link compartilhável). Matérias em shared/data/noticias.ts.
+ * Temporada 2027: a lista começa vazia e a capa mostra quando a Resenha começa.
  */
 @Component({
   selector: 'app-noticias',
-  imports: [ComponetsComponent, RouterLink],
+  imports: [RouterLink],
   templateUrl: './noticias.component.html',
   styleUrl: './noticias.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,20 +33,20 @@ export interface Rodada {
 export class NoticiasComponent {
   private readonly rota = inject(ActivatedRoute);
 
-  readonly escudos = ESCUDOS;
-  /** No celular aparece uma categoria por vez (seletor A | B); no computador, as duas lado a lado. */
+  /** No celular aparece uma categoria por vez (abas A | B); no computador, as duas lado a lado. */
   readonly abaMobile = signal<Categoria>('A');
-  private readonly id = toSignal(this.rota.paramMap.pipe(map(p => p.get('id'))), { initialValue: null });
+  readonly id = toSignal(this.rota.paramMap.pipe(map(p => p.get('id'))), { initialValue: null });
 
   /** Mais recentes primeiro; no mesmo dia, panorama antes dos jogos e A antes de B. */
   private readonly ordenadas = [...NOTICIAS].sort((x, y) =>
     y.data.localeCompare(x.data) || (x.tipo === y.tipo ? 0 : x.tipo === 'panorama' ? -1 : 1) || x.categoria.localeCompare(y.categoria));
 
+  readonly temNoticias = NOTICIAS.length > 0;
   readonly aberta = computed(() => NOTICIAS.find(n => n.id === this.id()) ?? null);
-  /**
-   * Capa organizada por rodada (quartas ida, quartas volta, semis...), da mais recente para a mais antiga.
-   * Em cada rodada e categoria: o panorama em destaque e os jogos numa lista compacta.
-   */
+  /** /noticias/:id com um id que não existe */
+  readonly naoEncontrada = computed(() => !!this.id() && !this.aberta());
+
+  /** Capa organizada por rodada, da mais recente para a mais antiga; em cada categoria o panorama em destaque. */
   readonly rodadas: Rodada[] = (() => {
     const mapa = new Map<string, Noticia[]>();
     for (const n of this.ordenadas) mapa.set(n.rodada, [...(mapa.get(n.rodada) ?? []), n]);
@@ -62,9 +64,23 @@ export class NoticiasComponent {
     const a = this.aberta();
     return a ? this.ordenadas.filter(n => n.categoria === a.categoria && n.id !== a.id).slice(0, 4) : [];
   });
+  readonly recentes = this.ordenadas.slice(0, 4);
 
   escolherAba(c: Categoria): void {
     this.abaMobile.set(c);
+  }
+
+  /** Setas esquerda/direita nas abas A | B. */
+  teclaAba(ev: KeyboardEvent): void {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+    ev.preventDefault();
+    const nova: Categoria = ev.key === 'Home' ? 'A' : ev.key === 'End' ? 'B' : this.abaMobile() === 'A' ? 'B' : 'A';
+    this.abaMobile.set(nova);
+    (document.getElementById('nt-aba-' + nova) as HTMLElement | null)?.focus();
+  }
+
+  escudo(nome: string): string | null {
+    return time2027(nome)?.escudo ?? null;
   }
 
   /** "10/11" (sem o ano, para a lista compacta) */
@@ -82,10 +98,7 @@ export class NoticiasComponent {
     return n.categoria === 'A' ? '/categoria-a/scout' : '/categoria-b/scout';
   }
 
-  /** Transmissão do dia do jogo (a live tem os jogos das duas categorias). */
   video(n: Noticia): string | null {
-    if (!n.jogo) return null;
-    const t = TRANSMISSOES.find(x => x.data === n.data);
-    return t ? `https://www.youtube.com/watch?v=${t.videoId}` : PLAYLIST_2026;
+    return (n as ComVideo).video ?? null;
   }
 }
