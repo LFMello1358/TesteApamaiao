@@ -1,0 +1,156 @@
+<app-componets></app-componets>
+
+<main class="convocados">
+  <!-- CAPA -->
+  <header class="capa">
+    <svg class="capa-campo" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="40" y="30" width="1120" height="360" rx="6" />
+        <line x1="600" y1="30" x2="600" y2="390" />
+        <circle cx="600" cy="210" r="80" />
+      </g>
+    </svg>
+    <span class="selo"><mat-icon aria-hidden="true">verified</mat-icon> Lista oficial · Temporada 2027</span>
+    <h1>Convocados <span>APAMAIÃO 2027</span></h1>
+    <p class="capa-sub">Os atletas aprovados para disputar o campeonato. Procure o seu nome!</p>
+
+    <div class="abas" role="tablist" aria-label="Categoria">
+      <button type="button" role="tab" [attr.aria-selected]="categoria() === 'A'" [class.ativa]="categoria() === 'A'" (click)="trocar('A')">
+        Categoria A <small>Divulgada</small>
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="categoria() === 'B'" [class.ativa]="categoria() === 'B'" (click)="trocar('B')">
+        Categoria B <small>Divulgada</small>
+      </button>
+    </div>
+  </header>
+
+  @if (!divulgada()) {
+    <!-- CATEGORIA SEM LISTA AINDA -->
+    <section class="aguardando" role="status">
+      <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+      <h2>Lista da Categoria {{ categoria() }} em breve</h2>
+      <p>A Diretoria da Categoria {{ categoria() }} ainda vai divulgar a lista de convocados. Assim que sair, ela aparece aqui.</p>
+      <button type="button" class="cta" (click)="trocar('B')">Ver a lista da Categoria B <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+    </section>
+  } @else {
+    <!-- NÚMEROS -->
+    <ul class="numeros" aria-label="Resumo da lista">
+      @if (totalGoleiros()) {
+        <li><strong>{{ totalLinha() }}</strong><span>jogadores de linha</span></li>
+        <li><strong>{{ totalGoleiros() }}</strong><span>goleiros</span></li>
+        <li><strong>{{ lista().length }}</strong><span>convocados</span></li>
+      } @else {
+        <li><strong>{{ lista().length }}</strong><span>convocados · jogadores de linha</span></li>
+      }
+    </ul>
+
+    <!-- COMUNICADO DA DIRETORIA (mesmo texto nas duas categorias; muda a categoria e o e-mail) -->
+      <section class="comunicado" aria-labelledby="comunicado-titulo">
+        <header>
+          <span class="tag"><mat-icon aria-hidden="true">campaign</mat-icon> Comunicado oficial · Diretoria da Categoria {{ categoria() }}</span>
+          <h2 id="comunicado-titulo">Bem-vindos ao APAMAIÃO 2027!</h2>
+          <p>A Diretoria da Categoria {{ categoria() }} dá as boas-vindas a todos os atletas escolhidos. Para garantir a sua vaga, siga os passos abaixo.</p>
+        </header>
+
+        <div class="prazo">
+          <mat-icon aria-hidden="true">event</mat-icon>
+          <div>
+            <span>Prazo da entrada ou do valor integral</span>
+            <strong>08/12/2026 a 11/12/2026, até 23h59</strong>
+          </div>
+        </div>
+
+        <div class="passos">
+          <article class="passo">
+            <span class="passo-n">1</span>
+            <h3>Escolha a forma de pagamento</h3>
+            <p class="valor">R$ 2.200,00 <small>valor total</small></p>
+            <ul>
+              <li><b>À vista:</b> R$ 2.200,00</li>
+              <li><b>Parcelado:</b> entrada de R$ 300,00 + 10 parcelas de R$ 190,00</li>
+            </ul>
+            <p class="obs">As parcelas vencem sempre no dia 10 de cada mês. A Diretoria avisa cada vencimento no grupo.</p>
+          </article>
+
+          <article class="passo">
+            <span class="passo-n">2</span>
+            <h3>Pague via Pix</h3>
+            <p class="rotulo">Chave Pix (CNPJ)</p>
+            <button type="button" class="pix" (click)="copiarPix()" [attr.aria-label]="'Copiar chave Pix ' + chavePix">
+              <code>{{ chavePix }}</code>
+              <span>
+                <mat-icon aria-hidden="true">{{ pixCopiado() ? 'check' : 'content_copy' }}</mat-icon>
+                {{ pixCopiado() ? 'Copiada!' : 'Copiar' }}
+              </span>
+            </button>
+            <p class="rotulo">Favorecida</p>
+            <p class="favorecida">
+              <b>As de Pais e Mestres de Alunos do Instituto Abel</b>
+              <span>CNPJ 42.614.602/0001-89</span>
+              <span class="sigla">APAMAIA</span>
+            </p>
+          </article>
+
+          <article class="passo">
+            <span class="passo-n">3</span>
+            <h3>Envie o comprovante</h3>
+            <p>Num único e-mail para <a [href]="'mailto:' + emailComprovante()">{{ emailComprovante() }}</a>, com:</p>
+            <ul>
+              <li>Comprovante de pagamento</li>
+              <li>Ficha de autodeclaração de saúde preenchida</li>
+              <li>Contrato com o Instituto Abel, <b>só se ainda estiver pendente</b> (pais de aluno e representantes financeiros)</li>
+            </ul>
+            <p class="rotulo">Assunto do e-mail</p>
+            <p class="assunto">APAMAIÃO 2027 – Categoria {{ categoria() }} – Pagamento – [Nome completo do atleta] – [Apelido]</p>
+          </article>
+        </div>
+
+        <p class="alerta">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          A permanência no campeonato depende do pagamento no prazo e do envio do comprovante e dos documentos. Quem não cumprir pode ser excluído.
+        </p>
+      </section>
+
+    <!-- LISTA -->
+    <section class="lista" aria-labelledby="lista-titulo">
+      <div class="lista-topo">
+        <h2 id="lista-titulo">Lista de aprovados · Categoria {{ categoria() }}</h2>
+        <label class="busca">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input type="search" placeholder="Buscar por nome ou apelido" aria-label="Buscar por nome ou apelido"
+                 [value]="busca()" (input)="busca.set($any($event.target).value)" />
+        </label>
+      </div>
+
+      @if (linha().length) {
+        <h3 class="grupo"><mat-icon aria-hidden="true">sports_soccer</mat-icon> Jogadores de linha <span>{{ linha().length }}</span></h3>
+        <ol class="grade">
+          @for (c of linha(); track c.n) {
+            <li class="atleta">
+              <span class="num">{{ c.n }}</span>
+              <span class="dados"><strong>{{ c.apelido }}</strong><small>{{ c.nome }}</small></span>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (goleiros().length) {
+        <h3 class="grupo"><mat-icon aria-hidden="true">sports_handball</mat-icon> Goleiros <span>{{ goleiros().length }}</span></h3>
+        <ol class="grade">
+          @for (c of goleiros(); track c.n) {
+            <li class="atleta goleiro">
+              <span class="num">{{ c.n }}</span>
+              <span class="dados"><strong>{{ c.apelido }}</strong><small>{{ c.nome }}</small></span>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (!linha().length && !goleiros().length) {
+        <p class="vazio">Nenhum atleta encontrado com “{{ busca() }}”.</p>
+      }
+    </section>
+
+    <p class="assinatura">Desejamos a todos um excelente APAMAIÃO 2027! · Diretoria da Categoria {{ categoria() }}</p>
+  }
+</main>

@@ -746,3 +746,117 @@ app-aviso-inscricao { margin-bottom: -32px; }
     height: 40px;
   }
 }
+
+/* =========================================================
+   CONVOCADOS 2027 – destaque da lista oficial de aprovados
+========================================================= */
+$gold: #f2c14e;
+
+.convocados-home {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(20px, 3.4vw, 32px) clamp(20px, 3.4vw, 36px);
+  margin-bottom: -20px;
+  border-radius: 24px;
+  color: $white;
+  background:
+    radial-gradient(circle at 92% 0%, rgba($gold, 0.4), transparent 42%),
+    linear-gradient(135deg, $green-deep 0%, $green 60%, #0a2c1c 100%);
+  border: 1px solid rgba($gold, 0.45);
+  box-shadow: 0 18px 36px rgba($green-deep, 0.28);
+
+  // faixa de luz que passa devagar, para chamar atenção
+  .conv-brilho {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba($gold, 0.22) 50%, transparent 65%);
+    transform: translateX(-100%);
+    animation: conv-brilho 4.5s ease-in-out infinite;
+  }
+
+  h2 {
+    margin: 10px 0 6px;
+    font-size: clamp(26px, 4.4vw, 40px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.5px;
+    span { color: $gold; }
+  }
+  p { margin: 0; max-width: 480px; color: rgba($white, 0.85); font-size: 15px; }
+}
+
+.conv-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba($gold, 0.16);
+  border: 1px solid rgba($gold, 0.55);
+  color: $gold;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.conv-botoes {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 250px;
+}
+
+.conv-botao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba($white, 0.25);
+  background: rgba($white, 0.08);
+  color: $white;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 16px;
+  transition: transform 0.2s ease, background 0.2s ease;
+
+  span { display: flex; flex-direction: column; line-height: 1.15; }
+  small { font-size: 11px; font-weight: 700; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  &.destaque {
+    background: $gold;
+    border-color: $gold;
+    color: $green-deep;
+    box-shadow: 0 8px 22px rgba($gold, 0.35);
+    animation: conv-pulso 2.4s ease-in-out infinite;
+  }
+  &:hover { transform: translateY(-2px); }
+  &:focus-visible { outline: 3px solid $white; outline-offset: 2px; }
+}
+
+@keyframes conv-brilho {
+  0%, 30% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(100%); }
+}
+@keyframes conv-pulso {
+  0%, 100% { box-shadow: 0 8px 22px rgba($gold, 0.35), 0 0 0 0 rgba($gold, 0.5); }
+  50% { box-shadow: 0 8px 22px rgba($gold, 0.35), 0 0 0 8px rgba($gold, 0); }
+}
+
+@media (max-width: 760px) {
+  .convocados-home { flex-direction: column; align-items: stretch; }
+  .conv-botoes { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .convocados-home .conv-brilho, .conv-botao.destaque { animation: none; }
+}
