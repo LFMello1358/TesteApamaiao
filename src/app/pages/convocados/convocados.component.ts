@@ -12,7 +12,7 @@ type Categoria = 'A' | 'B';
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /**
- * Convocados do APAMAIÃO 2027: lista oficial de aprovados de cada categoria
+ * Convocados do APAMAIÃO 2027: lista oficial de selecionados de cada categoria
  * (110 jogadores de linha + 11 goleiros) e o comunicado da Diretoria.
  * /convocados-2027?cat=A|B abre direto na categoria.
  */

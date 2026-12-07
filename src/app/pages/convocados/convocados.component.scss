@@ -242,3 +242,17 @@ h1 {
     color: $green; font-size: 14px; font-weight: 800; letter-spacing: 1px;
   }
 }
+
+.passo a.ficha {
+  margin: 4px 0 12px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: $green; color: $white; text-decoration: none; word-break: normal; font-weight: 400;
+  transition: background 0.2s ease;
+  span { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+  b { font-size: 14px; }
+  small { font-size: 11px; opacity: 0.8; }
+  mat-icon:first-child { color: $gold; }
+  &:hover { background: $green-light; }
+  &:focus-visible { outline: 3px solid $gold; outline-offset: 2px; }
+}

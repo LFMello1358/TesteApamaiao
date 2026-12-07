@@ -12,7 +12,7 @@
     </svg>
     <span class="selo"><mat-icon aria-hidden="true">verified</mat-icon> Lista oficial · Temporada 2027</span>
     <h1>Convocados <span>APAMAIÃO 2027</span></h1>
-    <p class="capa-sub">Os atletas aprovados para disputar o campeonato. Procure o seu nome!</p>
+    <p class="capa-sub">Os atletas selecionados para disputar o campeonato. Procure o seu nome!</p>
 
     <div class="abas" role="tablist" aria-label="Categoria">
       <button type="button" role="tab" [attr.aria-selected]="categoria() === 'A'" [class.ativa]="categoria() === 'A'" (click)="trocar('A')">
@@ -97,9 +97,14 @@
             <p>Num único e-mail para <a [href]="'mailto:' + emailComprovante()">{{ emailComprovante() }}</a>, com:</p>
             <ul>
               <li>Comprovante de pagamento</li>
-              <li>Ficha de autodeclaração de saúde preenchida</li>
+              <li>Ficha de autodeclaração de saúde (PAR-Q) preenchida e assinada</li>
               <li>Contrato com o Instituto Abel, <b>só se ainda estiver pendente</b> (pais de aluno e representantes financeiros)</li>
             </ul>
+            <a class="ficha" href="assets/docs/ficha-par-q-autodeclaracao-2027.pdf" target="_blank" rel="noopener" download>
+              <mat-icon aria-hidden="true">description</mat-icon>
+              <span><b>Baixar a ficha PAR-Q</b><small>Formulário e atestado de autodeclaração 2027 · PDF</small></span>
+              <mat-icon aria-hidden="true">download</mat-icon>
+            </a>
             <p class="rotulo">Assunto do e-mail</p>
             <p class="assunto">APAMAIÃO 2027 – Categoria {{ categoria() }} – Pagamento – [Nome completo do atleta] – [Apelido]</p>
           </article>
@@ -114,7 +119,7 @@
     <!-- LISTA -->
     <section class="lista" aria-labelledby="lista-titulo">
       <div class="lista-topo">
-        <h2 id="lista-titulo">Lista de aprovados · Categoria {{ categoria() }}</h2>
+        <h2 id="lista-titulo">Lista de selecionados · Categoria {{ categoria() }}</h2>
         <label class="busca">
           <mat-icon aria-hidden="true">search</mat-icon>
           <input type="search" placeholder="Buscar por nome ou apelido" aria-label="Buscar por nome ou apelido"

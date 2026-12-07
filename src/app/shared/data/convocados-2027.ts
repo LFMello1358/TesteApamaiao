@@ -1,4 +1,4 @@
-/** Lista oficial de aprovados (convocados) do APAMAIÃO 2027 — Categoria B, divulgada pela Diretoria em 04/12/2026. */
+/** Lista oficial de selecionados (convocados) do APAMAIÃO 2027 — Categoria B, divulgada pela Diretoria em 04/12/2026. */
 export interface Convocado { n: number; nome: string; apelido: string; goleiro?: boolean; }
 
 export const CONVOCADOS_B_2027: Convocado[] = [
@@ -125,7 +125,7 @@ export const CONVOCADOS_B_2027: Convocado[] = [
   { n: 121, nome: "Luiz Fernando Jansen de Mello Filho", apelido: "Luizinho", goleiro: true },
 ];
 
-/** Lista oficial de aprovados (convocados) do APAMAIÃO 2027 — Categoria A (só jogadores de linha), divulgada pela Diretoria. */
+/** Lista oficial de selecionados (convocados) do APAMAIÃO 2027 — Categoria A (só jogadores de linha), divulgada pela Diretoria. */
 export const CONVOCADOS_A_2027: Convocado[] = [
   { n: 1, nome: "Alexandre Marcos Costa Ribeiro Segundo", apelido: "Xandão" },
   { n: 2, nome: "Allan Oliveira", apelido: "Allan" },
