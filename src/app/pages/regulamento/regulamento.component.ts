@@ -137,7 +137,7 @@ export class RegulamentoComponent {
     this.indiceAberto.set(false);
     const el = this.host.nativeElement.querySelector(`[id="${CSS.escape(id)}"]`) as HTMLElement | null;
     if (!el) return;
-    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.scrollIntoView({ behavior: 'smooth' });
     history.replaceState(history.state, '', `${location.pathname}#${id}`);
     const foco = el.querySelector<HTMLElement>('h2, h3, .rg-num') ?? el;
     foco.setAttribute('tabindex', '-1');

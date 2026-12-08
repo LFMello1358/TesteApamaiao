@@ -185,7 +185,7 @@ export class CalendarioJogosComponent implements OnInit {
     this.timeSlug.set(novo);
     this.guardar(novo);
     this.verTodos.set(false);
-    this.router.navigate([], { relativeTo: this.rota, queryParams: { aba: 'jogos', time: novo || null }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.router.navigate([], { relativeTo: this.rota, queryParams: { aba: 'jogos', jogos: 'rodadas', time: novo || null }, queryParamsHandling: 'merge', replaceUrl: true });
     this.irParaProximo();
   }
 

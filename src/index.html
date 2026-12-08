@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <title>APAMAIÃO 2026 · Campeonato de Pais e Mestres do Abel</title>
+  <title>APAMAIÃO 2027 · Campeonato de Pais e Mestres do Abel</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Site oficial do APAMAIÃO 2026, o Campeonato de Pais e Mestres do Abel: tabela, resultados, artilharia, mata-mata, notícias e transmissões ao vivo das Categorias A e B.">
-  <meta name="theme-color" content="#030919">
+  <meta name="description" content="Site oficial do APAMAIÃO 2027, o Campeonato de Pais e Mestres do Abel: tabela, resultados, artilharia, mata-mata, notícias e transmissões ao vivo das Categorias A e B.">
+  <meta name="theme-color" content="#0b0d1c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="APAMAIÃO">
-  <meta property="og:title" content="APAMAIÃO 2026 · Campeonato de Pais e Mestres do Abel">
+  <meta property="og:title" content="APAMAIÃO 2027 · Campeonato de Pais e Mestres do Abel">
   <meta property="og:description" content="Tabela, resultados, artilharia, mata-mata, notícias e transmissões das Categorias A e B.">
   <!-- ícones: o Google usa o favicon nos resultados de busca (precisa ser múltiplo de 48px; o .ico tem 16, 32, 48 e 96) -->
   <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96">
@@ -19,6 +19,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- carregamento inicial (some quando o Angular desenha o site): mascote fazendo embaixadinha -->
+    <div class="apa-load" role="status" aria-live="polite">
+      <div class="apa-campo" aria-hidden="true"><span class="apa-sombra"></span><span class="apa-rastro"></span><span class="apa-mascote"></span><span class="apa-bola"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#171923" stroke-width="1.5"/><path d="M16 9.5l5 3.6-1.9 5.9h-6.2l-1.9-5.9z" fill="#171923"/><path d="M16 1v8.5M21 13.1l8.3-2.8M19.1 19l5.2 7.2M12.9 19l-5.2 7.2M11 13.1 2.7 10.3" stroke="#171923" stroke-width="1.5" fill="none"/></svg></span></div>
+      <div class="apa-txt"><b>APAMAIÃO <span>2027</span></b><span class="apa-linha"><i></i></span><small>Entrando em campo…</small></div>
+    </div>
+  </app-root>
 </body>
 </html>

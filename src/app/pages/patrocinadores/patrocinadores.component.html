@@ -9,8 +9,10 @@
     <ul class="pt-grade">
       @for (p of patrocinadores; track p.src) {
         <li class="pt-item">
-          <span class="pt-placa"><img [src]="p.src" [alt]="p.alt" loading="lazy" decoding="async" /></span>
-          <span class="pt-nome" aria-hidden="true">{{ p.alt }}</span>
+          <a class="pt-link" [href]="link(p)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir ' + p.alt">
+            <span class="pt-placa"><img [src]="p.src" [alt]="p.alt" loading="lazy" decoding="async" /></span>
+            <span class="pt-nome" aria-hidden="true">{{ p.alt }}</span>
+          </a>
         </li>
       }
     </ul>

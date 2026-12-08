@@ -41,7 +41,7 @@
   summary {
     display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 56px; padding: 10px 16px; cursor: pointer; list-style: none;
     &::-webkit-details-marker { display: none; }
-    svg { margin-left: auto; color: var(--texto-2); transition: transform .2s; }
+    svg { margin-left: auto; color: var(--texto-2); transition:transform .2s; }
   }
   &[open] summary { border-bottom: var(--borda); }
   &[open] summary svg { transform: rotate(180deg); }
@@ -143,3 +143,11 @@
   small { color: var(--texto-2); font-size: 14px; }
   &:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 }
+
+/* profundidade e luz */
+.nt-manchete, .nt-card { box-shadow: var(--elev-2); transition:transform .25s cubic-bezier(.2, .7, .2, 1); }
+.nt-manchete:hover, .nt-card:hover { transform: translateY(-2px); }
+.nt-rodada { box-shadow: var(--elev-1); background: var(--card); border-color: var(--vidro-borda); }
+.nt-vazio { box-shadow: var(--elev-2); border-color: var(--vidro-borda); }
+.nt-placar { box-shadow: var(--elev-2); background: linear-gradient(160deg, var(--card-2), var(--card)); }
+@media (prefers-reduced-motion: reduce) and (update: slow) /* desligado em telas comuns: o site mantém o movimento (decisão do usuário); ver styles.scss */ { .nt-manchete:hover, .nt-card:hover { transform: none; } }

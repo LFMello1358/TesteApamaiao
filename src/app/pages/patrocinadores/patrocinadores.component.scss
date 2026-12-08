@@ -17,12 +17,20 @@
 @media (min-width: 1100px) { .pt-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; } }
 
 .pt-item { display: grid; gap: 8px; min-width: 0; }
+.pt-link {
+  display: grid; gap: 8px; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--r2);
+  &:focus-visible { outline: none; }
+  &:focus-visible .pt-placa { outline: 3px solid var(--royal); outline-offset: 3px; }
+}
 .pt-placa {
   display: block; aspect-ratio: 3 / 2; padding: 12px; border-radius: var(--r2); box-sizing: border-box; overflow: hidden; min-width: 0;
   background: #fff; /* azulejo branco: o logo fica nas cores originais */
-  box-shadow: var(--sombra-3d); transition: transform .2s;
+  box-shadow: var(--elev-2), 0 0 0 1px var(--vidro-borda); transition:transform .25s cubic-bezier(.2, .7, .2, 1);
   img { width: 100%; height: 100%; object-fit: contain; display: block; }
 }
 .pt-item:hover .pt-placa { transform: translateY(-2px); }
+.pt-capa { position: relative; }
+.pt-capa::after { content: ""; width: 72px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--ouro), var(--vermelho)); }
+@media (prefers-reduced-motion: reduce) and (update: slow) /* desligado em telas comuns: o site mantém o movimento (decisão do usuário); ver styles.scss */ { .pt-item:hover .pt-placa { transform: none; } }
 .pt-nome { font-size: 14px; font-weight: 600; color: var(--texto-2); text-align: center; overflow-wrap: anywhere; }
 

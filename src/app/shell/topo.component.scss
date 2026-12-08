@@ -1,12 +1,16 @@
-:host {
-  display: block; position: sticky; top: 0; z-index: 30;
-  background: color-mix(in srgb, var(--fundo) 94%, var(--g-luz));
+/* Topo "Stadium": fundo quase sólido + faixa fina royal/vermelho. */
+:host { display: block; position: sticky; top: 0; z-index: 30; isolation: isolate; }
+:host(.sino-aberto) { z-index: 70; }
+:host::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--fundo) 94%, transparent);
+  box-shadow: 0 10px 24px -16px rgba(0, 2, 20, .9);
 }
-/* fio de luz embaixo do topo */
+/* faixa de luz embaixo: royal -> vermelho -> royal */
 :host::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--g-luz) 80%, white) 50%, transparent);
-  opacity: .7;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--royal) 18%, var(--vermelho) 50%, var(--royal) 82%, transparent);
+  opacity: .85;
 }
 
 .topo-int {
@@ -32,13 +36,13 @@
 .nav-item {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
   background: none; color: var(--texto-2); font: 600 15px var(--fonte); text-decoration: none; cursor: pointer;
-  white-space: nowrap; transition: background-color .2s, color .2s;
+  white-space: nowrap; transition: color .2s;
 }
 .nav-item:hover { color: var(--texto); background: var(--card); }
 .nav-item.ativo { color: #fff; background: var(--primaria); }
 .nav-item[aria-expanded="true"] { color: var(--texto); background: var(--card-2); }
 .nav-item[aria-expanded="true"] .seta { transform: rotate(180deg); }
-.seta { transition: transform .2s; }
+.seta { transition:transform .2s; }
 
 .nav-grupo { position: relative; }
 .nav-menu {
@@ -72,7 +76,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px;
   padding: 0 14px; margin-left: auto; flex: none; border-radius: 999px; background: var(--vermelho); color: #fff;
   text-decoration: none; font: 800 14px/1 var(--fonte-titulo); letter-spacing: .08em; text-transform: uppercase;
-  transition: transform .15s;
+  transition:transform .15s;
 }
 .aovivo-pill:hover { transform: translateY(-1px); }
 .aovivo-pill:focus-visible { outline-color: #fff; }
@@ -87,6 +91,7 @@
     border: var(--borda); background: color-mix(in srgb, var(--card) 70%, transparent);
   }
   .aovivo-pill { margin-left: 0; }
+  .sino-slot { margin-left: 0; }
 }
 @media (min-width: 900px) and (max-width: 1139px) {
   .nav-item { padding: 0 10px; font-size: 14px; }
@@ -96,4 +101,16 @@
   .marca b { font-size: 21px; }
   .aovivo-txt { display: none; }
   .aovivo-pill { padding: 0; }
+}
+
+.sino-slot { margin-left: auto; }
+.aovivo-pill + .sino-slot { margin-left: 0; }
+.marca-link:hover app-mascote-selo { rotate: -6deg; transition:rotate .25s; }
+.nav-menu { background: var(--fundo-2); box-shadow: var(--elev-2); border-color: var(--vidro-borda); }
+.nav-item.ativo { box-shadow: 0 6px 16px -8px var(--royal); }
+@media (prefers-reduced-motion: reduce) and (update: slow) /* desligado em telas comuns: o site mantém o movimento (decisão do usuário); ver styles.scss */ {
+  :host::after { animation: none; }
+  app-mascote-selo { animation: none; }
+  .nav-menu { animation: menu-fade .15s ease; }
+  @keyframes menu-fade { from { opacity: 0; } }
 }

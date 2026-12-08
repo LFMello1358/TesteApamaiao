@@ -6,6 +6,9 @@ import { SubnavCategoriaComponent } from '../../../shell/subnav-categoria.compon
 import { JogoCartaoComponent } from '../jogo-cartao.component';
 import { ConfrontoCartaoComponent } from '../confronto-cartao.component';
 import { ScoutTimeComponent } from '../../scout/scout-time.component';
+import { scoutDaSerie } from '../../scout/scout.dados';
+import { cartoesDoTime, faltasDoTime, mediaCartoes, mediaCategoria, mediaFaltas, metricasDe } from '../../../shared/campeonato/metricas-time';
+import { time2027 } from '../../../shared/data/2027/times-2027';
 import { Confronto, JogoCartao, Serie, dadosCategoria, hojeIso, rotaCategoria, rotaTime } from '../categoria.dados';
 
 type Res = 'V' | 'E' | 'D';
@@ -94,6 +97,66 @@ export class TimeComponent {
   readonly artilheiros = computed(() => this.d.artilharia
     .map((a, i) => ({ ...a, pos: i + 1 }))
     .filter(a => a.time === this.nome()));
+
+  readonly sigla = computed(() => time2027(this.slug())?.sigla ?? '');
+  /** Números do time na 1ª fase (null antes do primeiro jogo). */
+  readonly est = computed(() => {
+    const g = this.geral()?.t;
+    if (!g || !g.games) return null;
+    const maxGols = Math.max(1, ...this.d.geral.map(x => Math.max(x.goalsFor, x.goalsAgainst)));
+    return {
+      aprov: Math.round(((g.wins * 3 + g.draws) / (g.games * 3)) * 100),
+      gp: g.goalsFor, gc: g.goalsAgainst, sg: g.SaldoGols, v: g.wins, e: g.draws, d: g.losses,
+      gpPct: (g.goalsFor / maxGols) * 100, gcPct: (g.goalsAgainst / maxGols) * 100,
+      media: (g.goalsFor / g.games).toFixed(1).replace('.', ','),
+    };
+  });
+
+  /** Indicador: valor do time, média da categoria e se está acima/abaixo (melhorSeMaior null = neutro). */
+  private ind(rotulo: string, v: number, m: number | null, fmt: 'dec' | 'pct' | 'sin', melhorSeMaior: boolean | null) {
+    const txt = (x: number) => fmt === 'pct' ? Math.round(x) + '%' : (fmt === 'sin' && x > 0 ? '+' : '') + x.toFixed(2).replace('.', ',');
+    const eps = fmt === 'pct' ? 0.5 : 0.005;
+    const dir = m === null || melhorSeMaior === null || Math.abs(v - m) < eps ? 'igual' : (v > m) === melhorSeMaior ? 'melhor' : 'pior';
+    const escala = Math.max(Math.abs(v), Math.abs(m ?? 0), 0.01);
+    const p = (x: number) => Math.max(0, Math.min(100, (Math.max(0, x) / escala) * 100));
+    return { rotulo, valor: txt(v), media: m === null ? null : txt(m), dir, pv: p(v), pm: m === null ? 0 : p(m) };
+  }
+  private readonly sumulas = computed(() => scoutDaSerie(this.serie).sumulas);
+  private readonly nomesTimes = computed(() => this.d.geral.map(t => t.name));
+
+  /** Métricas por jogo da fase de classificação vs média da categoria (null antes do 1º jogo). */
+  readonly metricas = computed(() => {
+    const t = this.geral()?.t;
+    const m = t ? metricasDe(t) : null;
+    if (!m) return null;
+    const c = mediaCategoria(this.d.geral);
+    return [
+      this.ind('Gols pró/J', m.gpJ, c?.gpJ ?? null, 'dec', true),
+      this.ind('Gols contra/J', m.gcJ, c?.gcJ ?? null, 'dec', false),
+      this.ind('Saldo/J', m.sgJ, c?.sgJ ?? null, 'sin', true),
+      this.ind('Pontos/J (em campo)', m.ptsJ, c?.ptsJ ?? null, 'dec', true),
+      this.ind('% vitórias', m.pctV, c?.pctV ?? null, 'pct', true),
+      this.ind('% empates', m.pctE, c?.pctE ?? null, 'pct', null),
+      this.ind('% derrotas', m.pctD, c?.pctD ?? null, 'pct', false),
+    ];
+  });
+  readonly faltas = computed(() => {
+    const f = faltasDoTime(this.sumulas(), this.nome());
+    if (!f) return null;
+    const c = mediaFaltas(this.sumulas(), this.nomesTimes());
+    const dec = (x: number) => x.toFixed(1).replace('.', ',');
+    return {
+      jogos: f.jogos, t1: f.t1, t2: f.t2, total: f.total, t1J: dec(f.t1J), t2J: dec(f.t2J), totalJ: dec(f.totalJ),
+      mediaJ: c ? dec(c.totalJ) : null,
+    };
+  });
+  readonly cartoes = computed(() => {
+    const c = cartoesDoTime(this.sumulas(), this.nome());
+    if (!c) return null;
+    const m = mediaCartoes(this.sumulas(), this.nomesTimes());
+    const dec = (x: number) => x.toFixed(2).replace('.', ',');
+    return { jogos: c.jogos, amarelos: c.amarelos, vermelhos: c.vermelhos, amJ: dec(c.amarelosJ), vmJ: dec(c.vermelhosJ), mediaAm: m ? dec(m.amarelosJ) : null, mediaVm: m ? dec(m.vermelhosJ) : null };
+  });
 
   readonly uniformeM = computed(() => this.time()?.uniforme?.('mandante', 150) ?? '');
   readonly uniformeV = computed(() => this.time()?.uniforme?.('visitante', 150) ?? '');

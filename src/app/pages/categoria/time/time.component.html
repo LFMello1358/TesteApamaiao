@@ -4,15 +4,25 @@
   <div class="tp" [style.--c1]="t.cores[0] || null" [style.--c2]="t.cores[1] || null">
     <!-- CAPA DO TIME -->
     <header class="capa">
+      <span class="capa-faixas" aria-hidden="true"></span>
       <div class="wrap capa-int">
         <nav class="migalha" aria-label="Você está em">
           <a [routerLink]="base" [queryParams]="{ aba: 'times' }">Categoria {{ serie }} · Times</a>
         </nav>
         <div class="capa-grade">
-          <img class="capa-escudo" [src]="t.escudo" alt="" width="200" height="200" decoding="async" />
+          <div class="escudo-palco">
+            <img class="capa-escudo" [src]="t.escudo" alt="" width="200" height="200" decoding="async" />
+          </div>
           <div class="capa-txt">
             <p class="capa-selo">Categoria {{ serie }} · APAMAIÃO {{ d.temporada }}</p>
             <h1>{{ t.nome }}</h1>
+            @if (t.cores.length) {
+              <p class="cores">
+                @if (sigla()) { <b class="sigla">{{ sigla() }}</b> }
+                <span class="sr-only">Cores do time:</span>
+                @for (c of t.cores; track c) { <i class="cor" [style.background]="c" aria-hidden="true"></i> }
+              </p>
+            }
             @if (resultadoMata(); as r) { <p class="capa-titulo">{{ r }}</p> }
             <ul class="capa-nums" aria-label="Resumo">
               <li><b class="num-display">{{ d.iniciada && geral() ? geral()!.pos + 'º' : '–' }}</b><span>na geral</span></li>
@@ -114,6 +124,75 @@
           </a>
         </section>
       </div>
+
+      <!-- ESTATÍSTICAS DO TIME -->
+      <section class="bloco" aria-labelledby="tp-est">
+        <h2 id="tp-est">Estatísticas</h2>
+        @if (est(); as e) {
+          <div class="est">
+            <div class="est-anel" role="img" [attr.aria-label]="'Aproveitamento de ' + e.aprov + '%'" [style.--p]="e.aprov">
+              <b class="num-display">{{ e.aprov }}<small>%</small></b><span>aproveitamento</span>
+            </div>
+            <dl class="est-nums">
+              <div><dt>Gols pró</dt><dd class="num-display">{{ e.gp }}</dd><span class="barra"><i class="b-gp" [style.width.%]="e.gpPct"></i></span></div>
+              <div><dt>Gols contra</dt><dd class="num-display">{{ e.gc }}</dd><span class="barra"><i class="b-gc" [style.width.%]="e.gcPct"></i></span></div>
+              <div><dt>Média de gols por jogo</dt><dd class="num-display">{{ e.media }}</dd></div>
+              <div><dt>Saldo</dt><dd class="num-display">{{ sinal(e.sg) }}</dd></div>
+            </dl>
+            <div class="est-ved" role="img" [attr.aria-label]="e.v + ' vitórias, ' + e.e + ' empates e ' + e.d + ' derrotas'">
+              @if (e.v) { <span class="v" [style.flex-grow]="e.v">{{ e.v }}V</span> }@if (e.e) { <span class="e" [style.flex-grow]="e.e">{{ e.e }}E</span> }@if (e.d) { <span class="d" [style.flex-grow]="e.d">{{ e.d }}D</span> }
+            </div>
+          </div>
+        } @else {
+          <p class="vazio">Os números do {{ t.nome }} (aproveitamento, gols pró e contra, vitórias, empates e derrotas) aparecem a partir do primeiro jogo, em 01/02/2027.</p>
+        }
+      </section>
+
+      <!-- INDICADORES POR JOGO -->
+      <section class="bloco" aria-labelledby="tp-ind">
+        <h2 id="tp-ind">Indicadores por jogo</h2>
+        @if (metricas(); as ms) {
+          <ul class="ind-grade">
+            @for (m of ms; track m.rotulo) {
+              <li class="ind" [class.melhor]="m.dir === 'melhor'" [class.pior]="m.dir === 'pior'">
+                <span class="ind-r">{{ m.rotulo }}</span>
+                <b class="ind-v num-display">{{ m.valor }}</b>
+                @if (m.media !== null) {
+                  <span class="ind-barra" aria-hidden="true"><i class="ind-b" [style.width.%]="m.pv"></i><i class="ind-m" [style.left.%]="m.pm"></i></span>
+                  <span class="ind-c">Média da categoria {{ m.media }}
+                    @if (m.dir === 'melhor') { · <em>acima</em> } @else if (m.dir === 'pior') { · <em>abaixo</em> } @else { · <em>na média</em> }
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+          <div class="ind-grade ind-2">
+            <div class="ind">
+              <span class="ind-r">Faltas do time</span>
+              @if (faltas(); as f) {
+                <b class="ind-v num-display">{{ f.totalJ }}<small> /jogo</small></b>
+                <span class="ind-c">1º tempo: {{ f.t1 }} ({{ f.t1J }}/jogo) · 2º tempo: {{ f.t2 }} ({{ f.t2J }}/jogo) · total {{ f.total }} em {{ f.jogos }} {{ f.jogos === 1 ? 'jogo' : 'jogos' }}</span>
+                @if (f.mediaJ) { <span class="ind-c">Média da categoria {{ f.mediaJ }}/jogo</span> }
+              } @else {
+                <b class="ind-v num-display">—</b>
+                <span class="ind-c">1º tempo — · 2º tempo —. As súmulas ainda não registram faltas por tempo.</span>
+              }
+            </div>
+            <div class="ind">
+              <span class="ind-r">Cartões</span>
+              @if (cartoes(); as c) {
+                <b class="ind-v num-display">{{ c.amarelos }}<small> amarelos</small> · {{ c.vermelhos }}<small> vermelhos</small></b>
+                <span class="ind-c">{{ c.amJ }} amarelos/jogo · {{ c.vmJ }} vermelhos/jogo em {{ c.jogos }} {{ c.jogos === 1 ? 'súmula' : 'súmulas' }}@if (c.mediaAm) { · categoria {{ c.mediaAm }} e {{ c.mediaVm }} }</span>
+              } @else {
+                <b class="ind-v num-display">—</b>
+                <span class="ind-c">Sem súmula transcrita deste time.</span>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="vazio">Gols pró e contra, saldo, pontos, vitórias, empates, derrotas, faltas e cartões por jogo do {{ t.nome }} aparecem a partir do primeiro jogo, em 01/02/2027.</p>
+        }
+      </section>
 
       <app-scout-time class="bloco" [serie]="serie" [time]="t.slug" />
 

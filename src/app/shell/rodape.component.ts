@@ -18,7 +18,7 @@ import { MascoteSeloComponent } from './mascote-selo.component';
           <app-mascote-selo />
           <div>
             <p class="nome">APAMAIÃO</p>
-            <p class="sub">Campeonato de Pais e Mestres do Abel · Cariocão 2027</p>
+            <p class="sub">Campeonato de Pais e Mestres do Abel · 2027</p>
           </div>
         </div>
 
@@ -29,6 +29,7 @@ import { MascoteSeloComponent } from './mascote-selo.component';
             <li><a routerLink="/categoria-b">Categoria B</a></li>
             <li><a routerLink="/regulamento">Regulamento</a></li>
             <li><a routerLink="/noticias">Notícias</a></li>
+            <li><a routerLink="/comunicados">Comunicados</a></li>
           </ul>
         </nav>
 
@@ -66,7 +67,12 @@ import { MascoteSeloComponent } from './mascote-selo.component';
   styles: [`
     :host {
       display: block; position: relative; margin-top: 40px; padding: 44px 0 28px;
-      background: color-mix(in srgb, var(--fundo-2) 86%, var(--g-luz)); border-top: var(--borda);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--vidro) 55%, var(--fundo-2)), var(--fundo-2) 70%); border-top: 1px solid var(--vidro-borda);
+      box-shadow: 0 -18px 40px -24px rgba(0, 2, 20, .9);
+    }
+    :host::before {
+      content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--royal) 20%, var(--vermelho) 50%, var(--royal) 80%, transparent);
     }
     .rodape-grade { display: grid; gap: 28px; }
     @media (min-width: 900px) { .rodape-grade { grid-template-columns: 1.5fr 1fr 1fr; } }
@@ -88,8 +94,9 @@ import { MascoteSeloComponent } from './mascote-selo.component';
     .faixa { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
     .faixa img {
       display: block; width: 100%; height: 56px; object-fit: contain; padding: 8px 10px; box-sizing: border-box;
-      background: #fff; border-radius: var(--r1);
+      background: #fff; border-radius: var(--r1); box-shadow: var(--elev-1); transition:translate .2s;
     }
+    .faixa li:hover img { translate: 0 -2px; }
     @media (max-width: 899px) {
       .faixa {
         display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;

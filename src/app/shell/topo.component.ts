@@ -5,7 +5,9 @@ import { RouterLink } from '@angular/router';
 import { LINK_INSTAGRAM, LINK_YOUTUBE } from '../shared/links';
 import { transmissaoAoVivo } from './estado';
 import { ICONE_INSTAGRAM, ICONE_YOUTUBE } from './icones';
+import { painelSinoAberto } from './comunicados-estado';
 import { MascoteSeloComponent } from './mascote-selo.component';
+import { SinoComponent } from './sino.component';
 import { lerLocal, linkSecao, SECOES_CATEGORIA, Serie, urlAtual } from './navegacao';
 
 type Menu = 'A' | 'B' | 'mais';
@@ -13,7 +15,8 @@ type Menu = 'A' | 'B' | 'mais';
 /** Topo fixo: marca, navegação do desktop (menus de categoria e "Mais") e pílula "Ao vivo". */
 @Component({
   selector: 'app-topo',
-  imports: [RouterLink, MascoteSeloComponent],
+  imports: [RouterLink, MascoteSeloComponent, SinoComponent],
+  host: { '[class.sino-aberto]': 'sinoAberto()' },
   templateUrl: './topo.component.html',
   styleUrl: './topo.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +30,7 @@ export class TopoComponent {
   readonly iInstagram = ICONE_INSTAGRAM;
   readonly iYoutube = ICONE_YOUTUBE;
   readonly aoVivo = transmissaoAoVivo;
+  readonly sinoAberto = painelSinoAberto;
 
   readonly url = urlAtual();
   readonly local = computed(() => lerLocal(this.url()));

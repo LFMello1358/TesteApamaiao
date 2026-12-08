@@ -43,12 +43,13 @@
 
 /* índice */
 .rg-indice { min-width: 0; }
+.rg-pdf { box-shadow: var(--elev-2); }
 .rg-indice-bt {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 16px;
   border: var(--borda); border-radius: var(--r2); background: var(--card); color: var(--texto); cursor: pointer;
   font: 800 17px var(--fonte-titulo); text-transform: uppercase; letter-spacing: .04em;
   small { font: 600 14px var(--fonte); color: var(--texto-2); text-transform: none; letter-spacing: 0; }
-  svg { margin-left: auto; transition: transform .2s; }
+  svg { margin-left: auto; transition:transform .2s; }
   &[aria-expanded="true"] svg { transform: rotate(180deg); }
 }
 .rg-indice-lista {
@@ -95,7 +96,17 @@
 .rg-status { min-height: 22px; margin: 8px 0 0; font-size: 14px; color: var(--texto-2); }
 
 /* texto */
-.rg-texto { max-width: 70ch; font-size: 17px; line-height: 1.65; }
+.rg-texto {
+  /* área de leitura: azul gelo com texto grafite (as variáveis valem só aqui dentro) */
+  --texto: var(--apa-grafite); --texto-2: color-mix(in srgb, var(--apa-grafite) 72%, var(--apa-gelo));
+  --ouro: var(--apa-royal); --linha: color-mix(in srgb, var(--apa-royal) 16%, transparent);
+  --fundo-2: color-mix(in srgb, var(--apa-royal) 7%, var(--apa-gelo)); --card: var(--fundo-2); --card-2: color-mix(in srgb, var(--apa-royal) 12%, var(--apa-gelo));
+  max-width: 70ch; font-size: 17px; line-height: 1.65; box-sizing: border-box; padding: 6px 20px 24px;
+  color: var(--apa-grafite); background: var(--apa-gelo); border-radius: var(--r3); box-shadow: var(--elev-2);
+}
+@media (min-width: 700px) { .rg-texto { padding: 8px 36px 32px; } }
+.rg-texto mark { background: color-mix(in srgb, #f4dd11 70%, transparent); }
+.rg-texto .rg-vazio { border-color: var(--linha); }
 .rg-cap {
   scroll-margin-top: calc(var(--topo-h) + 16px); padding-top: 28px;
   & + .rg-cap { margin-top: 28px; border-top: var(--borda); }
@@ -141,7 +152,7 @@
   background: color-mix(in srgb, var(--vermelho) 12%, transparent); border: 1px solid color-mix(in srgb, var(--vermelho) 35%, transparent);
   .rg-rotulo { color: color-mix(in srgb, var(--vermelho) 55%, var(--texto)); }
 }
-mark { background: color-mix(in srgb, var(--ouro) 40%, transparent); color: var(--texto); border-radius: 3px; padding: 0 1px; }
+mark { background: color-mix(in srgb, var(--ouro) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 
 .rg-vazio {
   display: grid; gap: 14px; justify-items: start; padding: 24px 20px; margin-top: 16px;

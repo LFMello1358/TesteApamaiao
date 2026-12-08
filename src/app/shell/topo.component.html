@@ -3,7 +3,7 @@
     <app-mascote-selo [prioridade]="true" />
     <span class="marca" aria-hidden="true">
       <b>APAMAIÃO</b>
-      <small>Cariocão 2027</small>
+      <small>2027</small>
     </span>
   </a>
 
@@ -35,7 +35,7 @@
 
     <div class="nav-grupo" [class.aberto]="aberto() === 'mais'" (focusout)="saiuDoGrupo($event)">
       <button type="button" class="nav-item" id="btn-menu-mais"
-              [class.ativo]="caminho() === '/patrocinadores'"
+              [class.ativo]="caminho() === '/patrocinadores' || caminho().startsWith('/comunicados')"
               [attr.aria-expanded]="aberto() === 'mais'" aria-controls="menu-mais"
               (click)="alternar('mais', $event)" (keydown)="teclaBotao('mais', $event)">
         Mais
@@ -44,6 +44,8 @@
       <div class="nav-menu nav-menu-mais" id="menu-mais" [hidden]="aberto() !== 'mais'" (keydown)="teclaMenu('mais', $event)">
         <a routerLink="/patrocinadores" (click)="fechar()" [class.ativo]="caminho() === '/patrocinadores'"
            [attr.aria-current]="caminho() === '/patrocinadores' ? 'page' : null">Patrocinadores</a>
+        <a routerLink="/comunicados" (click)="fechar()" [class.ativo]="caminho().startsWith('/comunicados')"
+           [attr.aria-current]="caminho().startsWith('/comunicados') ? 'page' : null">Comunicados</a>
         <p class="menu-cab" aria-hidden="true">Redes do campeonato</p>
         <a [href]="linkInstagram" target="_blank" rel="noopener" (click)="fechar()">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" [attr.d]="iInstagram"/></svg>
@@ -63,4 +65,5 @@
       <span class="ponto" aria-hidden="true"></span><span class="aovivo-txt">Ao vivo</span>
     </a>
   }
+  <app-sino class="sino-slot" />
 </div>

@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, linkedSignal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, linkedSignal, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SubnavCategoriaComponent } from '../../shell/subnav-categoria.component';
 import { linkSecao } from '../../shell/navegacao';
-import { curiosidades, maioresAtuacoes, montarMataMata, Duelo, PLACAR_VAZIO } from '../../shared/campeonato/scout';
+import {
+  curiosidades, eficienciaArtilheiros, eficienciaGoleiros, maioresAtuacoes, metricasPorJogo, montarMataMata, Duelo, PLACAR_VAZIO,
+} from '../../shared/campeonato/scout';
+import { dadosDaSerie } from '../categoria/dados-categoria';
 import { NOTAS_FASE_FINAL_2027 } from '../../shared/data/2027/tabela-2027';
 import { PlacaresMataMata } from '../../shared/models/campeonato.model';
 import { dataCurta, hora, rotaTime } from '../categoria/categoria.dados';
+import { HORARIO_PREVISTO } from '../categoria/agenda-exportar';
 import {
   FaseMM, Grupo, INICIO_TEMPORADA, JogoScout, LinhaComparativo, MIN_RESULTADOS_PROB, VAGAS_MATA_MATA, artilheiros, chancesNaFaseFinal,
   corrida, eliminados, raioX, raioXConfronto, scoutDaSerie, sumulaDoJogo,
@@ -102,6 +106,8 @@ export class ScoutComponent {
       raio: j.definido ? raioX(this.s, j.mandante, j.visitante, jogado ? j.data : null) : null,
       gols: sumula ? sumula.gols.filter(g => !g.contra) : [],
       contra: sumula ? sumula.gols.filter(g => g.contra) : [],
+      amarelos: sumula?.amarelos ?? [],
+      vermelhos: sumula?.vermelhos ?? [],
     };
   });
   readonly raioConfronto = computed(() => {
@@ -142,6 +148,84 @@ export class ScoutComponent {
   });
   readonly artilheiros = artilheiros(this.s, 5);
   readonly curiosidades = this.s.resultadosFase1.length ? curiosidades(this.s.resultadosFase1, this.s.geral).slice(0, 6) : [];
+
+  // ---------- Estatísticas da categoria ----------
+  readonly secoes = [
+    { id: 'sc-rod', rotulo: 'Jogos da semana' }, { id: 'raio-x', rotulo: 'Raio-X' },
+    { id: 'corrida', rotulo: 'Classificação' }, { id: 'estatisticas', rotulo: 'Estatísticas' },
+    { id: 'artilharia', rotulo: 'Artilharia/Muralhas' }, { id: 'numeros', rotulo: 'Apamaião em Números' }, { id: 'destaques', rotulo: 'Destaques' },
+  ];
+  readonly estat = (() => {
+    const s = this.s;
+    const ativos = s.geral.filter(t => t.games > 0);
+    const gols = s.resultados.reduce((n, j) => n + j.gols[0] + j.gols[1], 0);
+    const maxAtq = Math.max(0, ...ativos.map(t => t.goalsFor));
+    const minDef = ativos.length ? Math.min(...ativos.map(t => t.goalsAgainst)) : 0;
+    const linhas = (s.iniciada ? s.geral : s.times.map(t => ({ name: t.name, games: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, points: 0 })))
+      .map(t => ({ nome: t.name, j: t.games, v: t.wins, e: t.draws, d: t.losses, gp: t.goalsFor, gc: t.goalsAgainst, pts: t.points }));
+    const maxGols = Math.max(1, ...linhas.map(l => Math.max(l.gp, l.gc)));
+    const art = artilheiros(s, 8);
+    return {
+      jogos: s.resultados.length, gols, media: s.resultados.length ? (gols / s.resultados.length).toFixed(1).replace('.', ',') : '0',
+      ataque: ativos.length ? ativos.filter(t => t.goalsFor === maxAtq).map(t => ({ nome: t.name, gols: t.goalsFor, jogos: t.games })) : [],
+      defesa: ativos.length ? ativos.filter(t => t.goalsAgainst === minDef).map(t => ({ nome: t.name, gols: t.goalsAgainst, jogos: t.games })) : [],
+      linhas, maxGols, maxJ: Math.max(1, ...linhas.map(l => l.j)), artilharia: art, maxArt: Math.max(1, ...art.map(a => a.gols)),
+    };
+  })();
+
+  // ---------- Artilharia/Muralhas ----------
+  /** Top 12 artilheiros com eficiência (1ª fase em azul, mata-mata em vermelho). */
+  readonly artEf = eficienciaArtilheiros(artilheiros(this.s, 12), this.s.sumulas, this.s.resultados);
+  readonly artMax = Math.max(1, ...this.artEf.map(a => a.gols));
+  readonly muralhas = eficienciaGoleiros(dadosDaSerie(this.serie).goleiros, this.s.sumulas, this.s.resultados);
+
+  // ---------- Apamaião em Números ----------
+  readonly metricas = metricasPorJogo(this.s.resultados, this.s.times.map(t => t.name));
+  readonly bolhas = (() => {
+    const W = 640, H = 420, L = 54, R = 24, T = 22, B = 50;
+    const m = this.metricas;
+    if (!m.length) return null;
+    const xMax = Math.max(1, Math.ceil(Math.max(...m.map(l => l.golsProPorJogo)) * 1.15 * 2) / 2);
+    const yMax = Math.max(1, Math.ceil(Math.max(...m.map(l => l.golsContraPorJogo)) * 1.15 * 2) / 2);
+    const px = (v: number) => L + (v / xMax) * (W - L - R);
+    const py = (v: number) => T + (v / yMax) * (H - T - B);   // invertido: 0 gol sofrido fica no topo
+    const tpg = (n: string) => this.s.geral.find(t => t.name === n)?.points ?? 0;
+    const maxTpg = Math.max(1, ...m.map(l => tpg(l.time)));
+    const mediaX = m.reduce((n, l) => n + l.golsProPorJogo, 0) / m.length;
+    const mediaY = m.reduce((n, l) => n + l.golsContraPorJogo, 0) / m.length;
+    const passos = (max: number) => Array.from({ length: Math.floor(max / 0.5) + 1 }, (_, i) => i * 0.5).filter(v => v % 1 === 0 || max <= 3);
+    return {
+      W, H, L, R, T, B, mediaX: px(mediaX), mediaY: py(mediaY), mx: mediaX, my: mediaY,
+      xs: passos(xMax).map(v => ({ v, p: px(v) })), ys: passos(yMax).map(v => ({ v, p: py(v) })),
+      pontos: m.map(l => {
+        const t = tpg(l.time), info = this.s.info[l.time];
+        return { time: l.time, tpg: t, x: px(l.golsProPorJogo), y: py(l.golsContraPorJogo), r: 10 + 15 * Math.sqrt(t / maxTpg),
+          cor: info?.cores?.[0] ?? '#3b4ff0', escudo: info?.escudo ?? '', gp: l.golsProPorJogo, gc: l.golsContraPorJogo };
+      }),
+    };
+  })();
+  dec(x: number, casas = 2): string { return x.toFixed(casas).replace('.', ','); }
+  pctNum(x: number): string { return Math.round(x * 100) + '%'; }
+  sinal(x: number): string { return (x > 0 ? '+' : x < 0 ? '−' : '') + this.dec(Math.abs(x)); }
+
+  media(gols: number, jogos: number): string { return jogos ? (gols / jogos).toFixed(1).replace('.', ',') : '0'; }
+  pctDe(x: number, max: number): number { return max ? Math.max(0, Math.min(100, (x / max) * 100)) : 0; }
+
+  irPara(id: string): void {
+    const el = this.host.nativeElement.querySelector<HTMLElement>('#' + id);
+    if (!el) return;
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  constructor() {
+    // /scout#estatisticas (links da categoria): leva à seção depois de desenhar
+    afterNextRender(() => {
+      const f = this.rota.snapshot.fragment;
+      if (f) this.host.nativeElement.querySelector<HTMLElement>('#' + CSS.escape(f))?.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  readonly previsto = hora(HORARIO_PREVISTO);
 
   // ---------- ações ----------
   escolherGrupo(g: Grupo): void { this.grupo.set(g); }

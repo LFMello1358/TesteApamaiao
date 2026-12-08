@@ -8,9 +8,9 @@ export type SecaoCategoria = 'jogos' | 'times' | 'scout' | 'convocados';
 
 /** Seções da categoria, na ordem da faixa e dos menus do topo. */
 export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: string }[] = [
-  { id: 'jogos', rotulo: 'Tabela e jogos', curto: 'Tabela e jogos' },
-  { id: 'times', rotulo: 'Times', curto: 'Times' },
-  { id: 'scout', rotulo: 'Scout', curto: 'Scout' },
+  { id: 'jogos', rotulo: 'Jogos e classificação', curto: 'Jogos' },
+  { id: 'times', rotulo: 'Equipes', curto: 'Equipes' },
+  { id: 'scout', rotulo: 'Scout e estatísticas', curto: 'Scout' },
   { id: 'convocados', rotulo: 'Convocados 2027', curto: 'Convocados' },
 ];
 
@@ -63,6 +63,7 @@ export function tituloDaRota(url: string): string {
     return secao === 'jogos' ? `Categoria ${serie} · ${marca}` : `${nome} · Categoria ${serie} · ${marca}`;
   }
   if (caminho.startsWith('/noticias')) return `Notícias · ${marca}`;
+  if (caminho.startsWith('/comunicados')) return `Comunicados · ${marca}`;
   if (caminho.startsWith('/regulamento')) return `Regulamento · ${marca}`;
   if (caminho.startsWith('/patrocinadores')) return `Patrocinadores · ${marca}`;
   return `${marca} · Campeonato de Pais e Mestres do Abel`;

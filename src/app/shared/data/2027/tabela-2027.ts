@@ -17,6 +17,8 @@ export interface Jogo2027 {
   mandante: string;
   visitante: string;
   gols?: [number, number];
+  /** WO: lado que perdeu por WO (placar 6x0 em gols). Tira 3 pontos no turno. */
+  wo?: 'mandante' | 'visitante';
 }
 
 export interface JogoFaseFinal2027 {

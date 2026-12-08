@@ -145,3 +145,12 @@
 .cv-vazio { padding: 24px 20px; border: 1px dashed var(--linha); border-radius: var(--r2); color: var(--texto-2); }
 .cv-assinatura { margin-top: 8px; color: var(--texto-2); font-size: 15px; font-style: italic; }
 
+
+/* profundidade e luz */
+.cv-aguardando, .cv-passo { box-shadow: var(--elev-2); border-color: var(--vidro-borda); }
+.cv-aguardando { background: linear-gradient(140deg, var(--card-2), var(--card) 65%); }
+.cv-prazo { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ouro) 55%, transparent); }
+.cv-atleta {  border-radius: var(--r1); }
+.cv-atleta:hover { background: color-mix(in srgb, var(--card-2) 60%, transparent); }
+.cv-campo input { box-shadow: var(--elev-1); }
+.cv-campo input:focus-visible { border-color: var(--ouro); }

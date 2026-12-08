@@ -5,6 +5,9 @@
     <h1>Scout <span class="sc-cat">Categoria {{ serie }} · {{ s.temporada }}</span></h1>
     <p>Raio-X de cada jogo, forma dos times, corrida pela classificação e chances no mata-mata, rodada a rodada.</p>
     @if (s.aviso) { <p class="sc-aviso" role="note">{{ s.aviso }}</p> }
+    <nav class="sc-nav" aria-label="Seções do Scout">
+      @for (x of secoes; track x.id) { <button type="button" (click)="irPara(x.id)">{{ x.rotulo }}</button> }
+    </nav>
     @if (!s.iniciada) {
       <p class="sc-nota cartao" role="status"><b>As estatísticas aparecem a partir da 1ª rodada ({{ inicio }}).</b> Por enquanto, veja os confrontos e o calendário de cada semana.</p>
     } @else if (!s.probAtivas) {
@@ -13,7 +16,7 @@
   </header>
 
   <!-- RODADAS: turno → semana → jogo -->
-  <section class="wrap sc-bloco" aria-labelledby="sc-rod-t">
+  <section id="sc-rod" class="wrap sc-bloco" aria-labelledby="sc-rod-t">
     <div class="secao-cab">
       <h2 id="sc-rod-t">Jogos da semana</h2>
       <p>Escolha o turno e a semana. Toque num jogo para abrir o Raio-X.</p>
@@ -130,25 +133,25 @@
     } @else if (raioJogo(); as rj) {
       <div class="secao-cab">
         <h2 id="sc-rx-t">Raio-X do jogo</h2>
-        <p>{{ rj.jogo.rotulo }} · {{ dataCurta(rj.jogo.data) }}@if (rj.jogo.horario) { · {{ hora(rj.jogo.horario) }} }</p>
+        <p>{{ rj.jogo.rotulo }} · {{ dataCurta(rj.jogo.data) }} · @if (rj.jogo.horario) { {{ hora(rj.jogo.horario) }} } @else { {{ previsto }} (horário previsto) }</p>
       </div>
       <div class="rx-cab rx-jogo cartao" [style.--cm]="s.info[rj.jogo.mandante]?.cores?.[0] || null" [style.--cv]="s.info[rj.jogo.visitante]?.cores?.[0] || null">
         <div class="rx-lado">
-          @if (escudo(rj.jogo.mandante)) { <img [src]="escudo(rj.jogo.mandante)" alt="" width="72" height="72" /> }
+          @if (escudo(rj.jogo.mandante)) { <span class="rx-esc"><img [src]="escudo(rj.jogo.mandante)" alt="" width="72" height="72" /></span> }
           @if (linkTime(rj.jogo.mandante); as l) { <a [routerLink]="l">{{ rj.jogo.mandante }}</a> } @else { <span class="indef">{{ rj.jogo.mandante }}</span> }
           <small>Mandante</small>
         </div>
         <div class="rx-meio">
           @if (rj.jogado) {
             <span class="st st-fim">Encerrado</span>
-            <b class="num-display rx-placar">{{ rj.jogo.golsM }}<i>×</i>{{ rj.jogo.golsV }}</b>
+            <b class="num-display rx-placar aceso"><span>{{ rj.jogo.golsM }}</span><i></i><span>{{ rj.jogo.golsV }}</span></b>
           } @else {
             <span class="st st-agendado">{{ rj.jogo.data === s.hoje ? 'Hoje' : 'Agendado' }}</span>
-            <b class="num-display rx-placar rx-vs">×</b>
+            <b class="num-display rx-placar"><span class="apagado">–</span><i class="vs">×</i><span class="apagado">–</span></b>
           }
         </div>
         <div class="rx-lado">
-          @if (escudo(rj.jogo.visitante)) { <img [src]="escudo(rj.jogo.visitante)" alt="" width="72" height="72" /> }
+          @if (escudo(rj.jogo.visitante)) { <span class="rx-esc"><img [src]="escudo(rj.jogo.visitante)" alt="" width="72" height="72" /></span> }
           @if (linkTime(rj.jogo.visitante); as l) { <a [routerLink]="l">{{ rj.jogo.visitante }}</a> } @else { <span class="indef">{{ rj.jogo.visitante }}</span> }
           <small>Visitante</small>
         </div>
@@ -160,6 +163,20 @@
               @for (g of rj.contra; track g.time + g.jogador) { <li>Gol contra <small>(a favor do {{ g.time }})</small></li> }
             </ul>
           </div>
+        }
+        @if (rj.amarelos.length || rj.vermelhos.length) {
+          <div class="rx-gols">
+            <h3>Cartões</h3>
+            <ul>
+              @for (c of rj.vermelhos; track c.time + c.jogador) { <li><i class="cartao-ic vermelho" aria-hidden="true"></i><span class="sr-only">Vermelho:</span> {{ c.jogador }} <small>({{ c.time }})</small></li> }
+              @for (c of rj.amarelos; track c.time + c.jogador) { <li><i class="cartao-ic amarelo" aria-hidden="true"></i><span class="sr-only">Amarelo:</span> {{ c.jogador }} <small>({{ c.time }})</small></li> }
+            </ul>
+          </div>
+        }
+        @if (!rj.jogado) {
+          <p class="rx-espera">Gols, cartões e eventos do jogo aparecem aqui depois da súmula@if (!s.iniciada) {, a partir de {{ inicio }}}.</p>
+        } @else if (!rj.gols.length && !rj.contra.length && !rj.amarelos.length && !rj.vermelhos.length) {
+          <p class="rx-espera">Súmula ainda não lançada: gols e cartões entram assim que a diretoria publicar.</p>
         }
       </div>
     }
@@ -256,7 +273,7 @@
   </section>
 
   <!-- CORRIDA / CHANCES DE TÍTULO -->
-  <section class="wrap sc-bloco" aria-labelledby="sc-cor-t">
+  <section id="corrida" class="wrap sc-bloco" aria-labelledby="sc-cor-t">
     @if (titulo(); as ch) {
       <div class="secao-cab">
         <h2 id="sc-cor-t">Chances de título</h2>
@@ -339,8 +356,254 @@
     <ul class="sc-notas">@for (n of notas; track n) { <li>{{ n }}</li> }</ul>
   </section>
 
+  <!-- ESTATÍSTICAS DA CATEGORIA -->
+  <section id="estatisticas" class="wrap sc-bloco" aria-labelledby="sc-est-t">
+    @let e = estat;
+    <div class="secao-cab">
+      <h2 id="sc-est-t">Estatísticas</h2>
+      <p>Melhor ataque, melhor defesa e o desempenho de cada time da Categoria {{ serie }} em {{ s.temporada }}.</p>
+    </div>
+
+    @if (!s.iniciada) {
+      <div class="est-vazio" role="status">
+        <span class="vb-placar num-display" aria-hidden="true"><b>0</b><i></i><b>0</b></span>
+        <p class="est-vazio-t">Os números começam a contar em {{ inicio }}</p>
+        <p>Com o primeiro resultado, os gráficos abaixo ganham vida: gols, vitórias e quem lidera cada ranking.</p>
+      </div>
+    } @else {
+      <p class="est-resumo"><b class="num-display">{{ e.jogos }}</b> {{ e.jogos === 1 ? 'jogo' : 'jogos' }} <span aria-hidden="true">·</span> <b class="num-display">{{ e.gols }}</b> gols <span aria-hidden="true">·</span> média de <b class="num-display">{{ e.media }}</b> por jogo</p>
+    }
+
+    <div class="est-grade">
+      <article class="est-c est-destaque">
+        <h3>Melhor ataque</h3>
+        @if (e.ataque.length) {
+          @for (t of e.ataque; track t.nome) {
+            <div class="est-time">
+              @if (escudo(t.nome)) { <span class="est-esc"><img [src]="escudo(t.nome)" alt="" width="56" height="56" loading="lazy" /></span> }
+              <span class="est-nome">@if (linkTime(t.nome); as l) { <a [routerLink]="l">{{ t.nome }}</a> } @else { {{ t.nome }} }</span>
+              <span class="est-num"><b class="num-display">{{ t.gols }}</b> gols pró<small>{{ media(t.gols, t.jogos) }} por jogo</small></span>
+            </div>
+          }
+        } @else {
+          <p class="est-sem">Quem marcar mais gols na fase de classificação aparece aqui.</p>
+        }
+      </article>
+      <article class="est-c est-destaque">
+        <h3>Melhor defesa</h3>
+        @if (e.defesa.length) {
+          @for (t of e.defesa; track t.nome) {
+            <div class="est-time">
+              @if (escudo(t.nome)) { <span class="est-esc"><img [src]="escudo(t.nome)" alt="" width="56" height="56" loading="lazy" /></span> }
+              <span class="est-nome">@if (linkTime(t.nome); as l) { <a [routerLink]="l">{{ t.nome }}</a> } @else { {{ t.nome }} }</span>
+              <span class="est-num"><b class="num-display">{{ t.gols }}</b> gols sofridos<small>{{ media(t.gols, t.jogos) }} por jogo</small></span>
+            </div>
+          }
+        } @else {
+          <p class="est-sem">A defesa menos vazada aparece aqui depois dos primeiros jogos.</p>
+        }
+      </article>
+    </div>
+
+    <article class="est-c est-des">
+      <div class="des-cab">
+        <h3>Desempenho por time</h3>
+        <ul class="des-leg" aria-label="Legenda">
+          <li><i class="lv" aria-hidden="true"></i>Vitórias</li><li><i class="le" aria-hidden="true"></i>Empates</li><li><i class="ld" aria-hidden="true"></i>Derrotas</li>
+          <li><i class="lgp" aria-hidden="true"></i>Gols pró</li><li><i class="lgc" aria-hidden="true"></i>Gols contra</li>
+        </ul>
+      </div>
+      <ul class="des" [class.zerado]="!s.iniciada">
+        @for (l of e.linhas; track l.nome) {
+          <li [attr.aria-label]="l.nome + ': ' + l.pts + ' pontos, ' + l.v + ' vitórias, ' + l.e + ' empates, ' + l.d + ' derrotas, ' + l.gp + ' gols pró e ' + l.gc + ' contra'">
+            <span class="des-time">
+              @if (escudo(l.nome)) { <img [src]="escudo(l.nome)" alt="" width="24" height="24" loading="lazy" /> }
+              <span>{{ l.nome }}</span>
+            </span>
+            <span class="des-ved" aria-hidden="true">
+              <span class="des-ved-in" [style.width.%]="pctDe(l.j, e.maxJ)">
+                @if (l.v) { <i class="v" [style.flex-grow]="l.v">{{ l.v }}</i> }
+                @if (l.e) { <i class="e" [style.flex-grow]="l.e">{{ l.e }}</i> }
+                @if (l.d) { <i class="d" [style.flex-grow]="l.d">{{ l.d }}</i> }
+              </span>
+            </span>
+            <span class="des-gols" aria-hidden="true">
+              <span class="gc"><i [style.width.%]="pctDe(l.gc, e.maxGols)"></i><small>{{ l.gc }}</small></span>
+              <span class="gp"><i [style.width.%]="pctDe(l.gp, e.maxGols)"></i><small>{{ l.gp }}</small></span>
+            </span>
+            <b class="des-pts num-display" aria-hidden="true">{{ l.pts }}<small>pts</small></b>
+          </li>
+        }
+      </ul>
+    </article>
+  </section>
+
+  <!-- ARTILHARIA/MURALHAS -->
+  <section id="artilharia" class="wrap sc-bloco" aria-labelledby="sc-art-t">
+    <div class="secao-cab">
+      <h2 id="sc-art-t">Artilharia/Muralhas</h2>
+      <p>Quem mais balança a rede e quem menos vaza, na Categoria {{ serie }}.</p>
+    </div>
+    @if (!artEf.length) {
+      <div class="est-vazio" role="status">
+        <p class="est-vazio-t">A artilharia aparece depois da 1ª rodada</p>
+        <p>Com os primeiros gols das súmulas, o ranking de artilheiros e a eficiência de cada um entram aqui.</p>
+      </div>
+    } @else {
+      <div class="am-grade">
+        <article class="est-c am-graf">
+          <div class="des-cab">
+            <h3>Artilharia (top {{ artEf.length }})</h3>
+            <ul class="des-leg" aria-label="Legenda">
+              <li><i class="am-l1" aria-hidden="true"></i>1ª fase</li><li><i class="am-l2" aria-hidden="true"></i>Mata-mata</li>
+            </ul>
+          </div>
+          <ol class="am-barras">
+            @for (a of artEf; track a.jogador + a.time) {
+              <li [attr.aria-label]="a.jogador + ', ' + a.time + ': ' + a.gols + ' gols' + (a.golsMataMata ? ', ' + a.golsMataMata + ' no mata-mata' : '')">
+                <span class="am-nome">{{ a.jogador }} <small>{{ a.time }}</small></span>
+                <span class="am-trilho" aria-hidden="true">
+                  <span class="am-pilha" [style.width.%]="pctDe(a.gols, artMax)">
+                    @if (a.gols1aFase) { <i class="b1" [style.flex-grow]="a.gols1aFase"></i> }
+                    @if (a.golsMataMata) { <i class="b2" [style.flex-grow]="a.golsMataMata"></i> }
+                  </span>
+                  <b class="num-display am-rot">{{ a.gols }}@if (a.golsMataMata) { <small> (+{{ a.golsMataMata }})</small> }</b>
+                </span>
+              </li>
+            }
+          </ol>
+        </article>
+
+        <article class="est-c am-tab">
+          <h3>Eficiência dos artilheiros</h3>
+          <div class="am-rola">
+            <table class="am-t">
+              <caption class="sr-only">Eficiência dos artilheiros da Categoria {{ serie }}</caption>
+              <thead><tr>
+                <th scope="col">#</th><th scope="col">Jogador</th><th scope="col">Equipe</th><th scope="col" class="n">Gols</th>
+                <th scope="col" class="n">Mata-mata</th><th scope="col" class="n">Jogos (est.)</th><th scope="col" class="n">Gols/jogo</th><th scope="col" class="n">% da equipe</th>
+              </tr></thead>
+              <tbody>
+                @for (a of artEf; track a.jogador + a.time; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td><th scope="row">{{ a.jogador }}</th><td>{{ a.time }}</td><td class="n"><b>{{ a.gols }}</b></td>
+                    <td class="n">{{ a.golsMataMata }}</td><td class="n">{{ a.jogosEst }}</td>
+                    <td class="n"><b>{{ dec(a.golsPorJogo) }}</b></td><td class="n">{{ pctNum(a.pctEquipe) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="am-nota">Jogos (est.) = jogos da equipe menos as ausências do atleta registradas nas súmulas; é uma estimativa. Mata-mata = gols das súmulas das fases finais.</p>
+        </article>
+      </div>
+    }
+
+    <article class="est-c am-mur">
+      <h3>Muralhas: goleiros menos vazados</h3>
+      @if (muralhas.length) {
+        <div class="am-rola">
+          <table class="am-t">
+            <caption class="sr-only">Goleiros menos vazados da Categoria {{ serie }}</caption>
+            <thead><tr>
+              <th scope="col">Pos.</th><th scope="col">Goleiro</th><th scope="col">Time</th><th scope="col" class="n">Jogos (est.)</th>
+              <th scope="col" class="n">Gols sofridos</th><th scope="col" class="n">Sofridos/jogo</th>
+            </tr></thead>
+            <tbody>
+              @for (g of muralhas; track g.goleiro + g.time) {
+                <tr>
+                  <td>{{ g.pos }}</td><th scope="row">{{ g.goleiro }}</th><td>{{ g.time }}</td><td class="n">{{ g.jogosEst }}</td>
+                  <td class="n">{{ g.golsSofridos }}</td><td class="n am-dest"><b class="num-display">{{ dec(g.golsSofridosPorJogo) }}</b></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="am-nota">Jogos (est.) = jogos da equipe menos as ausências do goleiro nas súmulas; é uma estimativa. Menos gols sofridos vem primeiro.</p>
+      } @else {
+        <p class="est-sem">Os goleiros entram aqui depois do sorteio dos elencos e dos primeiros jogos.</p>
+      }
+    </article>
+  </section>
+
+  <!-- APAMAIÃO EM NÚMEROS -->
+  <section id="numeros" class="wrap sc-bloco" aria-labelledby="sc-num-t">
+    <div class="secao-cab">
+      <h2 id="sc-num-t">Apamaião em Números</h2>
+      <p>Ataque, defesa e aproveitamento de cada equipe da Categoria {{ serie }}, sempre por jogo.</p>
+    </div>
+    @if (!bolhas) {
+      <div class="est-vazio" role="status">
+        <span class="vb-placar num-display" aria-hidden="true"><b>0</b><i></i><b>0</b></span>
+        <p class="est-vazio-t">Os números aparecem depois da 1ª rodada</p>
+        <p>Com os primeiros resultados, o gráfico de ataque × defesa e as métricas por jogo ganham vida.</p>
+      </div>
+    } @else {
+      @let g = bolhas;
+      <article class="est-c am-bol">
+        <h3>Ataque × defesa</h3>
+        <svg class="am-svg" [attr.viewBox]="'0 0 ' + g.W + ' ' + g.H" role="img"
+             aria-label="Gráfico de bolhas: gols marcados por jogo na horizontal, gols sofridos por jogo na vertical (invertido) e TPG no tamanho da bolha">
+          @for (x of g.xs; track x.v) {
+            <line [attr.x1]="x.p" [attr.x2]="x.p" [attr.y1]="g.T" [attr.y2]="g.H - g.B" class="gr" />
+            <text [attr.x]="x.p" [attr.y]="g.H - g.B + 18" text-anchor="middle" class="eix">{{ dec(x.v, 1) }}</text>
+          }
+          @for (y of g.ys; track y.v) {
+            <line [attr.x1]="g.L" [attr.x2]="g.W - g.R" [attr.y1]="y.p" [attr.y2]="y.p" class="gr" />
+            <text [attr.x]="g.L - 8" [attr.y]="y.p + 4" text-anchor="end" class="eix">{{ dec(y.v, 1) }}</text>
+          }
+          <line [attr.x1]="g.mediaX" [attr.x2]="g.mediaX" [attr.y1]="g.T" [attr.y2]="g.H - g.B" class="med" />
+          <line [attr.x1]="g.L" [attr.x2]="g.W - g.R" [attr.y1]="g.mediaY" [attr.y2]="g.mediaY" class="med" />
+          <text [attr.x]="g.mediaX + 4" [attr.y]="g.T + 11" class="eix med-t">média {{ dec(g.mx) }}</text>
+          <text [attr.x]="g.W - g.R - 2" [attr.y]="g.mediaY - 4" text-anchor="end" class="eix med-t">média {{ dec(g.my) }}</text>
+          <text [attr.x]="(g.L + g.W - g.R) / 2" [attr.y]="g.H - 8" text-anchor="middle" class="eix-t">Gols marcados por jogo →</text>
+          <text x="14" [attr.y]="(g.T + g.H - g.B) / 2" text-anchor="middle" class="eix-t" [attr.transform]="'rotate(-90 14 ' + (g.T + g.H - g.B) / 2 + ')'">Gols sofridos por jogo (menos = melhor, no alto)</text>
+          @for (p of g.pontos; track p.time) {
+            <g>
+              <title>{{ p.time }}: {{ dec(p.gp) }} gols marcados e {{ dec(p.gc) }} sofridos por jogo, {{ p.tpg }} pontos (TPG)</title>
+              <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r" [attr.fill]="p.cor" class="bol" />
+              @if (p.escudo) { <image [attr.href]="p.escudo" [attr.x]="p.x - p.r * .78" [attr.y]="p.y - p.r * .78" [attr.width]="p.r * 1.56" [attr.height]="p.r * 1.56" /> }
+              <text [attr.x]="p.x" [attr.y]="p.y + p.r + 13" text-anchor="middle" class="rot">{{ p.time }}</text>
+            </g>
+          }
+        </svg>
+        <ul class="am-leg" aria-label="Como ler o gráfico">
+          <li><b>Para a direita</b>: mais gols marcados por jogo.</li>
+          <li><b>Para cima</b>: menos gols sofridos por jogo (defesa melhor).</li>
+          <li><b>Tamanho da bolha</b>: TPG, os pontos ganhos na 1ª fase.</li>
+          <li><b>Linhas pontilhadas</b>: médias da categoria.</li>
+        </ul>
+      </article>
+
+      <article class="est-c am-met">
+        <h3>Métricas por jogo</h3>
+        <div class="am-rola am-rola-m" tabindex="0" role="region" aria-label="Métricas por jogo (role para o lado no celular)">
+          <table class="am-t am-t-m">
+            <caption class="sr-only">Métricas por jogo das equipes da Categoria {{ serie }}</caption>
+            <thead><tr>
+              <th scope="col">Equipe</th><th scope="col" class="n">Gols pró/J</th><th scope="col" class="n">Gols contra/J</th><th scope="col" class="n">Saldo/J</th>
+              <th scope="col" class="n">Pts/J (em campo)</th><th scope="col" class="n">% vitórias</th><th scope="col" class="n">% empates</th><th scope="col" class="n">% derrotas</th>
+            </tr></thead>
+            <tbody>
+              @for (m of metricas; track m.time) {
+                <tr>
+                  <th scope="row"><span class="am-eq">@if (escudo(m.time)) { <img [src]="escudo(m.time)" alt="" width="22" height="22" loading="lazy" /> }{{ m.time }}</span></th>
+                  <td class="n">{{ dec(m.golsProPorJogo) }}</td><td class="n">{{ dec(m.golsContraPorJogo) }}</td>
+                  <td class="n" [class.pos]="m.saldoPorJogo > 0" [class.neg]="m.saldoPorJogo < 0">{{ sinal(m.saldoPorJogo) }}</td>
+                  <td class="n"><b>{{ dec(m.ptsPorJogo) }}</b></td>
+                  <td class="n">{{ pctNum(m.pctVitorias) }}</td><td class="n">{{ pctNum(m.pctEmpates) }}</td><td class="n">{{ pctNum(m.pctDerrotas) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="am-nota">Calculado com os jogos já realizados (1ª fase e mata-mata). Pts/J conta 3 por vitória e 1 por empate, sem as bonificações de turno.</p>
+      </article>
+    }
+  </section>
+
   <!-- DESTAQUES -->
-  <section class="wrap sc-bloco" aria-labelledby="sc-dst-t">
+  <section id="destaques" class="wrap sc-bloco" aria-labelledby="sc-dst-t">
     <div class="secao-cab">
       <h2 id="sc-dst-t">Destaques</h2>
       <p>Semana de {{ semanaRotulo(semana()) }} e temporada.</p>

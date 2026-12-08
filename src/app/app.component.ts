@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { CarregandoComponent } from './shell/carregando.component';
 import { AoVivoComponent } from './componentes/ao-vivo/ao-vivo.component';
 import { aplicarMovimento, painelMaisAberto } from './shell/estado';
 import { ligarMovimento } from './shell/movimento';
@@ -17,7 +18,7 @@ import { TopoComponent } from './shell/topo.component';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, TopoComponent, RodapeComponent, TabbarComponent, AoVivoComponent],
+  imports: [RouterOutlet, TopoComponent, RodapeComponent, TabbarComponent, AoVivoComponent, CarregandoComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +26,9 @@ import { TopoComponent } from './shell/topo.component';
 export class AppComponent {
   title = 'Apamaiao';
   readonly maisAberto = painelMaisAberto;
+  /** tela do mascote enquanto a página nova carrega (só se demorar mais de 180 ms) */
+  readonly carregando = signal(false);
+  private esperaCarregar?: ReturnType<typeof setTimeout>;
 
   private readonly router = inject(Router);
   private readonly titulo = inject(Title);
@@ -37,7 +41,16 @@ export class AppComponent {
     const sub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(e => this.aoNavegar(e.urlAfterRedirects));
-    inject(DestroyRef).onDestroy(() => sub.unsubscribe());
+    const subCarga = this.router.events.subscribe(e => {
+      if (e instanceof NavigationStart) {
+        clearTimeout(this.esperaCarregar);
+        this.esperaCarregar = setTimeout(() => this.carregando.set(true), 180);
+      } else if (e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError) {
+        clearTimeout(this.esperaCarregar);
+        this.carregando.set(false);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => { sub.unsubscribe(); subCarga.unsubscribe(); });
   }
 
   private aoNavegar(url: string): void {

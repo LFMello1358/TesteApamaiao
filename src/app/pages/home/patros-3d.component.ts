@@ -2,7 +2,7 @@ import {
   AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, inject, input, viewChild, viewChildren,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Patrocinador } from '../../shared/data/patrocinadores';
+import { Patrocinador, linkPatrocinador } from '../../shared/data/patrocinadores';
 import { limparLogo } from '../../shared/logo-limpo';
 
 /** Vagas do anel. Os 28 logos passam por elas (anel "virtual"): a vaga que está atrás troca de logo sem ninguém ver. */
@@ -34,7 +34,7 @@ const suave = (k: number) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 
       <div class="p3-chao" aria-hidden="true"></div>
       <div class="p3-anel">
         @for (v of vagas; track v) {
-          <a #card class="p3-card" href="/patrocinadores" tabindex="-1" draggable="false" (click)="clicar($event, v)">
+          <a #card class="p3-card" tabindex="-1" draggable="false" (click)="clicar($event, v)">
             <img #logo alt="" width="220" height="124" draggable="false" decoding="async" />
           </a>
         }
@@ -155,7 +155,8 @@ export class Patros3dComponent implements AfterViewInit, OnDestroy {
       card.style.opacity = c <= 0 ? '0' : (0.25 + 0.75 * Math.pow(c, 2.2)).toFixed(3);
       card.style.zIndex = String(Math.round(c * 100) + 100);
       card.style.pointerEvents = c > .5 ? 'auto' : 'none';
-      card.classList.toggle('frente', Math.abs(d) < .5);
+      const frente = Math.abs(d) < .5;
+      card.classList.toggle('frente', frente);
       if (this.itemDaVaga[s] !== j) {
         this.itemDaVaga[s] = j;
         const p = itens[mod(j, N)];
@@ -171,6 +172,19 @@ export class Patros3dComponent implements AfterViewInit, OnDestroy {
           card.classList.toggle('em-pe', l.proporcao < 1.25);
           img.classList.add('pronto');
         });
+      }
+      // só o card da frente é link (abre em nova aba); os de trás só giram o carrossel
+      const p = itens[mod(j, N)];
+      if (frente) {
+        const href = linkPatrocinador(p);
+        if (card.getAttribute('href') !== href) card.setAttribute('href', href);
+        card.setAttribute('target', '_blank');
+        card.setAttribute('rel', 'noopener noreferrer');
+        card.setAttribute('aria-label', 'Abrir ' + p.alt);
+      } else if (card.hasAttribute('href')) {
+        card.removeAttribute('href');
+        card.removeAttribute('target');
+        card.removeAttribute('rel');
         card.setAttribute('aria-label', p.alt);
       }
     }
@@ -231,11 +245,11 @@ export class Patros3dComponent implements AfterViewInit, OnDestroy {
   }
 
   clicar(ev: MouseEvent, vaga: number): void {
-    ev.preventDefault();
-    if (this.arrastou) { this.arrastou = false; return; }
+    if (this.arrastou) { ev.preventDefault(); this.arrastou = false; return; } // fim de arrasto não abre link nem gira
     const j = this.itemDaVaga[vaga];
-    if (Math.abs(j - this.pos) < .5) this.zona.run(() => this.router.navigateByUrl('/patrocinadores'));
-    else this.deslizarPara(j, 650);
+    if (Math.abs(j - this.pos) < .5) return; // frente: o link (href) abre o patrocinador em nova aba
+    ev.preventDefault();
+    this.deslizarPara(j, 650);
   }
 
   private arrastou = false;

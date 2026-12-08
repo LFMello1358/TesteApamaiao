@@ -1,221 +1,339 @@
 <div class="home">
-  <!-- HERO: linhas do campo de fut7, luz que respira e refletores; texto à esquerda, vitrine 3D dos patrocinadores à direita.
-       Tudo o que depende da temporada vem de dados-home.ts (temporada.*). -->
-  <section class="hero" aria-labelledby="home-titulo">
-    <div class="hero-fundo" aria-hidden="true">
-      <span class="hero-luz"></span>
-      <svg class="hero-campo" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
-        <g fill="none" stroke="currentColor" stroke-width="3">
-          <rect x="20" y="20" width="1160" height="720" rx="6" />
-          <path d="M600 20v720" />
-          <circle cx="600" cy="380" r="100" />
-          <circle cx="600" cy="380" r="5" fill="currentColor" />
-          <rect x="20" y="200" width="170" height="360" />
-          <rect x="20" y="300" width="60" height="160" />
-          <rect x="1010" y="200" width="170" height="360" />
-          <rect x="1120" y="300" width="60" height="160" />
-          <path d="M190 310a90 90 0 0 1 0 140M1010 310a90 90 0 0 0 0 140" />
-        </g>
+  <!-- HERO "Stadium Experience": estádio à noite desenhado em CSS/SVG (sem fotos), mascote no centro do
+       palco, troféu e bola decorativos. Sem times aqui (decisão do usuário). -->
+  <section class="hero" aria-labelledby="home-titulo" data-sem-revelar>
+    <div class="estadio" aria-hidden="true">
+      <span class="ceu"></span>
+      <!-- torres de refletores com feixes de luz -->
+      <span class="torre torre-e"><i class="lampadas"></i></span>
+      <span class="torre torre-d"><i class="lampadas"></i></span>
+      <!-- arquibancada em três anéis -->
+      <svg class="arquibancada" viewBox="0 0 1440 360" preserveAspectRatio="none">
+        <path class="anel anel-3" d="M0 120 Q720 20 1440 120 V360 H0Z" />
+        <path class="anel anel-2" d="M0 190 Q720 95 1440 190 V360 H0Z" />
+        <path class="anel anel-1" d="M0 262 Q720 178 1440 262 V360 H0Z" />
+        <path class="placa-led" d="M0 300 Q720 228 1440 300 V312 Q720 240 0 312Z" />
       </svg>
-      <div class="refletores"><i></i><i></i></div>
+      <span class="torcida"></span>
+      <!-- gramado em perspectiva -->
+      <div class="gramado">
+        <svg class="linhas" viewBox="0 0 1000 620" preserveAspectRatio="none">
+          <g fill="none" stroke="currentColor" stroke-width="4">
+            <rect x="20" y="20" width="960" height="580" />
+            <path d="M500 20v580" />
+            <circle cx="500" cy="310" r="90" />
+            <rect x="20" y="170" width="140" height="280" /><rect x="840" y="170" width="140" height="280" />
+          </g>
+        </svg>
+      </div>
     </div>
 
     <div class="wrap hero-int">
       <div class="hero-txt">
         <h1 id="home-titulo">
-          <span class="hero-t num-display">{{ temporada.titulo }} <em>{{ temporada.destaque }}</em></span>
-          <span class="hero-apoio">{{ temporada.apoio }}</span>
+          <span class="h1-nome">{{ temporada.titulo }}</span>
+          <span class="h1-linha"><span class="h1-ano num-display">{{ temporada.destaque }}</span>@if (temporada.selo) {<span class="h1-selo">{{ temporada.selo }}</span>}</span>
+          <span class="h1-apoio">{{ temporada.apoio }}</span>
         </h1>
+        <p class="hero-estreia">Bola rola em <b>{{ inicio }}</b> · Categorias A e B · 3 turnos e mata-mata</p>
+        <div class="hero-acoes">
+          <a class="cta" routerLink="/categoria-a" [queryParams]="{ aba: 'tabela' }">
+            <span class="cta-cat num-display">A</span><span class="cta-txt">Categoria A<small>Jogos, tabela e times</small></span>
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a class="cta" routerLink="/categoria-b" [queryParams]="{ aba: 'tabela' }">
+            <span class="cta-cat num-display">B</span><span class="cta-txt">Categoria B<small>Jogos, tabela e times</small></span>
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      </div>
 
-        <!-- LETREIRO: corre sozinho (para no hover/foco) -->
-        @if (temporada.letreiro.length) {
-          <div class="ultima-noticia">
-            <a class="rotulo" routerLink="/noticias">Notícias</a>
-            <div class="letreiro" [style.--dur.s]="duracaoLetreiro">
-              <div class="lt-trilho">
-                @for (copia of [0, 1]; track copia) {
-                  <ul class="manchetes" [attr.aria-hidden]="copia === 1 ? 'true' : null">
-                    @for (n of temporada.letreiro; track n.id) {
-                      <li>
-                        <a [routerLink]="n.link" [queryParams]="n.query ?? null" [attr.tabindex]="copia === 1 ? -1 : null">
-                          <b>{{ n.tag }}</b> {{ n.texto }}
-                        </a>
-                      </li>
-                    }
-                  </ul>
-                }
+      <div class="palco" aria-hidden="true">
+        <div class="mascote">
+          <img src="assets/img/2027/mascote.webp" alt="" width="1254" height="1254" fetchpriority="high" decoding="async" />
+        </div>
+        <span class="palco-sombra"></span>
+        <!-- troféu (SVG com metal dourado) -->
+        <svg class="trofeu" viewBox="0 0 120 170">
+          <defs>
+            <linearGradient id="tr-ouro" x1="0" x2="1">
+              <stop offset="0" class="o0" /><stop offset=".28" class="o1" />
+              <stop offset=".46" class="o2" /><stop offset=".7" class="o3" /><stop offset="1" class="o0" />
+            </linearGradient>
+            <linearGradient id="tr-base" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" class="b0" /><stop offset="1" class="b1" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#tr-ouro)" d="M22 14h76c0 34-10 58-30 66v16h-16v-16C32 72 22 48 22 14z" />
+          <path fill="none" stroke="url(#tr-ouro)" stroke-width="7" d="M24 24C6 24 6 52 30 58M96 24c18 0 18 28-6 34" />
+          <path fill="url(#tr-ouro)" d="M44 96h32l6 18H38z" />
+          <rect x="30" y="114" width="60" height="38" rx="4" fill="url(#tr-base)" />
+          <rect x="38" y="124" width="44" height="10" rx="2" fill="url(#tr-ouro)" opacity=".85" />
+          <path class="reflexo" d="M36 20h8c0 22 4 38 12 48-12-6-20-24-20-48z" />
+        </svg>
+        <!-- bola (SVG com sombreado esférico) -->
+        <svg class="bola" viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="bl-luz" cx=".35" cy=".3" r=".75">
+              <stop offset="0" class="l0" /><stop offset=".6" class="l1" /><stop offset="1" class="l2" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#bl-luz)" />
+          <g class="gomos">
+            <path d="M50 32l15 11-6 18H41l-6-18z" />
+            <path d="M50 2.5l12 6-12 9-12-9z" opacity=".9" />
+            <path d="M93 38l-3 15-13-6 1-14z" opacity=".85" />
+            <path d="M7 38l3 15 13-6-1-14z" opacity=".85" />
+            <path d="M28 88l11-8 10 9-3 9z" opacity=".8" />
+            <path d="M72 88l-11-8-10 9 3 9z" opacity=".8" />
+          </g>
+          <circle class="contorno" cx="50" cy="50" r="48" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATROCINADORES: placas de LED à beira do gramado (no desktop sobem para junto da hero) -->
+  <section class="placas" aria-labelledby="hp-titulo">
+    <div class="wrap placas-int">
+      <div class="placas-cab">
+        <h2 id="hp-titulo">Patrocinadores</h2>
+        <a routerLink="/patrocinadores">Ver todos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </div>
+      <app-patros-3d [itens]="patrocinadores" />
+    </div>
+  </section>
+
+  <!-- PAINEL DA CATEGORIA: tudo abaixo filtra por A | B -->
+  @let p = painel();
+  <section class="wrap painel" aria-label="Painel da categoria">
+    <div class="seletor" role="group" aria-label="Escolha a categoria">
+      <span class="seletor-rot">Painel da categoria</span>
+      <div class="abas">
+        <button type="button" [attr.aria-pressed]="cat() === 'A'" (click)="cat.set('A')">Categoria A</button>
+        <button type="button" [attr.aria-pressed]="cat() === 'B'" (click)="cat.set('B')">Categoria B</button>
+      </div>
+    </div>
+
+    <div class="grade">
+      <!-- PRÓXIMO JOGO: telão com contagem regressiva -->
+      <article class="telao bloco" aria-labelledby="pj-titulo">
+        <header class="telao-cab">
+          <h2 id="pj-titulo">Próximo jogo</h2>
+          <span class="led-tag">Cat. {{ p.cat }}</span>
+        </header>
+        @if (p.destaque; as j) {
+          @let c = contagem();
+          <div class="telao-tela" aria-live="polite">
+            <p class="telao-info">{{ j.rotulo }} · {{ diaSemana(j.data) }}, {{ dataBR(j.data) }}{{ j.hora ? ' · ' + j.hora : '' }}</p>
+            <div class="confronto">
+              <div class="lado">
+                <span class="escudo3d">@if (escudo(j.mandante); as e) { <img [src]="e" alt="" width="96" height="96" /> }</span>
+                <b>{{ j.mandante }}</b>
+              </div>
+              <span class="vs num-display" aria-label="contra">×</span>
+              <div class="lado">
+                <span class="escudo3d">@if (escudo(j.visitante); as e) { <img [src]="e" alt="" width="96" height="96" /> }</span>
+                <b>{{ j.visitante }}</b>
               </div>
             </div>
-          </div>
-        }
-
-        <div class="hero-acoes">
-          <a class="btn btn-p" routerLink="/categoria-a">Categoria A <span aria-hidden="true">→</span></a>
-          <a class="btn btn-p" routerLink="/categoria-b">Categoria B <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-
-      <!-- VITRINE 3D DOS PATROCINADORES: o destaque da hero -->
-      <div class="hero-vitrine">
-        <div class="hp-cab">
-          <h2 id="hp-titulo">Patrocinadores</h2>
-          <a routerLink="/patrocinadores">Ver todos <span aria-hidden="true">→</span></a>
-        </div>
-        <app-patros-3d [itens]="patrocinadores" />
-      </div>
-    </div>
-  </section>
-
-  <!-- PRÓXIMO JOGO: alternância A | B, próximos 3 jogos e aviso de times fictícios -->
-  <section class="wrap jogo-sec" aria-labelledby="pj-titulo">
-      
-      @let p = painel();
-      @let j = p.destaque;
-      @let t = tilt();
-      <div class="hj cartao" [class.tilt-on]="!!t"
-           [style.--rx.deg]="t?.rx ?? 0" [style.--ry.deg]="t?.ry ?? 0"
-           (pointermove)="inclinar($event)" (pointerleave)="soltar()" (pointercancel)="soltar()">
-        <div class="hj-cab">
-          <h2 id="pj-titulo">{{ temporada.placarTitulo }}</h2>
-          <div class="abas" role="group" aria-label="Categoria do placar">
-            <button type="button" [attr.aria-pressed]="catPlacar() === 'A'" (click)="catPlacar.set('A')">Cat. A</button>
-            <button type="button" [attr.aria-pressed]="catPlacar() === 'B'" (click)="catPlacar.set('B')">Cat. B</button>
-          </div>
-        </div>
-
-        @if (j) {
-          <div class="hj-topo" aria-live="polite">
-            @if (j.golsM !== null) {
-              <span class="st st-fim">Encerrado</span>
-            } @else {
-              <span class="st st-agendado">Categoria {{ p.cat }}</span>
-            }
-            <small>{{ p.info.fase }} · {{ j.rotulo }}</small>
-          </div>
-
-          <div class="hj-meio">
-            <div class="eq">
-              <span class="esc">@if (temporada.escudo(j.mandante); as e) { <img [src]="e" alt="" width="72" height="72" /> }</span>
-              <b>{{ j.mandante }}</b>
-            </div>
-            @if (j.golsM !== null) {
-              <span class="hj-p num-display">{{ j.golsM }}<i aria-hidden="true">×</i><span class="sr-only"> a </span>{{ j.golsV }}</span>
-            } @else {
-              <span class="hj-h">
-                <span class="num-display">{{ dataBR(j.data) }}</span>
-                <small>{{ diaSemana(j.data) }}{{ j.hora ? ' · ' + j.hora : '' }}</small>
-              </span>
-            }
-            <div class="eq">
-              <span class="esc">@if (temporada.escudo(j.visitante); as e) { <img [src]="e" alt="" width="72" height="72" /> }</span>
-              <b>{{ j.visitante }}</b>
-            </div>
-          </div>
-
-          @if (p.jogos.length > 1) {
-            <ol class="hj-jogos" [attr.aria-label]="'Próximos jogos da Categoria ' + p.cat">
-              @for (g of p.jogos; track g.rotulo + g.data) {
-                <li [class.atual]="g === j">
-                  <span class="hj-quando"><b>{{ dataBR(g.data) }}</b> {{ diaSemana(g.data) }}</span>
-                  <span class="hj-linha">
-                    {{ g.mandante }}
-                    @if (g.golsM === null) { <i aria-label="contra">×</i> } @else { <strong class="num-display">{{ g.golsM }} × {{ g.golsV }}</strong> }
-                    {{ g.visitante }}
-                  </span>
-                </li>
+            @if (c) {
+              @if (c.hoje) {
+                <p class="hoje num-display">É hoje</p>
+              } @else {
+                <div class="contagem" role="timer" aria-live="off" [attr.aria-label]="'Faltam ' + c.blocos[0].valor + ' dias'">
+                  @for (b of c.blocos; track b.rotulo) {
+                    <div class="bloco-led">
+                      <span class="digitos num-display">
+                        @for (d of digitos(b.valor); track $index + ':' + d) { <i>{{ d }}</i> }
+                      </span>
+                      <small>{{ b.rotulo }}</small>
+                    </div>
+                  }
+                </div>
               }
-            </ol>
-          }
+            }
+            <p class="telao-nota">{{ j.hora ? 'Contagem até o início do jogo.' : 'Contagem até o dia do jogo · horário a definir.' }}</p>
+          </div>
         } @else {
-          <p class="hj-nota">Calendário da Categoria {{ p.cat }} ainda não divulgado.</p>
+          <div class="telao-tela vazio-tela"><p>Calendário da Categoria {{ p.cat }} ainda não divulgado.</p></div>
         }
+        <footer class="telao-pe">
+          @if (temporada.aviso) { <p class="aviso">{{ temporada.aviso }}</p> }
+          <a class="link-seta" [routerLink]="rotaCat()" [queryParams]="{ aba: 'jogos' }">Todos os jogos da Categoria {{ p.cat }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+        </footer>
+      </article>
 
-        @if (p.info.nota) {
-          <p class="hj-nota">{{ p.info.nota }}</p>
+      <!-- ÚLTIMO RESULTADO -->
+      <article class="bloco bloco-vidro ultimo" aria-labelledby="ur-titulo">
+        <header class="bloco-cab"><h2 id="ur-titulo">Último resultado</h2><span class="cat-tag">Cat. {{ p.cat }}</span></header>
+        @if (p.ultimo; as u) {
+          <div class="resultado">
+            <small>{{ u.rotulo }} · {{ dataBR(u.data) }}</small>
+            <div class="res-linha">
+              <span class="escudo3d pq">@if (escudo(u.mandante); as e) { <img [src]="e" alt="" width="48" height="48" /> }</span>
+              <span class="res-placar num-display">{{ u.golsM }}<i aria-hidden="true">×</i><span class="sr-only"> a </span>{{ u.golsV }}</span>
+              <span class="escudo3d pq">@if (escudo(u.visitante); as e) { <img [src]="e" alt="" width="48" height="48" /> }</span>
+            </div>
+            <p class="res-nomes"><b>{{ u.mandante }}</b><b>{{ u.visitante }}</b></p>
+          </div>
+        } @else {
+          <div class="vazio">
+            <span class="placar-apagado num-display" aria-hidden="true">–<i>×</i>–</span>
+            <p><b>Nenhum jogo disputado ainda.</b> Os resultados aparecem aqui a partir de {{ inicio }}.</p>
+          </div>
         }
-        @if (temporada.aviso) {
-          <p class="hj-aviso">{{ temporada.aviso }}</p>
+      </article>
+
+      <!-- PRÓXIMAS PARTIDAS -->
+      <article class="bloco bloco-vidro proximas" aria-labelledby="pp-titulo">
+        <header class="bloco-cab"><h2 id="pp-titulo">Próximas partidas</h2><span class="cat-tag">Cat. {{ p.cat }}</span></header>
+        @if (p.proximas.length) {
+          <ol class="agenda">
+            @for (g of p.proximas; track cat() + chaveJogo(g); let i = $index) {
+              <li [style.--i]="i">
+                <span class="ag-data"><b class="num-display">{{ g.data.slice(8, 10) }}</b><small>{{ mesCurto(g.data) }}</small></span>
+                <span class="ag-jogo">
+                  <span class="ag-time">{{ g.mandante }}</span>
+                  <i aria-label="contra">×</i>
+                  <span class="ag-time">{{ g.visitante }}</span>
+                </span>
+                <small class="ag-dia">{{ diaSemana(g.data) }}</small>
+              </li>
+            }
+          </ol>
+        } @else {
+          <div class="vazio"><p>Sem outras partidas agendadas na Categoria {{ p.cat }}.</p></div>
         }
+      </article>
 
-        <a class="hj-ver" [routerLink]="p.info.link" [queryParams]="p.info.linkQuery ?? null">{{ p.info.linkTexto }} <span aria-hidden="true">→</span></a>
-      </div>
-  </section>
+      <!-- CLASSIFICAÇÃO RESUMIDA -->
+      <article class="bloco bloco-vidro classif" aria-labelledby="cl-titulo">
+        <header class="bloco-cab">
+          <h2 id="cl-titulo">Classificação</h2>
+          <div class="mini-abas" role="group" aria-label="Quantos times mostrar">
+            <button type="button" [attr.aria-pressed]="topN() === 4" (click)="topN.set(4)">Top 4</button>
+            <button type="button" [attr.aria-pressed]="topN() === 8" (click)="topN.set(8)">Top 8</button>
+          </div>
+        </header>
+        @if (!p.comecou) { <p class="cl-nota">Antes da estreia: todos com 0 ponto, em ordem alfabética.</p> }
+        <table class="tabela">
+          <caption class="sr-only">Classificação geral da Categoria {{ p.cat }}</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Time</th><th scope="col" title="Pontos">P</th><th scope="col" title="Jogos">J</th><th scope="col" title="Vitórias">V</th><th scope="col" title="Saldo de gols">SG</th></tr></thead>
+          <tbody>
+            @for (l of tabela(); track cat() + l.nome; let i = $index) {
+              <tr [style.--i]="i" [class.zona]="p.comecou && i < 8">
+                <td class="pos num-display">{{ i + 1 }}</td>
+                <td class="tm"><span class="escudo3d mini"><img [src]="l.escudo" alt="" width="28" height="28" loading="lazy" /></span>{{ l.nome }}</td>
+                <td class="pts">{{ l.pts }}</td><td>{{ l.j }}</td><td>{{ l.v }}</td><td>{{ l.sg }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <a class="link-seta" [routerLink]="rotaCat()" [queryParams]="{ aba: 'tabela' }">Tabela completa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </article>
 
-  <!-- CONVOCADOS 2027: destaque da lista oficial de aprovados -->
-  <section class="wrap conv" aria-labelledby="conv-titulo">
-    <div class="conv-cartao cartao">
-      <div class="conv-texto">
-        <span class="conv-selo">Saiu a lista oficial</span>
-        <h2 id="conv-titulo">Convocados <span>APAMAIÃO 2027</span></h2>
-        <p>Confira os aprovados para a próxima temporada: 110 jogadores de linha e 11 goleiros por categoria.</p>
-      </div>
-      <div class="conv-botoes">
-        <a class="btn btn-p" routerLink="/convocados-2027" [queryParams]="{ cat: 'B' }">Categoria B · Ver convocados <span aria-hidden="true">→</span></a>
-        <a class="btn btn-s" routerLink="/convocados-2027" [queryParams]="{ cat: 'A' }">Categoria A · Em breve</a>
-      </div>
+      <!-- ARTILHARIA -->
+      <article class="bloco bloco-vidro artilharia" aria-labelledby="ar-titulo">
+        <header class="bloco-cab"><h2 id="ar-titulo">Artilharia</h2><span class="cat-tag">Cat. {{ p.cat }}</span></header>
+        @if (p.artilharia.length) {
+          <ol class="artilheiros">
+            @for (a of p.artilharia; track cat() + a.nome + a.time; let i = $index) {
+              <li [style.--i]="i">
+                <span class="pos num-display">{{ i + 1 }}</span>
+                <span class="escudo3d mini"><img [src]="a.escudo" alt="" width="28" height="28" loading="lazy" /></span>
+                <span class="art-nome"><b>{{ a.nome }}</b><small>{{ a.time }}</small></span>
+                <span class="gols num-display">{{ a.gols }}</span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <div class="vazio">
+            <svg class="vazio-bola" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7zM12 3v4.5M15.2 9.8l4.6-1.5M14 13.5l2.8 3.8M10 13.5l-2.8 3.8M8.8 9.8 4.2 8.3" /></svg>
+            <p><b>A artilharia abre com o primeiro gol.</b> Ranking a partir de {{ inicio }}.</p>
+          </div>
+        }
+        <a class="link-seta" [routerLink]="rotaCat()" [queryParams]="{ aba: 'artilharia' }">Ver artilharia <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </article>
+    </div>
+
+    <!-- GOLEIROS BY E LISTA DE ESPERA da categoria escolhida -->
+    <div class="listas-cat">
+      <app-listas-temporada [cat]="cat()" />
     </div>
   </section>
 
-  <!-- NÚMEROS DA TEMPORADA (da tabela oficial) -->
-  <section class="numeros" aria-labelledby="nums-titulo">
-    <div class="wrap">
-      <h2 id="nums-titulo" class="sr-only">{{ temporada.numerosTitulo }}</h2>
-      <ul class="nums">
-        @for (n of temporada.numeros; track n.rotulo) {
-          <li><strong class="num-display">{{ n.valor }}</strong><span>{{ n.rotulo }}</span></li>
+  <!-- NOTÍCIAS E COMUNICADOS -->
+  @if (noticias.length) {
+    <section class="wrap secao noticias" aria-labelledby="nt-titulo">
+      <header class="secao-cab cab-linha">
+        <h2 id="nt-titulo">Notícias e comunicados</h2>
+        <a class="link-seta" [routerLink]="noticiasLink">Ver todos <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </header>
+      <ul class="manchetes">
+        @for (n of noticias; track n.id; let first = $first) {
+          <li [class.principal]="first">
+            <a class="manchete cartao" [routerLink]="n.link" [queryParams]="n.query ?? null">
+              <span class="mt-tag">{{ n.tag }}</span>
+              <span class="mt-txt">{{ n.texto }}@if (first && n.resumo) { <small class="mt-resumo">{{ n.resumo }}</small> }@if (n.quando) { <small class="mt-quando">{{ n.quando }}</small> }</span>
+              <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </li>
         }
       </ul>
-    </div>
-  </section>
+    </section>
+  }
 
-  <!-- TIMES: faixa de escudos (sem carrossel) -->
-  <section class="wrap secao times" aria-labelledby="times-titulo">
-    <header class="secao-cab">
-      <h2 id="times-titulo">Times {{ temporada.destaque }}</h2>
-      @if (temporada.aviso) { <p>{{ temporada.aviso }}</p> }
+  <!-- ACESSO ÀS ÁREAS: cartões em camadas (os da categoria seguem o seletor A | B) -->
+  <section class="wrap secao areas" aria-labelledby="ac-titulo">
+    <header class="secao-cab cab-linha">
+      <h2 id="ac-titulo">Acesso às áreas</h2>
+      <p>Jogos, classificação, equipes e scout abrem na <b>Categoria {{ p.cat }}</b>.</p>
     </header>
-    <ul class="times-lista">
-      @for (tm of temporada.times; track tm.id) {
-        <li>
-          <a class="time cartao" [routerLink]="temporada.timesLink.link" [queryParams]="temporada.timesLink.query">
-            <img [src]="tm.escudo" alt="" width="56" height="56" loading="lazy" />
-            <b>{{ tm.nome }}</b>
-          </a>
-        </li>
-      }
+    <ul class="portas">
+      <li class="bloco porta grande">
+        <a class="porta-link" [routerLink]="rotaCat()" [queryParams]="{ aba: 'jogos' }">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17h3" /></svg>
+          <span class="porta-txt"><b>Jogos</b><small>Calendário por data, Meu time, .ics e Google Agenda</small></span>
+          <span class="porta-cat">Cat. {{ p.cat }}</span>
+        </a>
+      </li>
+      <li class="bloco porta grande">
+        <a class="porta-link" [routerLink]="rotaCat()" [queryParams]="{ aba: 'tabela' }">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9 20V5h6v15M15 20v-7h5v7M3 20h18" /></svg>
+          <span class="porta-txt"><b>Classificação</b><small>Turnos, pontos, saldo e mata-mata</small></span>
+          <span class="porta-cat">Cat. {{ p.cat }}</span>
+        </a>
+      </li>
+      <li class="bloco porta">
+        <a class="porta-link" [routerLink]="rotaCat()" [queryParams]="{ aba: 'times' }">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" /><path d="M9 11.5l2 2 4-4" /></svg>
+          <span class="porta-txt"><b>Equipes</b><small>Escudos e elencos</small></span>
+          <span class="porta-cat">Cat. {{ p.cat }}</span>
+        </a>
+        <span class="porta-extra">Uniformes: <a [href]="uniformes.mandante" target="_blank" rel="noopener">mandante</a> · <a [href]="uniformes.visitante" target="_blank" rel="noopener">visitante</a></span>
+      </li>
+      <li class="bloco porta">
+        <a class="porta-link" [routerLink]="rotaCat('/scout')">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9" /><circle cx="9" cy="13" r="1.6" /><circle cx="13" cy="16" r="1.6" /><circle cx="20" cy="7" r="1.6" /></svg>
+          <span class="porta-txt"><b>Scout</b><small>Força dos times e chances</small></span>
+          <span class="porta-cat">Cat. {{ p.cat }}</span>
+        </a>
+      </li>
+      <li class="bloco porta">
+        <a class="porta-link" routerLink="/regulamento">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6M9 11h6" /></svg>
+          <span class="porta-txt"><b>Regulamento</b><small>Regras, cartões e desempate</small></span>
+        </a>
+      </li>
+      <li class="bloco porta">
+        <a class="porta-link" routerLink="/convocados-2027" [queryParams]="{ cat: p.cat }">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M8.5 10l1.2 1.2 2.3-2.4M8.5 15.5l1.2 1.2 2.3-2.4M14 10h2M14 15.5h2" /></svg>
+          <span class="porta-txt"><b>Convocados</b><small>Lista oficial 2027</small></span>
+          <span class="porta-cat">Cat. {{ p.cat }}</span>
+        </a>
+      </li>
     </ul>
-  </section>
-
-  <!-- ACESSO RÁPIDO: painel único em linhas -->
-  <section class="wrap secao" aria-labelledby="vest-titulo">
-    <header class="secao-cab">
-      <h2 id="vest-titulo">Acesso rápido</h2>
-    </header>
-    <div class="atalhos">
-      <article class="atalho">
-        <h3>Uniformes {{ temporada.destaque }}</h3>
-        <p>Arte dos modelos de mandante e visitante.</p>
-        <div class="atalho-botoes">
-          <a class="btn btn-s" [href]="uniformes.mandante" target="_blank" rel="noopener">Mandante</a>
-          <a class="btn btn-s" [href]="uniformes.visitante" target="_blank" rel="noopener">Visitante</a>
-        </div>
-      </article>
-      <article class="atalho">
-        <h3>Tabela {{ temporada.destaque }}</h3>
-        <p>Todos os jogos da sua categoria, por data.</p>
-        <div class="atalho-botoes">
-          <a class="btn btn-s" routerLink="/categoria-a">Categoria A</a>
-          <a class="btn btn-s" routerLink="/categoria-b">Categoria B</a>
-        </div>
-      </article>
-      <article class="atalho">
-        <h3>Regulamento</h3>
-        <p>Regras do campeonato, cartões e critérios de desempate.</p>
-        <div class="atalho-botoes">
-          <a class="btn btn-s" routerLink="/regulamento">Ler regulamento</a>
-        </div>
-      </article>
-    </div>
   </section>
 
   <!-- REDES -->
@@ -227,12 +345,12 @@
       <a class="rede cartao" [href]="linkInstagram" target="_blank" rel="noopener">
         <span class="rede-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg></span>
         <span class="rede-texto"><small>Instagram</small><b>&#64;campeonatoapamaiao</b></span>
-        <span class="rede-cta" aria-hidden="true">→</span>
+        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </a>
       <a class="rede cartao" [href]="linkYoutube" target="_blank" rel="noopener">
         <span class="rede-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></span>
         <span class="rede-texto"><small>YouTube · transmissões</small><b>&#64;olhonolance10oficial</b></span>
-        <span class="rede-cta" aria-hidden="true">→</span>
+        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </a>
     </div>
   </section>

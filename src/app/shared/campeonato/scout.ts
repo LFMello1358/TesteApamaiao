@@ -540,3 +540,93 @@ export function destaques(
     melhorAtuacao: melhor ? { jogador: melhor.jogador, gols: melhor.gols, jogo: melhor.jogo } : null,
   };
 }
+
+// ----------------------------------------------------------------------------
+// Artilharia/Muralhas e "Apamaião em Números" (só leitura dos resultados e súmulas)
+// ----------------------------------------------------------------------------
+
+const mesmaPessoa = (a: string, b: string) => semAcento(a) === semAcento(b);
+
+/** Jogos disputados por uma equipe nos resultados informados (1ª fase + mata-mata). */
+export function jogosDaEquipe(resultados: Jogo[], time: string): number {
+  return resultados.filter(j => mesmaPessoa(j.mandante, time) || mesmaPessoa(j.visitante, time)).length;
+}
+
+/**
+ * Jogos estimados de um atleta: jogos da equipe menos as súmulas em que ele aparece como ausente.
+ * É estimativa: só as súmulas transcritas registram ausências.
+ */
+export function jogosEstimados(resultados: Jogo[], sumulas: SumulaDoJogo[], time: string, jogador: string): number {
+  const faltas = sumulas.filter(s => s.ausentes.some(a => mesmaPessoa(a.time, time) && mesmaPessoa(a.jogador, jogador))).length;
+  return Math.max(0, jogosDaEquipe(resultados, time) - faltas);
+}
+
+export interface LinhaArtilheiro {
+  jogador: string; time: string;
+  gols: number; golsMataMata: number; gols1aFase: number;
+  jogosEst: number; golsPorJogo: number;
+  /** Fração (0 a 1) dos gols da equipe (gols pró nos resultados). */
+  pctEquipe: number;
+}
+
+/** Eficiência dos artilheiros: gols no mata-mata (súmulas com fase), jogos estimados, gols/jogo e % dos gols da equipe. */
+export function eficienciaArtilheiros(
+  lista: { jogador: string; time: string; gols: number }[], sumulas: SumulaDoJogo[], resultados: Jogo[],
+): LinhaArtilheiro[] {
+  return lista.map(a => {
+    const mm = sumulas.filter(s => s.fase)
+      .reduce((n, s) => n + s.gols.filter(g => !g.contra && mesmaPessoa(g.time, a.time) && mesmaPessoa(g.jogador, a.jogador)).reduce((x, g) => x + g.gols, 0), 0);
+    const golsMataMata = Math.min(mm, a.gols);
+    const jogosEst = jogosEstimados(resultados, sumulas, a.time, a.jogador);
+    const golsEquipe = resultados.reduce((n, j) =>
+      n + (mesmaPessoa(j.mandante, a.time) ? j.gols[0] : mesmaPessoa(j.visitante, a.time) ? j.gols[1] : 0), 0);
+    return {
+      jogador: a.jogador, time: a.time, gols: a.gols, golsMataMata, gols1aFase: a.gols - golsMataMata,
+      jogosEst, golsPorJogo: jogosEst ? a.gols / jogosEst : 0, pctEquipe: golsEquipe ? Math.min(1, a.gols / golsEquipe) : 0,
+    };
+  });
+}
+
+export interface LinhaMuralha { pos: number; goleiro: string; time: string; jogosEst: number; golsSofridos: number; golsSofridosPorJogo: number; }
+
+/** Goleiros: menos gols sofridos primeiro (alfabética no empate); jogos estimados como nos artilheiros. */
+export function eficienciaGoleiros(
+  goleiros: { name: string; time: string; goalsConceded: number }[], sumulas: SumulaDoJogo[], resultados: Jogo[],
+): LinhaMuralha[] {
+  return [...goleiros]
+    .sort((a, b) => a.goalsConceded - b.goalsConceded || alfabetica(a.name, b.name))
+    .map((g, i) => {
+      const jogosEst = jogosEstimados(resultados, sumulas, g.time, g.name);
+      return { pos: i + 1, goleiro: g.name, time: g.time, jogosEst, golsSofridos: g.goalsConceded, golsSofridosPorJogo: jogosEst ? g.goalsConceded / jogosEst : 0 };
+    });
+}
+
+export interface MetricasTime {
+  time: string; jogos: number; golsPro: number; golsContra: number;
+  golsProPorJogo: number; golsContraPorJogo: number; saldoPorJogo: number;
+  /** Pontos de campo (3 por vitória, 1 por empate, sem bônus de turno) por jogo. */
+  ptsPorJogo: number;
+  pctVitorias: number; pctEmpates: number; pctDerrotas: number;
+}
+
+/** Métricas por jogo de cada equipe, só com os jogos já realizados. Equipes sem jogo ficam de fora. */
+export function metricasPorJogo(resultados: Jogo[], times: string[]): MetricasTime[] {
+  const linhas: MetricasTime[] = [];
+  for (const time of times) {
+    let jogos = 0, v = 0, e = 0, d = 0, gp = 0, gc = 0;
+    for (const j of resultados) {
+      const casa = mesmaPessoa(j.mandante, time);
+      if (!casa && !mesmaPessoa(j.visitante, time)) continue;
+      const pro = j.gols[casa ? 0 : 1], contra = j.gols[casa ? 1 : 0];
+      jogos++; gp += pro; gc += contra;
+      if (pro > contra) v++; else if (pro === contra) e++; else d++;
+    }
+    if (!jogos) continue;
+    linhas.push({
+      time, jogos, golsPro: gp, golsContra: gc,
+      golsProPorJogo: gp / jogos, golsContraPorJogo: gc / jogos, saldoPorJogo: (gp - gc) / jogos,
+      ptsPorJogo: (3 * v + e) / jogos, pctVitorias: v / jogos, pctEmpates: e / jogos, pctDerrotas: d / jogos,
+    });
+  }
+  return linhas;
+}

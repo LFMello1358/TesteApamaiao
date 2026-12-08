@@ -19,6 +19,8 @@ export interface JogoAgenda {
   mandante: string;
   visitante: string;
   gols?: [number, number] | null;
+  /** WO: lado que perdeu (placar 6x0 em `gols`). */
+  wo?: 'mandante' | 'visitante';
 }
 
 /** Data + horário de cada perna do mata-mata. */

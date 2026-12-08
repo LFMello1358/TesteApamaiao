@@ -4,8 +4,8 @@
 // mata-mata pelo regulamento (montarMataMata), artilharia top 10, goleiros menos vazados.
 // Só dados oficiais: nada de súmula (faltas, ausências).
 // Os dados da temporada vêm só de ./dados-categoria.ts (dadosDaSerie).
-import { classificacaoGeral, montarMataMata, posicao, Duelo } from '../../shared/campeonato/scout';
-import { turnosDosJogos } from '../../shared/campeonato/temporada';
+import { classificacaoGeral, criarModelo, montarMataMata, posicao, Duelo } from '../../shared/campeonato/scout';
+import { corridaClassificacao, ordemTabela, turnosDosJogos } from '../../shared/campeonato/temporada';
 import {
   Artilheiro, Goleiro, Jogo, PlacarConfronto, PlacarJogoUnico, TimeElenco, TimeTurno,
 } from '../../shared/models/campeonato.model';
@@ -72,6 +72,11 @@ export interface JogoCartao {
   visitante: string;
   golsM: number | null;
   golsV: number | null;
+  /** Nº do jogo na 1ª fase (Raio-X do Scout: ?jogo=n). */
+  n?: number;
+  /** Perna do mata-mata (Raio-X do Scout: ?fase=&confronto=). */
+  fase?: Fase;
+  indice?: number;
 }
 
 export interface DadosCategoria {
@@ -85,6 +90,12 @@ export interface DadosCategoria {
   geral: TimeTurno[];
   /** Algum jogo da 1ª fase já tem resultado? */
   iniciada: boolean;
+  /** Pelo menos um jogo do 3º turno já tem resultado: libera G8/1º e o Mata-mata. */
+  terceiroIniciado: boolean;
+  /** Algum WO registrado na categoria (mostra a coluna WO). */
+  temWO: boolean;
+  /** Chance de G-8 e de 1º (0..1) por time; null antes do 3º turno. `garantido` = G-8 matemático. */
+  corrida: Record<string, { top8: number; primeiro: number; garantido: boolean }> | null;
   artilharia: Artilheiro[];   // completa, ordenada
   artilheirosTop: Artilheiro[];
   goleiros: Goleiro[];
@@ -103,8 +114,7 @@ export interface DadosCategoria {
 }
 
 const alfa = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
-const ordenarTurno = (t: TimeTurno[]) => t.map(x => ({ ...x, players: [] })).sort((a, b) =>
-  b.points - a.points || b.wins - a.wins || b.SaldoGols - a.SaldoGols || b.goalsFor - a.goalsFor);
+const ordenarTurno = (t: TimeTurno[]) => t.map(x => ({ ...x, players: [] })).sort(ordemTabela);
 
 function confronto(d: Duelo, fase: Fase, indice: number, ida: string, volta: string, hIda: string, hVolta: string): Confronto {
   // Quartas: timeA é o melhor colocado (4º em "4º x 5º"); a ida é na casa do pior (timeB).
@@ -136,11 +146,25 @@ function montar(serie: Serie): DadosCategoria {
   const nomesTimes = [...new Set([...f.turnos.flat().map(t => t.name), ...f.jogos.flatMap(j => [j.mandante, j.visitante])])].sort(alfa);
   const resultados: Jogo[] = f.jogos
     .filter(j => !!j.gols && j.gols[0] != null && j.gols[1] != null && j.data <= hoje)
-    .map(j => ({ turno: j.turno, data: j.data, mandante: j.mandante, visitante: j.visitante, gols: j.gols as [number, number] }));
+    .map(j => ({ turno: j.turno, data: j.data, mandante: j.mandante, visitante: j.visitante, gols: j.gols as [number, number], ...(j.wo ? { wo: j.wo } : {}) }));
   const turnosCalc = turnosDosJogos(nomesTimes.map(n => ({ name: n, icon: escudos.get(n) ?? '' })), f.jogos, resultados);
   const turnos = turnosCalc.map(ordenarTurno);
-  const geral = classificacaoGeral(turnosCalc);
+  // Geral = soma dos turnos; reordenada com o desempate completo (WO incluso) e com o bônus dos turnos somado.
+  const bonusTotal = new Map<string, number>();
+  for (const t of turnosCalc.flat()) bonusTotal.set(t.name, (bonusTotal.get(t.name) ?? 0) + (t.bonus ?? 0));
+  const geral = classificacaoGeral(turnosCalc).map(t => ({ ...t, bonus: bonusTotal.get(t.name) ?? 0 })).sort(ordemTabela);
   const iniciada = geral.some(t => t.wins + t.draws + t.losses > 0);
+  const terceiroIniciado = resultados.some(j => j.turno === 3);
+  const temWO = resultados.some(j => !!j.wo);
+  // G8 e 1º: só a partir do 3º turno (modelo e explicação em temporada.ts › corridaClassificacao).
+  let corrida: DadosCategoria['corrida'] = null;
+  if (terceiroIniciado) {
+    corrida = {};
+    const times = nomesTimes.map(n => ({ name: n, icon: escudos.get(n) ?? '' }));
+    for (const c of corridaClassificacao(criarModelo(resultados), times, f.jogos, resultados, 5000)) {
+      corrida[c.nome] = { top8: c.top8, primeiro: c.primeiro, garantido: c.garantido };
+    }
+  }
   // Sem jogo na 1ª fase, o chaveamento fica "a definir" (não monta com a tabela zerada).
   const mm = montarMataMata(iniciada ? geral : [], f.placares);
 
@@ -166,27 +190,31 @@ function montar(serie: Serie): DadosCategoria {
 
   // Pernas do mata-mata como jogos; a ida é na casa do pior colocado, a volta na do melhor.
   const pernas = (c: Confronto, nome: string): JogoCartao[] => {
+    const ref = { fase: c.fase, indice: c.indice };
     if (!c.dataIda && !c.dataVolta) return [];
     const p = c.placar;
     const [m1, v1, gm1, gv1] = c.aEmCasaNaIda ? [c.nomeA, c.nomeB, p.idaA, p.idaB] : [c.nomeB, c.nomeA, p.idaB, p.idaA];
     const [m2, v2, gm2, gv2] = c.aEmCasaNaIda ? [c.nomeB, c.nomeA, p.voltaB, p.voltaA] : [c.nomeA, c.nomeB, p.voltaA, p.voltaB];
     return [
-      { data: c.dataIda, horario: c.horarioIda, rotulo: `${nome} · ida`, mandante: m1, visitante: v1, golsM: gm1, golsV: gv1 },
-      { data: c.dataVolta, horario: c.horarioVolta, rotulo: `${nome} · volta`, mandante: m2, visitante: v2, golsM: gm2, golsV: gv2 },
+      { data: c.dataIda, horario: c.horarioIda, rotulo: `${nome} · ida`, mandante: m1, visitante: v1, golsM: gm1, golsV: gv1, ...ref },
+      { data: c.dataVolta, horario: c.horarioVolta, rotulo: `${nome} · volta`, mandante: m2, visitante: v2, golsM: gm2, golsV: gv2, ...ref },
     ];
   };
   const jogosMataMata: JogoCartao[] = [
     ...quartas.flatMap((c, i) => pernas(c, `Quartas ${i + 1}`)),
     ...semifinais.flatMap((c, i) => pernas(c, `Semifinal ${i + 1}`)),
     ...pernas(final, 'Final'),
-    ...(terceiro.data ? [{ data: terceiro.data, horario: terceiro.horario, rotulo: 'Disputa de 3º lugar', mandante: terceiro.nomeA, visitante: terceiro.nomeB, golsM: pl.golsA, golsV: pl.golsB }] : []),
+    ...(terceiro.data ? [{ data: terceiro.data, horario: terceiro.horario, rotulo: 'Disputa de 3º lugar', mandante: terceiro.nomeA, visitante: terceiro.nomeB, golsM: pl.golsA, golsV: pl.golsB, fase: 'terceiro' as Fase, indice: 0 }] : []),
   ].sort((a, b) => a.data.localeCompare(b.data) || (a.horario ?? '').localeCompare(b.horario ?? ''));
 
   // 1ª fase: um resultado só conta se houver gols e a data já tiver passado (jogos futuros = agendados).
-  const jogos: JogoCartao[] = [...f.jogos].sort((a, b) => a.data.localeCompare(b.data)).map((j: JogoAgenda) => {
+  const jogos: JogoCartao[] = [...f.jogos].sort((a, b) => a.data.localeCompare(b.data)).map((j: JogoAgenda, i) => {
     const g = j.gols as [number, number] | null | undefined;
     const jogado = !!g && g[0] != null && g[1] != null && j.data <= hoje;
-    return { data: j.data, turno: j.turno, mandante: j.mandante, visitante: j.visitante, golsM: jogado ? g![0] : null, golsV: jogado ? g![1] : null };
+    return {
+      data: j.data, turno: j.turno, mandante: j.mandante, visitante: j.visitante, golsM: jogado ? g![0] : null, golsV: jogado ? g![1] : null,
+      n: (j as { n?: number }).n ?? i + 1,
+    };
   });
 
   const proximo = [...jogos, ...jogosMataMata]
@@ -206,7 +234,7 @@ function montar(serie: Serie): DadosCategoria {
   for (const n in info) escudo[n] = info[n].escudo;
 
   return {
-    serie, temporada: f.temporada, aviso: f.aviso, info, bloqueios: f.bloqueios, turnos, geral, iniciada, artilharia, artilheirosTop: artilharia.slice(0, 10),
+    serie, temporada: f.temporada, aviso: f.aviso, info, bloqueios: f.bloqueios, turnos, geral, iniciada, terceiroIniciado, temWO, corrida, artilharia, artilheirosTop: artilharia.slice(0, 10),
     goleiros: goleiros.slice(0, 11), elenco: [...f.elenco].sort((a, b) => alfa(a.name, b.name)), times,
     jogos, quartas, semifinais, final, terceiro, jogosMataMata, proximo, pdfs: f.pdfs, escudo,
   };
@@ -239,4 +267,13 @@ export const hora = (h?: string) => h ? h.replace(':00', 'h').replace(':', 'h') 
 export function hojeIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Link do detalhe do confronto (Raio-X do Scout) para um jogo: ?jogo=n na 1ª fase, ?fase=&confronto= no mata-mata. */
+export function linkDetalhe(s: Serie, j: JogoCartao): { path: string; query: Record<string, string | number> } | null {
+  const path = `${rotaCategoria(s)}/scout`;
+  if (j.n) return { path, query: { jogo: j.n } };
+  if (j.fase === 'terceiro') return { path, query: { fase: 'terceiro' } };
+  if (j.fase) return { path, query: { fase: j.fase, confronto: j.indice ?? 0 } };
+  return null;
 }

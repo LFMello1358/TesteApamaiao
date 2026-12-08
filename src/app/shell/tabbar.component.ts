@@ -32,7 +32,7 @@ export class TabbarComponent {
   readonly local = computed(() => lerLocal(this.url()));
   readonly caminho = computed(() => this.url().split(/[?#]/)[0]);
   /** A aba "Mais" acende nas páginas que só existem dentro dela. */
-  readonly maisAtivo = computed(() => /^\/(noticias|patrocinadores)/.test(this.caminho()));
+  readonly maisAtivo = computed(() => /^\/(noticias|patrocinadores|comunicados)/.test(this.caminho()));
 
   private readonly folha = viewChild<ElementRef<HTMLElement>>('folha');
   private readonly botaoMais = viewChild<ElementRef<HTMLButtonElement>>('botaoMais');

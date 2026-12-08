@@ -1,0 +1,64 @@
+<div class="cm">
+  @if (pedido()) {
+    @if (aberto(); as c) {
+      <article class="cm-materia wrap">
+        <a class="cm-voltar" routerLink="/comunicados">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          Todos os comunicados
+        </a>
+        <p class="cm-meta"><span class="chip-com" [attr.data-cat]="c.categoria">{{ rotulo(c.categoria) }}</span>
+          <time [attr.datetime]="c.quando">{{ quando(c.quando) }}</time></p>
+        <h1>{{ c.titulo }}</h1>
+        <p class="cm-resumo">{{ c.resumo }}</p>
+        <div class="cm-texto cartao">
+          @for (p of c.texto; track $index) { <p>{{ p }}</p> }
+          @if (c.link; as l) {
+            <a class="btn btn-p" [routerLink]="l.path" [queryParams]="l.query ?? null">{{ l.rotulo }}</a>
+          }
+        </div>
+        <p class="cm-assina">Diretoria do APAMAIÃO</p>
+      </article>
+    } @else {
+      <section class="cm-capa wrap">
+        <h1>Comunicado não encontrado</h1>
+        <p>Esse comunicado não existe ou foi removido. Veja a lista completa.</p>
+        <a class="btn btn-p" routerLink="/comunicados">Ver todos os comunicados</a>
+      </section>
+    }
+  } @else {
+    <header class="cm-capa wrap">
+      <h1>Comunicados</h1>
+      <p>Avisos oficiais da diretoria do APAMAIÃO, do mais novo para o mais antigo.</p>
+      <div class="cm-barra">
+        <div class="cm-filtros" role="group" aria-label="Filtrar por categoria">
+          <button type="button" [attr.aria-pressed]="filtro() === null" (click)="filtrar(null)">Todos</button>
+          @for (c of categorias; track c.id) {
+            <button type="button" [attr.aria-pressed]="filtro() === c.id" (click)="filtrar(c.id)">{{ c.rotulo }}</button>
+          }
+        </div>
+        <button type="button" class="btn btn-s" [disabled]="naoLidos() === 0" (click)="marcarTodos()">Marcar todos como lidos</button>
+      </div>
+    </header>
+
+    <section class="wrap" aria-label="Lista de comunicados">
+      <ul class="cm-lista">
+        @for (c of lista(); track c.id) {
+          @let lido = lidos().has(c.id);
+          <li>
+            <a class="cm-item cartao" [class.lido]="lido" [routerLink]="['/comunicados', c.id]" (click)="ler(c.id)">
+              <span class="cm-item-topo">
+                <span class="chip-com" [attr.data-cat]="c.categoria">{{ rotulo(c.categoria) }}</span>
+                <time [attr.datetime]="c.quando">{{ quando(c.quando) }}</time>
+              </span>
+              <strong>@if (!lido) { <span class="ponto-novo"></span><span class="sr-only">Não lido. </span> }{{ c.titulo }}</strong>
+              <span class="cm-item-resumo">{{ c.resumo }}</span>
+              <span class="cm-ler">Ler comunicado completo</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="cm-vazio">Nenhum comunicado nesta categoria por enquanto.</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

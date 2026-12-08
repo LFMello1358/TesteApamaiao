@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { PATROCINADORES } from '../../shared/data/patrocinadores';
+import { PATROCINADORES, linkPatrocinador } from '../../shared/data/patrocinadores';
 
 /** /patrocinadores: todos os patrocinadores oficiais (logos em cor natural, azulejo branco). */
 @Component({
@@ -10,4 +10,5 @@ import { PATROCINADORES } from '../../shared/data/patrocinadores';
 })
 export class PatrocinadoresComponent {
   readonly patrocinadores = [...PATROCINADORES].sort((a, b) => a.alt.localeCompare(b.alt, 'pt-BR'));
+  readonly link = linkPatrocinador;
 }

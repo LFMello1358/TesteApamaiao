@@ -1,5 +1,12 @@
 // Patrocinadores oficiais (logos em src/assets/img). Fonte única para home, rodapé e /patrocinadores.
-export interface Patrocinador { src: string; alt: string; }
+// preencher com os links oficiais
+export interface Patrocinador { src: string; alt: string; instagram?: string; site?: string; google?: string; }
+
+/** Destino do clique no logo: Instagram → site → Google (busca pelo nome em Rio de Janeiro). */
+export function linkPatrocinador(p: Patrocinador): string {
+    return p.instagram || p.site || p.google
+        || 'https://www.google.com/search?q=' + encodeURIComponent(p.alt + ' Rio de Janeiro');
+}
 
 export const PATROCINADORES: Patrocinador[] = [
     { src: 'assets/img/AUAD.png', alt: 'AUAD' },

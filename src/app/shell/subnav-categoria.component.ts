@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { lerLocal, linkSecao, SECOES_CATEGORIA, SecaoCategoria, Serie, urlAtual } from './navegacao';
 
 /**
- * Faixa da categoria, fixa logo abaixo do topo: "CATEGORIA A" + Tabela e jogos · Times · Scout · Convocados
+ * Faixa da categoria, fixa logo abaixo do topo: "CATEGORIA A" + Jogos · Equipes · Scout · Convocados
  * + "Ver Categoria B" (mesma seção na outra categoria).
  *   <app-subnav-categoria serie="A" />                 → seção ativa deduzida da URL
  *   <app-subnav-categoria serie="B" atual="scout" />   → 'jogos' | 'times' | 'scout' | 'convocados'
@@ -42,14 +42,14 @@ import { lerLocal, linkSecao, SECOES_CATEGORIA, SecaoCategoria, Serie, urlAtual 
     .sc-nav a {
       flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px;
       text-decoration: none; color: var(--texto-2); font: 600 15px var(--fonte);
-      border-bottom: 2px solid transparent; transition: color .2s, border-color .2s;
+      border-bottom: 2px solid transparent; transition:color .2s, border-color .2s;
     }
     .sc-nav a:hover { color: var(--texto); }
     .sc-nav a.ativo { color: var(--texto); border-bottom-color: var(--ouro); }
     .sc-nav a:focus-visible { outline-offset: -2px; }
     .sc-troca {
       flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px;
-      border: var(--borda); color: var(--texto); font: 700 14px var(--fonte); text-decoration: none; transition: border-color .2s, color .2s;
+      border: var(--borda); color: var(--texto); font: 700 14px var(--fonte); text-decoration: none; transition:border-color .2s, color .2s;
     }
     .sc-troca:hover { border-color: var(--ouro); color: var(--ouro); }
     @media (max-width: 899px) {

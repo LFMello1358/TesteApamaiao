@@ -1,26 +1,39 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { SubnavCategoriaComponent } from '../../shell/subnav-categoria.component';
 import { TimeTurno } from '../../shared/models/campeonato.model';
-import { JogoCartao, Serie, dadosCategoria, dataCurta, hojeIso, rotaTime } from './categoria.dados';
+import { JogoCartao, Serie, dadosCategoria, dataCurta, hojeIso, rotaCategoria, rotaTime } from './categoria.dados';
 import { JogoCartaoComponent } from './jogo-cartao.component';
 import { ConfrontoCartaoComponent } from './confronto-cartao.component';
 import { CalendarioJogosComponent } from './calendario-jogos.component';
+import { ChaveMataComponent } from './chave-mata.component';
+import { REGULAMENTO } from '../regulamento/regulamento.data';
 
 export type Aba = 'tabela' | 'jogos' | 'mata-mata' | 'artilharia' | 'times';
 type FiltroJogos = 'mata' | 1 | 2 | 3;
 type FiltroTabela = 'geral' | 0 | 1 | 2;
 
 const ABAS: { id: Aba; rotulo: string }[] = [
-  { id: 'tabela', rotulo: 'Tabela' },
   { id: 'jogos', rotulo: 'Jogos' },
+  { id: 'tabela', rotulo: 'Classificação' },
   { id: 'mata-mata', rotulo: 'Mata-mata' },
-  { id: 'artilharia', rotulo: 'Artilharia' },
-  { id: 'times', rotulo: 'Times' },
+  { id: 'artilharia', rotulo: 'Artilharia/Muralhas' },
+  { id: 'times', rotulo: 'Equipes' },
 ];
+
+/** Sub-abas de Jogos (?jogos=). O calendário (id 'rodadas') é o padrão. */
+export type ModoJogos = 'proximos' | 'ao-vivo' | 'finalizados' | 'rodadas';
+const MODOS: { id: ModoJogos; rotulo: string }[] = [
+  { id: 'rodadas', rotulo: 'Calendário' }, { id: 'proximos', rotulo: 'Próximos' },
+  { id: 'ao-vivo', rotulo: 'Ao vivo' }, { id: 'finalizados', rotulo: 'Finalizados' },
+];
+
+/** Critérios de desempate do regulamento (capítulo 3), sem o número ("1° - "). */
+const DESEMPATE: string[] = (REGULAMENTO.find(c => c.numero === '3')?.itens ?? [])
+  .flatMap(i => i.blocos.filter(b => b.tipo === 'li').map(b => b.texto.replace(/^\s*\d+\s*[°º]\s*-\s*/, '').replace(/;$|\.$/, '')));
 
 type ItemSemana =
   | { tipo: 'jogo'; jogo: JogoCartao }
@@ -43,7 +56,7 @@ const ddmm = (iso: string) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '
  */
 @Component({
   selector: 'app-categoria',
-  imports: [RouterLink, PdfViewerModule, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, CalendarioJogosComponent],
+  imports: [RouterLink, PdfViewerModule, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, CalendarioJogosComponent, ChaveMataComponent],
   templateUrl: './categoria.component.html',
   styleUrl: './categoria.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,17 +67,21 @@ export class CategoriaComponent {
 
   readonly serie: Serie = this.rota.snapshot.data['serie'] === 'B' ? 'B' : 'A';
   readonly d = dadosCategoria(this.serie);
-  readonly abas = ABAS;
+  readonly abas = ABAS.filter(a => a.id !== 'mata-mata' || this.d.terceiroIniciado || !!this.d.quartas[0].timeA || !!this.d.final.vencedor);
   readonly hoje = hojeIso();
   readonly dataCurta = dataCurta;
   readonly ddmm = ddmm;
 
+  /** O Mata-mata só aparece a partir do início do 3º turno (ou se a chave já está montada). */
+  readonly mataLiberado = this.d.terceiroIniciado || !!this.d.quartas[0].timeA || !!this.d.final.vencedor;
+  readonly abasVisiveis = this.abas;
   readonly abaPadrao: Aba = this.d.final.vencedor ? 'tabela'
-    : this.d.quartas[0].timeA ? 'mata-mata'
+    : this.d.quartas[0].timeA && this.mataLiberado ? 'mata-mata'
       : this.d.iniciada ? 'tabela' : 'jogos';
   readonly aba = toSignal(
     this.rota.queryParamMap.pipe(map(q => {
       const a = q.get('aba') as Aba | null;
+      if (a === 'mata-mata' && !this.mataLiberado) return 'tabela' as Aba; // ?aba= direto cai na tabela
       return a && ABAS.some(x => x.id === a) ? a : this.abaPadrao;
     })),
     { initialValue: this.abaPadrao },
@@ -79,6 +96,9 @@ export class CategoriaComponent {
     : this.d.quartas[0].timeA ? 'Mata-mata'
       : this.d.iniciada ? 'Fase de classificação' : 'Pré-temporada';
   readonly campeao = this.d.final.vencedor;
+  readonly faseTerminou = this.totalJogos > 0 && this.jogados === this.totalJogos;
+  readonly scout = `${rotaCategoria(this.serie)}/scout`;
+  readonly desempate = DESEMPATE;
 
   // ---------- Tabela ----------
   readonly classificados = 8;
@@ -90,12 +110,68 @@ export class CategoriaComponent {
     const f = this.filtroTabela();
     return f === 'geral' ? this.d.geral : this.d.turnos[f];
   });
+  /** Colunas condicionais: G8 e 1º só na classificação geral, a partir do 3º turno. */
+  readonly mostraChances = computed(() => this.filtroTabela() === 'geral' && !!this.d.corrida);
+  chance(nome: string) { return this.d.corrida?.[nome] ?? null; }
+  /** "37%"; nunca 0%/100% enquanto ainda há dúvida ("<1%" / ">99%"). */
+  pct(v: number): string {
+    const p = Math.round(v * 100);
+    return p === 0 && v > 0 ? '<1%' : p === 100 && v < 1 ? '>99%' : `${p}%`;
+  }
+  /** Aproveitamento: pontos ganhos em campo (3V + 1E) ÷ (jogos × 3). */
+  aprov(t: TimeTurno): string {
+    const j = t.wins + t.draws + t.losses;
+    return j ? `${Math.round((t.wins * 3 + t.draws) / (j * 3) * 100)}%` : '–';
+  }
   readonly tituloTabela = computed(() => {
     const f = this.filtroTabela();
     return f === 'geral' ? 'Classificação geral' : `Classificação do ${f + 1}º turno`;
   });
 
-  // ---------- Jogos ----------
+  // ---------- Jogos: Próximos / Ao vivo / Finalizados / Rodadas ----------
+  readonly modos = MODOS;
+  readonly modoJogos = toSignal(
+    this.rota.queryParamMap.pipe(map(q => {
+      const m = q.get('jogos') as ModoJogos | null;
+      if (m && MODOS.some(x => x.id === m)) return m;
+      // links antigos do calendário (?time=, ?visao=) continuam abrindo o calendário
+      return 'rodadas'; // padrão: calendário (pedido do usuário)
+    })),
+    { initialValue: 'rodadas' as ModoJogos },
+  );
+  private readonly todosJogos = [...this.d.jogos, ...this.d.jogosMataMata.filter(j => !!j.data)]
+    .sort((a, b) => a.data.localeCompare(b.data) || (a.horario ?? '').localeCompare(b.horario ?? ''));
+  readonly aoVivo = this.todosJogos.filter(j => j.data === this.hoje && j.golsM === null);
+  readonly finalizados = this.todosJogos.filter(j => j.golsM !== null).reverse();
+  /** Próximos 12 jogos (depois de hoje), agrupados por dia. */
+  readonly proximos = (() => {
+    const lista = this.todosJogos.filter(j => j.data > this.hoje && j.golsM === null).slice(0, 12);
+    const dias = new Map<string, JogoCartao[]>();
+    for (const j of lista) dias.set(j.data, [...(dias.get(j.data) ?? []), j]);
+    return [...dias].map(([data, jogos]) => ({ data, jogos }));
+  })();
+  readonly restantes = this.todosJogos.filter(j => j.data > this.hoje && j.golsM === null).length;
+  readonly finalizadosPorDia = (() => {
+    const dias = new Map<string, JogoCartao[]>();
+    for (const j of this.finalizados) dias.set(j.data, [...(dias.get(j.data) ?? []), j]);
+    return [...dias].map(([data, jogos]) => ({ data, jogos }));
+  })();
+  readonly primeiroJogo = this.todosJogos[0] ?? null;
+
+  escolherModo(m: ModoJogos): void {
+    this.router.navigate([], { relativeTo: this.rota, queryParams: { jogos: m }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+  teclaModo(ev: KeyboardEvent): void {
+    const i = MODOS.findIndex(m => m.id === this.modoJogos());
+    const n = ev.key === 'ArrowRight' ? (i + 1) % MODOS.length : ev.key === 'ArrowLeft' ? (i - 1 + MODOS.length) % MODOS.length : -1;
+    if (n < 0) return;
+    ev.preventDefault();
+    const grupo = ev.currentTarget as HTMLElement | null;
+    this.escolherModo(MODOS[n].id);
+    queueMicrotask(() => grupo?.querySelectorAll<HTMLButtonElement>('button')[n]?.focus());
+  }
+
+  // ---------- Jogos (rodadas) ----------
   readonly filtrosJogos: { id: FiltroJogos; rotulo: string }[] = [
     { id: 1, rotulo: '1º turno' }, { id: 2, rotulo: '2º turno' }, { id: 3, rotulo: '3º turno' },
     ...(this.d.jogosMataMata.length ? [{ id: 'mata' as const, rotulo: 'Mata-mata' }] : []),
@@ -153,6 +229,27 @@ export class CategoriaComponent {
   });
 
   private readonly botoesAba = viewChildren<ElementRef<HTMLButtonElement>>('botaoAba');
+  private readonly corpoTabela = viewChild<ElementRef<HTMLElement>>('corpoTabela');
+
+  /** Troca a classificação (geral/turno) e anima as linhas até a nova posição (FLIP). */
+  escolherTabela(f: FiltroTabela): void {
+    const tb = this.corpoTabela()?.nativeElement;
+    const antes = new Map<string, number>();
+    tb?.querySelectorAll<HTMLElement>('tr[data-time]').forEach(tr => antes.set(tr.dataset['time']!, tr.getBoundingClientRect().top));
+    this.filtroTabela.set(f);
+    if (!tb || typeof tb.animate !== 'function') return;
+    const reduz = false; // animação sempre ligada (decisão do usuário)
+    requestAnimationFrame(() => {
+      tb.querySelectorAll<HTMLElement>('tr[data-time]').forEach((tr, i) => {
+        const y0 = antes.get(tr.dataset['time']!);
+        if (y0 === undefined) return;
+        const dy = y0 - tr.getBoundingClientRect().top;
+        if (!dy) return;
+        tr.animate(reduz ? [{ opacity: .4 }, { opacity: 1 }] : [{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+          { duration: reduz ? 200 : 520, delay: reduz ? 0 : i * 18, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
+      });
+    });
+  }
 
   private filtroInicial(): FiltroJogos {
     const p = this.d.proximo;
@@ -166,21 +263,22 @@ export class CategoriaComponent {
     const time = aba === 'jogos' ? this.rota.snapshot.queryParamMap.get('time') : null;
     this.router.navigate([], { relativeTo: this.rota, queryParams: { aba, ...(time ? { time } : {}) }, replaceUrl: true });
     if (foco) {
-      const i = ABAS.findIndex(a => a.id === aba);
+      const i = this.abasVisiveis.findIndex(a => a.id === aba);
       queueMicrotask(() => this.botoesAba()[i]?.nativeElement.focus());
     }
   }
 
   teclaAba(ev: KeyboardEvent): void {
-    const i = ABAS.findIndex(a => a.id === this.aba());
+    const L = this.abasVisiveis;
+    const i = L.findIndex(a => a.id === this.aba());
     let n = -1;
-    if (ev.key === 'ArrowRight') n = (i + 1) % ABAS.length;
-    else if (ev.key === 'ArrowLeft') n = (i - 1 + ABAS.length) % ABAS.length;
+    if (ev.key === 'ArrowRight') n = (i + 1) % L.length;
+    else if (ev.key === 'ArrowLeft') n = (i - 1 + L.length) % L.length;
     else if (ev.key === 'Home') n = 0;
-    else if (ev.key === 'End') n = ABAS.length - 1;
+    else if (ev.key === 'End') n = L.length - 1;
     if (n < 0) return;
     ev.preventDefault();
-    this.irPara(ABAS[n].id, true);
+    this.irPara(L[n].id, true);
   }
 
   linkTime(nome: string): string[] { return rotaTime(this.serie, nome); }

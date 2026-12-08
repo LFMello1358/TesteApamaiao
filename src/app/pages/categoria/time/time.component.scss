@@ -5,16 +5,36 @@
 
 /* ---------- capa ---------- */
 .capa {
-  border-bottom: var(--borda); padding-block: 16px 32px;
+  position: relative; overflow: hidden; isolation: isolate; border-bottom: var(--borda); padding-block: 16px 36px;
   background:
-    radial-gradient(ellipse 70% 90% at 15% 0%, color-mix(in srgb, var(--c1, var(--royal)) 30%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 70% at 100% 100%, color-mix(in srgb, var(--c2, var(--vermelho)) 12%, transparent), transparent 70%);
+    radial-gradient(ellipse 70% 90% at 15% 0%, color-mix(in srgb, var(--c1, var(--royal)) 42%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--fundo) 40%, transparent), transparent);
+  box-shadow: inset 0 -40px 60px -40px color-mix(in srgb, var(--fundo) 90%, transparent);
+}
+/* faixas diagonais nas cores do time, bem sutis, como a camisa */
+.capa-faixas {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .14;
+  background: repeating-linear-gradient(115deg, var(--c1, var(--royal)) 0 28px, transparent 28px 64px, var(--c2, var(--apa-gelo)) 64px 76px, transparent 76px 120px);
+  mask-image: linear-gradient(90deg, transparent, black 30%, black 70%, transparent);
 }
 .migalha a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-2); font-weight: 600; font-size: 14px; }
 .migalha a::before { content: "←"; margin-right: 6px; }
 .migalha a:hover { color: var(--texto); }
 .capa-grade { display: grid; gap: 20px; justify-items: center; text-align: center; padding-top: 8px; }
-.capa-escudo { width: 160px; height: 160px; object-fit: contain; }
+.escudo-palco { position: relative; display: grid; place-items: center; perspective: 800px; padding-bottom: 18px; }
+.escudo-palco::after {
+  content: ""; position: absolute; bottom: 0; width: 70%; height: 18px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 2, 20, .75), transparent);
+}
+.capa-escudo {
+  width: 160px; height: 160px; object-fit: contain; transform-style: preserve-3d;
+  filter: drop-shadow(0 18px 18px rgba(0, 2, 20, .6)) drop-shadow(0 2px 0 rgba(255, 255, 255, .22));
+  animation: entra-escudo .7s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes entra-escudo { from { opacity: 0; transform: rotateY(-10deg) translateY(16px); } }
+.cores { margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+.sigla { font: 800 14px var(--fonte); letter-spacing: .14em; color: var(--texto-2); margin-right: 4px; }
+.cor { width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--apa-gelo) 40%, transparent); box-shadow: var(--elev-1); }
 .capa-txt { display: grid; gap: 10px; justify-items: center; min-width: 0; }
 .capa-selo {
   margin: 0; display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px;
@@ -35,7 +55,7 @@ h1 { font-size: clamp(44px, 13vw, 88px); line-height: .92; text-transform: upper
 @media (min-width: 900px) {
   .capa { padding-block: 16px 44px; }
   .capa-grade { grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; text-align: left; gap: 32px; align-items: center; }
-  .capa-escudo { width: 200px; height: 200px; }
+  .capa-escudo { width: 220px; height: 220px; }
   .capa-txt { justify-items: start; }
   .capa-nums { justify-content: start; }
 }
@@ -132,3 +152,58 @@ h1 { font-size: clamp(44px, 13vw, 88px); line-height: .92; text-transform: upper
 .cab-link { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .link-cal { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ouro); font-weight: 700; text-decoration: none; }
 .link-cal:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* estatísticas do time */
+.est {
+  display: grid; gap: 18px; padding: 18px; border-radius: var(--r3); min-width: 0;
+  background: radial-gradient(ellipse 60% 80% at 0% 0%, color-mix(in srgb, var(--c1, var(--royal)) 18%, transparent), transparent 70%), var(--vidro);
+  border: 1px solid var(--vidro-borda); box-shadow: var(--elev-2);
+}
+@media (min-width: 760px) { .est { grid-template-columns: auto minmax(0, 1fr); align-items: center; } .est-ved { grid-column: 1 / -1; } }
+.est-anel {
+  --p: 0; justify-self: center; width: 148px; aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background:
+    radial-gradient(closest-side, var(--card) 78%, transparent 79%),
+    conic-gradient(var(--ouro) calc(var(--p) * 1%), color-mix(in srgb, var(--apa-gelo) 10%, transparent) 0);
+  box-shadow: var(--elev-2);
+}
+.est-anel b { font-size: 48px; line-height: 1; }
+.est-anel small { font-size: 22px; color: var(--texto-2); }
+.est-anel span { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-2); }
+.est-nums { margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.est-nums div { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.est-nums dt { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); }
+.est-nums dd { margin: 0; font-size: 34px; line-height: 1; }
+.barra { display: block; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--apa-gelo) 8%, transparent); overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: inherit; transform-origin: left; animation: cresce .9s cubic-bezier(.16, 1, .3, 1) both; }
+.b-gp { background: var(--royal); } .b-gc { background: var(--vermelho); }
+@keyframes cresce { from { transform: scaleX(0); } }
+.est-ved { display: flex; gap: 3px; height: 30px; border-radius: var(--r1); overflow: hidden; font: 800 13px var(--fonte); }
+.est-ved span { display: grid; place-items: center; flex-basis: 0; min-width: 34px; }
+.est-ved .v { background: var(--verde); color: var(--apa-grafite); }
+.est-ved .e { background: var(--card-2); color: var(--texto); }
+.est-ved .d { background: var(--vermelho); color: var(--texto); }
+
+@media (prefers-reduced-motion: reduce) and (update: slow) /* desligado em telas comuns: o site mantém o movimento (decisão do usuário); ver styles.scss */ {
+  .capa-escudo { animation: none; transform: rotateY(-8deg); }
+  .escudo-palco::after { animation: none; }
+  .barra i { animation: aparece .3s ease-out both; }
+  @keyframes aparece { from { opacity: 0; } }
+}
+
+/* indicadores por jogo */
+.ind-grade { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .ind-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ind-2, .ind-grade.ind-2 { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
+@media (min-width: 760px) { .ind-grade.ind-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ind { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 14px; border-radius: var(--r2); background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: var(--elev-2); }
+.ind-r { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); }
+.ind-v { font-size: 30px; line-height: 1; overflow-wrap: anywhere; }
+.ind-v small { font-size: 13px; color: var(--texto-2); }
+.ind-c { font-size: 13px; color: var(--texto-2); }
+.ind-c em { font-style: normal; font-weight: 800; }
+.ind.melhor .ind-c em { color: var(--verde); }
+.ind.pior .ind-c em { color: var(--vermelho); }
+.ind-barra { position: relative; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--apa-gelo) 10%, transparent); }
+.ind-b { display: block; height: 100%; border-radius: 999px; background: var(--ouro); }
+.ind-m { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--texto); }

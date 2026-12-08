@@ -40,7 +40,8 @@ export interface TimeHome { id: string; nome: string; escudo: string; }
 
 export interface TemporadaHome {
   titulo: string;        // parte grande do h1
-  destaque: string;      // segunda linha do título, em ouro
+  destaque: string;      // ano, em ouro
+  selo: string;          // modalidade (selo ao lado do ano)
   apoio: string;         // linha de apoio do h1
   aviso: string | null;  // aviso discreto perto do placar (ex.: times fictícios)
   placarTitulo: string;
@@ -105,8 +106,9 @@ function numeros2027(): { valor: string; rotulo: string }[] {
 }
 
 export const HOME_2027: TemporadaHome = {
-  titulo: 'Cariocão',
+  titulo: 'APAMAIÃO',
   destaque: '2027',
+  selo: '',
   apoio: 'Campeonato de Pais e Mestres do Abel',
   aviso: AVISO_FICTICIO_2027,
   placarTitulo: 'Próximo jogo',

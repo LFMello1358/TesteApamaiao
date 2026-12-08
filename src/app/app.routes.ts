@@ -21,5 +21,8 @@ export const routes: Routes = [
     // Notícias do mata-mata (/noticias e /noticias/:id); o antigo /blog leva para lá
     { path: 'noticias', loadComponent: () => import('./pages/noticias/noticias.component').then(m => m.NoticiasComponent) },
     { path: 'noticias/:id', loadComponent: () => import('./pages/noticias/noticias.component').then(m => m.NoticiasComponent) },
+    // Comunicados da diretoria (histórico e comunicado completo)
+    { path: 'comunicados', loadComponent: () => import('./pages/comunicados/comunicados.component').then(m => m.ComunicadosComponent) },
+    { path: 'comunicados/:id', loadComponent: () => import('./pages/comunicados/comunicados.component').then(m => m.ComunicadosComponent) },
     { path: 'blog', redirectTo: '/noticias', pathMatch: 'full' },
 ];

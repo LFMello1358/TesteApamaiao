@@ -24,6 +24,8 @@ export interface TimeTurno {
   goalsAgainst: number;
   SaldoGols: number;
   woLosses: number;
+  /** Bônus de campeão (+3) / vice (+1) dos turnos encerrados, já somado em `points`. */
+  bonus?: number;
   players: Jogador[];
 }
 
@@ -37,6 +39,8 @@ export interface Jogo {
   mandante: string;
   visitante: string;
   gols: [number, number];
+  /** Jogo decidido por WO: lado que perdeu (o placar oficial 6x0 vai em `gols`). */
+  wo?: 'mandante' | 'visitante';
   /** Só nos jogos do mata-mata. */
   fase?: SumulaDoJogo['fase'];
   perna?: SumulaDoJogo['perna'];
@@ -59,6 +63,8 @@ export interface SumulaDoJogo {
   vermelhos: JogadorNaSumula[];
   /** Marcados com "F"/FALTOU ou suspensos. */
   ausentes: JogadorNaSumula[];
+  /** Opcional: faltas coletivas de cada equipe por tempo (só quando a súmula traz o dado; nunca estimar). */
+  faltasTempo?: { time: string; t1: number; t2: number }[];
 }
 
 export interface PlacarConfronto {
