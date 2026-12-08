@@ -34,8 +34,8 @@
   h2 small { font: 600 15px var(--fonte); color: var(--texto-2); text-transform: none; margin-left: 8px; }
 }
 .rg-leitor-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
-.rg-pdf { overflow: hidden; padding: 0; }
-.rg-pdf-viewer { display: block; position: relative; width: 100%; height: 78vh; overflow: hidden; background: var(--fundo-2); }
+.rg-pdf { overflow: hidden; padding: 0; background: var(--fundo); }
+.rg-pdf-viewer { display: block; position: relative; width: 100%; height: 78vh; overflow: hidden; background: var(--fundo); }
 
 /* corpo: índice + texto */
 .rg-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -97,15 +97,13 @@
 
 /* texto */
 .rg-texto {
-  /* área de leitura: azul gelo com texto grafite (as variáveis valem só aqui dentro) */
-  --texto: var(--apa-grafite); --texto-2: color-mix(in srgb, var(--apa-grafite) 72%, var(--apa-gelo));
-  --ouro: var(--apa-royal); --linha: color-mix(in srgb, var(--apa-royal) 16%, transparent);
-  --fundo-2: color-mix(in srgb, var(--apa-royal) 7%, var(--apa-gelo)); --card: var(--fundo-2); --card-2: color-mix(in srgb, var(--apa-royal) 12%, var(--apa-gelo));
-  max-width: 70ch; font-size: 17px; line-height: 1.65; box-sizing: border-box; padding: 6px 20px 24px;
-  color: var(--apa-grafite); background: var(--apa-gelo); border-radius: var(--r3); box-shadow: var(--elev-2);
+  /* área de leitura no tema escuro de estádio: card, texto claro, ouro nos destaques */
+  max-width: 70ch; font-size: 17px; line-height: 1.6; box-sizing: border-box; padding: 6px 20px 24px;
+  color: var(--texto); background: var(--card); border: var(--borda); border-radius: var(--r3); box-shadow: var(--elev-2);
+  --fundo-2: color-mix(in srgb, var(--fundo) 55%, var(--card));
 }
 @media (min-width: 700px) { .rg-texto { padding: 8px 36px 32px; } }
-.rg-texto mark { background: color-mix(in srgb, #f4dd11 70%, transparent); }
+.rg-texto mark { background: color-mix(in srgb, var(--ouro) 38%, transparent); color: var(--texto); }
 .rg-texto .rg-vazio { border-color: var(--linha); }
 .rg-cap {
   scroll-margin-top: calc(var(--topo-h) + 16px); padding-top: 28px;
@@ -113,6 +111,7 @@
   h2 {
     display: flex; align-items: baseline; gap: 12px; font-size: clamp(24px, 5vw, 32px); text-transform: uppercase; letter-spacing: .01em;
     margin-bottom: 18px; outline: none;
+    &::after { content: ''; flex: 0 0 36px; align-self: center; height: 3px; border-radius: 2px; background: var(--ouro); }
   }
 }
 .rg-cap-n { font-size: 1.5em; line-height: .8; color: var(--ouro); }
@@ -150,7 +149,7 @@
 .rg-pena {
   padding: 10px 14px; border-radius: var(--r1);
   background: color-mix(in srgb, var(--vermelho) 12%, transparent); border: 1px solid color-mix(in srgb, var(--vermelho) 35%, transparent);
-  .rg-rotulo { color: color-mix(in srgb, var(--vermelho) 55%, var(--texto)); }
+  .rg-rotulo { color: color-mix(in srgb, var(--vermelho) 45%, #ffb4b8); }
 }
 mark { background: color-mix(in srgb, var(--ouro) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 
@@ -161,14 +160,22 @@ mark { background: color-mix(in srgb, var(--ouro) 40%, transparent); color: inhe
 }
 .rg-fim {
   margin: 36px 0 0; padding-top: 18px; border-top: var(--borda); font-size: 15px; color: var(--texto-2);
-  a { color: var(--texto); font-weight: 700; text-underline-offset: 3px; }
+  a { color: var(--ouro); font-weight: 700; text-underline-offset: 3px; }
 }
 
 /* aviso do link copiado */
 .rg-aviso {
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 16px); translate: -50% 0; z-index: 40; margin: 0;
-  padding: 10px 16px; border-radius: 999px; background: var(--texto); color: var(--fundo); font-weight: 700; font-size: 15px;
+  padding: 10px 16px; border-radius: 999px; background: var(--card-2); color: var(--texto); border: 1px solid var(--ouro); font-weight: 700; font-size: 15px;
   box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .6); max-width: calc(100% - 32px); text-align: center;
   &:empty { display: none; }
 }
 @media (min-width: 900px) { .rg-aviso { bottom: 24px; } }
+.rg-pdf-viewer ::ng-deep .ng2-pdf-viewer-container { background: var(--fundo); }
+
+/* abas */
+.rg-abas { margin-bottom: 20px; }
+.rg-abas .abas { max-width: 100%; }
+.rg-abas .abas button { white-space: nowrap; }
+.rg-oculto { display: none !important; }
+.rg-pergunte { padding-bottom: 24px; }

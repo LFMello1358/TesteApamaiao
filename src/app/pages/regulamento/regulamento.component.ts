@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { PergunteComponent } from './pergunte.component';
 import { BlocoRegra, CapituloRegra, ItemRegra, REGULAMENTO, REGULAMENTO_PAGINAS, REGULAMENTO_PDF, REGULAMENTO_TITULO } from './regulamento.data';
 
 /** Bloco pronto para o template: parágrafos soltos e listas agrupadas. */
@@ -43,13 +46,18 @@ const CAPITULOS: CapituloVista[] = REGULAMENTO.map(c => ({
  */
 @Component({
   selector: 'app-regulamento',
-  imports: [PdfViewerModule],
+  imports: [PdfViewerModule, PergunteComponent],
   templateUrl: './regulamento.component.html',
   styleUrl: './regulamento.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegulamentoComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  /** Aba da página: leitura (padrão) ou ?aba=pergunte. A leitura fica no DOM, só escondida, para não perder rolagem e índice. */
+  readonly aba = signal<'leitura' | 'pergunte'>(this.rota.snapshot.queryParamMap.get('aba') === 'pergunte' ? 'pergunte' : 'leitura');
 
   readonly titulo = REGULAMENTO_TITULO;
   readonly pdf = REGULAMENTO_PDF;
@@ -82,6 +90,7 @@ export class RegulamentoComponent {
 
   constructor() {
     const destroy = inject(DestroyRef);
+    this.rota.queryParamMap.pipe(takeUntilDestroyed(destroy)).subscribe(q => this.aba.set(q.get('aba') === 'pergunte' ? 'pergunte' : 'leitura'));
     afterNextRender(() => {
       const raiz: HTMLElement = this.host.nativeElement;
       // chegou com #art-6-4-5 na URL: rola até o item
@@ -154,6 +163,25 @@ export class RegulamentoComponent {
       this.aviso.set(`Não deu para copiar. O link do item ${item.numero} está na barra de endereço.`);
     }
     setTimeout(() => this.aviso.set(''), 3000);
+  }
+
+  trocarAba(aba: 'leitura' | 'pergunte'): Promise<boolean> {
+    this.aba.set(aba);
+    return this.router.navigate([], { relativeTo: this.rota, queryParams: { aba: aba === 'pergunte' ? 'pergunte' : null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  /** "Ver no regulamento": volta para a leitura e rola até o item citado. */
+  async verItem(id: string): Promise<void> {
+    await this.trocarAba('leitura');
+    afterNextRenderLike(() => {
+      const el = this.host.nativeElement.querySelector(`[id="${CSS.escape(id)}"]`) as HTMLElement | null;
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth' });
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
+      const foco = el.querySelector<HTMLElement>('.rg-num') ?? el;
+      foco.setAttribute('tabindex', '-1');
+      foco.focus({ preventScroll: true });
+    });
   }
 
   abrirLeitor(pagina = 1): void {

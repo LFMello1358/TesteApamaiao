@@ -197,7 +197,7 @@ main#conteudo { view-transition-name: pagina; }
 .apa-mascote {
   position: absolute; left: 50%; bottom: 18px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%;
   background: #fff center / 112% no-repeat url('/assets/img/2027/mascote.webp');
-  box-shadow: 0 0 0 4px var(--ouro), 0 0 0 9px color-mix(in srgb, var(--apa-royal) 70%, transparent), 0 18px 40px -12px rgba(0, 0, 0, .8), 0 0 48px -6px var(--apa-royal-claro);
+  box-shadow: 0 0 0 4px var(--ouro), 0 0 0 9px color-mix(in srgb, var(--apa-royal) 70%, transparent), 0 18px 40px -12px rgba(0, 0, 0, .8);
   transform-origin: 50% 100%; animation: apa-pulo 2.4s cubic-bezier(.45, 0, .55, 1) infinite;
 }
 /* bola: 2 embaixadinhas e um chute que dá a volta e retorna */

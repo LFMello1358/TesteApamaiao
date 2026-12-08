@@ -27,6 +27,21 @@
     </dl>
   </header>
 
+  <!-- ABAS -->
+  <div class="rg-abas wrap">
+    <div class="abas" role="tablist" aria-label="Regulamento">
+      <button type="button" role="tab" id="rg-tab-leitura" aria-controls="rg-painel-leitura" [attr.aria-selected]="aba() === 'leitura'" (click)="trocarAba('leitura')">Leitura</button>
+      <button type="button" role="tab" id="rg-tab-pergunte" aria-controls="rg-painel-pergunte" [attr.aria-selected]="aba() === 'pergunte'" (click)="trocarAba('pergunte')">Pergunte ao Professor</button>
+    </div>
+  </div>
+
+  @if (aba() === 'pergunte') {
+    <div id="rg-painel-pergunte" class="wrap rg-pergunte" role="tabpanel" aria-labelledby="rg-tab-pergunte">
+      <app-pergunte (ver)="verItem($event)" />
+    </div>
+  }
+
+  <div id="rg-painel-leitura" role="tabpanel" aria-labelledby="rg-tab-leitura" [class.rg-oculto]="aba() !== 'leitura'">
   <!-- LEITOR DO PDF (carrega só quando pedido) -->
   @if (leitorAberto()) {
     <section id="rg-leitor" class="rg-leitor wrap" aria-labelledby="rg-leitor-t">
@@ -146,6 +161,7 @@
         </p>
       </div>
     </div>
+  </div>
   </div>
 
   <p class="rg-aviso" role="status" aria-live="polite">{{ aviso() }}</p>
