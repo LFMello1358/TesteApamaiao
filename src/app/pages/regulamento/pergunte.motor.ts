@@ -1,9 +1,8 @@
 // Motor do "Pergunte ao Professor": 100% no navegador, sem API.
-// 1) regulamento do APAMAIÃO (fonte oficial, sempre citada); 2) base interna de regras gerais (Fut7/futebol de campo), só quando o
-// regulamento não responde. Pipeline: normalizar → tokenizar → stopwords → stemmer PT (RSLP simplificado) → correção de digitação
+// Responde SOMENTE com o regulamento do APAMAIÃO (fonte única, sempre citada); o que não está nele, o Professor diz que não está.
+// Pipeline: normalizar → tokenizar → stopwords → stemmer PT (RSLP simplificado) → correção de digitação
 // → sinônimos/paráfrases → BM25 (item, frase e seção) + bônus (números, termos raros, bigramas, intenção da pergunta) → citações.
 import { REGULAMENTO } from './regulamento.data';
-import { BaseGeral, FICHAS_GERAIS } from './regras-gerais.data';
 import { RESPOSTAS_CHAVE } from './respostas-chave.data';
 
 /* ============================== tipos de saída ============================== */
@@ -23,18 +22,7 @@ export interface Citacao {
   blocos: BlocoCitado[];
 }
 
-/** Ficha da base interna de regras gerais (NÃO é o regulamento do APAMAIÃO). */
-export interface FichaCitada {
-  id: string;
-  tema: string;
-  base: BaseGeral;
-  /** "Fut7" | "futebol de campo" */
-  baseRotulo: string;
-  fonte: string;
-  segs: Seg[];
-}
-
-export type ModoResposta = 'chave' | 'regulamento' | 'misto' | 'geral' | 'nada';
+export type ModoResposta = 'chave' | 'regulamento' | 'nada';
 
 export interface RespostaMotor {
   modo: ModoResposta;
@@ -48,11 +36,8 @@ export interface RespostaMotor {
   curtaLista: Seg[][];
   /** item (id) onde está a frase curta */
   curtaItem: string | null;
+  /** modo 'nada': até 2 trechos próximos, só como "trechos relacionados" (não são a resposta) */
   citacoes: Citacao[];
-  /** base geral: "Fut7", "futebol de campo" ou "Fut7 e futebol de campo" ('' se não usada) */
-  geralRotulo: string;
-  geralCurta: Seg[] | null;
-  geral: FichaCitada[];
 }
 
 /* ============================== normalização ============================== */
@@ -72,17 +57,12 @@ regra regras regulamento regulamentos explica explique diga dizer fale gostaria 
 pergunta duvida professor apamaiao apamaia aqui la so soh vez vezes entao pois porque funciona funcionam funcionamento serve
 `).split(/\s+/).filter(Boolean));
 
-/** Marcadores de "qual base": ficam fora do placar, só orientam a escolha entre Fut7 e futebol de campo. */
-const META = new Set(['fut7', 'futcampo']);
-
-/** "w.o", "w.o." e "w o" viram "wo"; Fut7/society e futebol de campo viram marcadores. */
+/** "w.o", "w.o." e "w o" viram "wo". */
 function prepararTexto(s: string): string {
   return normalizar(s)
     .replace(/\bw\.?\s?o\b\.?/g, 'wo')
     .replace(/(\d)\s*x\s*(\d)/g, '$1 x $2')
-    .replace(/\bfut(?:ebol)?\s?-?\s?7\b/g, 'fut7')
-    .replace(/\b(?:futebol society|society|sosaite|futsociety)\b/g, 'fut7')
-    .replace(/\b(?:futebol de campo|futebol profissional|futebol oficial|ifab|fifa|regras do jogo|campo de 11|futebol de 11|11 jogadores)\b/g, 'futcampo');
+    .replace(/\bfaltas? duras?\b/g, 'falta violenta'); // "dura" aqui é a falta, não a duração do jogo
 }
 
 /* ============================== stemmer PT (RSLP simplificado) ============================== */
@@ -143,7 +123,7 @@ function tokensBrutos(texto: string): string[] {
 
 /** Radicais sem stopwords nem marcadores, na ordem. */
 function tokensUteis(texto: string): string[] {
-  return (prepararTexto(texto).match(/[a-z0-9]+/g) ?? []).filter(w => !STOP.has(w) && !META.has(w)).map(radical);
+  return (prepararTexto(texto).match(/[a-z0-9]+/g) ?? []).filter(w => !STOP.has(w)).map(radical);
 }
 
 /* ============================== sinônimos e paráfrases ============================== */
@@ -268,18 +248,8 @@ const SINONIMOS_NOVOS: GrupoSin[] = [
   { quando: ['pontos', 'ponto', 'pontuacao', 'pontuar'], expande: ['pontos', 'tpg', 'vitoria', 'empate'] },
   { quando: ['jogar com menos', 'sem goleiro', 'sem o goleiro', 'goleiro nao veio', 'goleiro nao apareceu', 'faltou goleiro'],
     expande: ['goleiro by', 'jogadores de linha', 'nao comparecimento de goleiros', 'lista formal'] },
-  { quando: ['cartao azul', 'expulsao temporaria'], expande: ['expulsao temporaria', 'cartao azul', 'varia liga'] },
   { quando: ['mao na bola', 'mao', 'handebol', 'bola na mao', 'tocou com a mao'], expande: ['mao', 'bola', 'deliberadamente', 'braco'] },
-  { quando: ['fora de jogo', 'impedido', 'impedimento', 'posicao de impedimento'], expande: ['impedimento', 'fora de jogo', 'penultimo adversario'] },
-  { quando: ['tiro de canto', 'canto'], expande: ['escanteio', 'arco de canto'] },
-  { quando: ['arremesso lateral', 'lateral', 'cobranca de lateral'], expande: ['lateral', 'arremesso lateral', 'linha lateral'] },
-  { quando: ['penalidade maxima', 'penalti', 'cobranca de penalti'], expande: ['penalti', 'marca', 'pe na linha'] },
-  { quando: ['prorrogacao', 'tempo extra', 'tempo suplementar', 'prorrogar'], expande: ['prorrogacao', 'penaltis', 'dois tempos de 15 minutos'] },
-  { quando: ['gol olimpico', 'gol de escanteio', 'gol direto de escanteio'], expande: ['gol olimpico', 'escanteio', 'diretamente'] },
-  { quando: ['barreira', 'distancia da barreira', 'distancia na falta'], expande: ['barreira', 'distancia', 'tiro livre', '9 15'] },
   { quando: ['lei da vantagem', 'dar vantagem', 'seguir o jogo', 'deixar seguir'], expande: ['vantagem', 'falta', 'jogo seguir'] },
-  { quando: ['acrescimo', 'acrescimos', 'desconto', 'descontos', 'tempo perdido'], expande: ['acrescimos', 'tempo perdido', 'arbitro'] },
-  { quando: ['jogador sai', 'jogador saiu', 'sair de campo', 'sair do jogo'], expande: ['substituicao', 'saida', 'campo'] },
   { quando: ['chamado', 'chamar', 'chamada', 'convocar', 'convocado', 'convocacao', 'acionar', 'acionado', 'acionamento'],
     expande: ['acionado', 'acionamento', 'convocar', 'designado', 'utilizacao'], peso: 0.6 },
   { quando: ['passa do limite', 'passar do limite', 'passou do limite', 'passa de', 'passar de', 'estoura', 'estourar', 'estourou', 'ultrapassa', 'ultrapassar', 'ultrapassou', 'excede', 'exceder', 'excedeu'],
@@ -337,9 +307,9 @@ interface ItemIdx {
   id: string; numero: string; pagina: number; secao: string; subtitulo?: string; cap: number;
   blocos: { tipo: 'p' | 'li'; rotulo?: string; texto: string }[];
   tf: Map<string, number>; len: number; presentes: Set<string>; fl: Flags;
-  /** radicais do título/tema do item (só na base geral) */
+  /** radicais do título/tema do item (só nas respostas-chave) */
   titulo: Set<string>;
-  /** perguntas de exemplo normalizadas (base geral) e bigramas do item inteiro */
+  /** perguntas de exemplo normalizadas (respostas-chave) e bigramas do item inteiro */
   perguntas: string[];
   bigs: Set<string>;
 }
@@ -436,12 +406,20 @@ function construir(fontes: Fonte[], nSecoes: number): Indice {
 }
 
 interface Motor {
-  reg: Indice; ger: Indice; chv: Indice;
+  reg: Indice; chv: Indice;
+  /** conceitos de futebol em geral que o regulamento NÃO menciona (pergunta com eles = "não está no regulamento") */
+  externos: string[];
   gatilhos: { toks: string[]; expande: string[][]; peso: number }[];
   /** vocabulário (palavra inteira → frequência) para corrigir digitação */
   palavras: Map<string, number>;
   radicais: Set<string>;
 }
+
+/** Regras do futebol em geral. Só valem como "fora do regulamento" enquanto o texto do regulamento não as mencionar. */
+const CONCEITOS_EXTERNOS = ['impedimento', 'fora de jogo', 'gol olimpico', 'cartao azul', 'prorrogacao', 'tempo suplementar', 'penaltis alternados'];
+
+/** Pergunta sobre falta cometida em jogo: só estas respostas-chave servem (as de "falta" do atleta, por ausência, não). */
+const CHAVES_FALTA_JOGO = new Set(['tiro-livre', 'faltas-por-tempo', 'carrinho', 'cartao-amarelo', 'cartao-vermelho', 'cartao-motivos', 'agressao']);
 
 let _motor: Motor | null = null;
 
@@ -460,11 +438,6 @@ function motor(): Motor {
       });
     }
   });
-  const fontesGer: Fonte[] = FICHAS_GERAIS.map(f => ({
-    id: f.id, numero: '', pagina: 0, secao: f.base === 'fut7' ? 'Fut7' : 'Futebol de campo', cap: f.base === 'fut7' ? 0 : 1,
-    blocos: [{ tipo: 'p' as const, texto: f.texto }], titulo: f.tema, perguntas: f.perguntaExemplo.split(' / '),
-    extras: [{ texto: f.tema, peso: 2 }, { texto: f.perguntaExemplo, peso: 1.5 }],
-  }));
   const fontesChv: Fonte[] = RESPOSTAS_CHAVE.map(k => ({
     id: k.id, numero: '', pagina: 0, secao: k.tema, cap: 0,
     blocos: k.perguntas.map(p => ({ tipo: 'p' as const, texto: p })), titulo: k.tema, perguntas: k.perguntas,
@@ -472,25 +445,25 @@ function motor(): Motor {
   }));
   const chv = construir(fontesChv, 1);
   const reg = construir(fontesReg, REGULAMENTO.length);
-  const ger = construir(fontesGer, 2);
 
   const palavras = new Map<string, number>();
   const radicais = new Set<string>();
   const textos: string[] = [
     ...fontesReg.flatMap(f => f.blocos.map(b => b.texto)),
-    ...FICHAS_GERAIS.flatMap(f => [f.texto, f.tema, f.perguntaExemplo]),
     ...RESPOSTAS_CHAVE.flatMap(k => [k.tema, ...k.perguntas]),
     ...GRUPOS.flatMap(g => [...g.quando, ...g.expande]),
   ];
   for (const t of textos) {
     for (const w of prepararTexto(t).match(/[a-z]+/g) ?? []) {
-      if (STOP.has(w) || META.has(w) || w.length < 2) continue;
+      if (STOP.has(w) || w.length < 2) continue;
       palavras.set(w, (palavras.get(w) ?? 0) + 1);
       radicais.add(radical(w));
     }
   }
   const gatilhos = GRUPOS.flatMap(g => g.quando.map(q => ({ toks: tokensBrutos(q), expande: g.expande.map(e => tokensUteis(e)), peso: g.peso ?? 0.5 })));
-  _motor = { reg, ger, chv, gatilhos, palavras, radicais };
+  const corpus = ' ' + fontesReg.flatMap(f => f.blocos.map(b => (prepararTexto(b.texto).match(/[a-z0-9]+/g) ?? []).join(' '))).join(' ') + ' ';
+  const externos = CONCEITOS_EXTERNOS.filter(x => !corpus.includes(' ' + x + ' '));
+  _motor = { reg, chv, externos, gatilhos, palavras, radicais };
   return _motor;
 }
 
@@ -545,8 +518,6 @@ interface Consulta {
   qtd: boolean; pun: boolean; perm: boolean; quando: boolean;
   /** radicais cobertos por alguma expansão: token → expansões */
   alias: Map<string, string[]>;
-  /** base citada na pergunta (Fut7 ou futebol de campo) e se a pessoa pediu a regra geral */
-  base: BaseGeral | null; pedeGeral: boolean;
   corrigidas: [string, string][];
   /** pergunta normalizada (só palavras), para comparar com as perguntas de exemplo */
   textoNorm: string;
@@ -556,6 +527,8 @@ interface Consulta {
   fora: boolean;
   /** bigramas das palavras da pergunta (sem as expansões) */
   bigramasOrig: Set<string>;
+  /** a pergunta é sobre falta cometida em jogo (não sobre falta-ausência do atleta) */
+  faltaJogo: boolean;
 }
 
 /** Palavras que mudam o sentido da pergunta e não podem ser diluídas (vice-campeão ≠ campeão). */
@@ -571,7 +544,7 @@ function montarConsulta(pergunta: string): Consulta {
   const brutos: string[] = [];
   const originais: string[] = [];
   for (let w of palavras) {
-    if (!STOP.has(w) && !META.has(w) && !/\d/.test(w)) {
+    if (!STOP.has(w) && !/\d/.test(w)) {
       conteudo++;
       const c = corrigir(w, m);
       if (c !== w) { corrigidas.push([w, c]); incertos.add(radical(c)); w = c; }
@@ -579,7 +552,7 @@ function montarConsulta(pergunta: string): Consulta {
     }
     const r = radical(w);
     brutos.push(r);
-    if (!STOP.has(w) && !META.has(w)) originais.push(r);
+    if (!STOP.has(w)) originais.push(r);
   }
   const pesos = new Map<string, number>();
   for (const t of originais) pesos.set(t, DISTINTIVOS.has(t) ? 3 : incertos.has(t) ? 0.6 : 1);
@@ -599,16 +572,14 @@ function montarConsulta(pergunta: string): Consulta {
   }
   const q = prep;
   const numeros = new Set(originais.filter(t => /^\d+$/.test(t)));
-  const fut7 = /\bfut7\b/.test(q), campo = /\bfutcampo\b/.test(q);
   return {
+    faltaJogo: /\b(falta cometida|faltas cometidas|falta no jogo|faltas no jogo|falta dura|falta violenta|tiro livre)\b/.test(q),
     originais, pesos, numeros, bigramasQ: new Set([...bigramas(originais), ...bigsExp]), bigramasOrig: bigramas(originais), alias, corrigidas, incertos, textoNorm: palavras.join(' '),
     fora: conteudo > 0 && desconhecidas + 0.5 * corrigidas.length > 0.5 * conteudo && desconhecidas > 0,
     qtd: /\b(quant[oa]s?|quantidade|qual (?:e )?o (?:numero|valor|maximo|minimo|limite)|maximo|minimo|limite|ate quantos|quantas vezes|valor)\b/.test(q),
     pun: /\b(o que (?:acontece|rola|ocorre)|qual (?:e )?a (?:punicao|pena|penalidade|sancao|consequencia)|punid\w*|punicao|penaliz\w*|castigo|consequencia|sancao)\b/.test(q),
     perm: /\b(pode|podem|posso|podemos|e permitido|permitid\w*|proibid\w*|autorizad\w*|liberad\w*|tem direito|da pra|vale|valido|valida)\b/.test(q),
     quando: /\b(quando|ate quando|em que momento|a partir de quando|prazo|data|horario|que dia|a que horas|quanto tempo)\b/.test(q),
-    base: fut7 && !campo ? 'fut7' : campo && !fut7 ? 'campo' : null,
-    pedeGeral: fut7 || campo || /\b(regra geral|regras gerais|no futebol|do futebol|futebol)\b/.test(q),
   };
 }
 
@@ -687,11 +658,9 @@ function ranquear(ix: Indice, c: Consulta, mult?: (it: ItemIdx) => number): Ranq
 
 const LIM_REG = 9.5;        // pontuação mínima do melhor item do regulamento
 const COB_REG = 0.45;       // fração do peso (idf) da pergunta presente no melhor item
-const LIM_GER = 6;          // idem, base geral (itens menores, índice menor)
-const COB_GER = 0.5;
+const LIM_RELACIONADO = 9;  // trecho relacionado (resposta "não está no regulamento"): pontuação mínima
 const LIM_CHV = 12;        // resposta-chave: pontuação mínima
 const COB_CHV = 0.55;      // e cobertura mínima dos termos da pergunta
-const LIM_MISTO = 9;        // base geral só complementa o regulamento quando for forte
 
 /* ============================== resposta ============================== */
 
@@ -761,21 +730,51 @@ function segsResposta(texto: string): Seg[] {
   return out;
 }
 
-const ROTULO_BASE: Record<BaseGeral, string> = { fut7: 'Fut7', campo: 'futebol de campo' };
+const LIMITE_PALAVRAS = 45;
+const contarPalavras = (t: string): number => t.split(/\s+/).filter(Boolean).length;
+
+/** Nota de um pedaço de frase: números da pergunta (peso 3), termos da pergunta e, se for pergunta de quantidade, ter algum número. */
+function notaPedaco(p: string, c: Consulta): number {
+  const toks = new Set(tokensUteis(p));
+  let n = 0;
+  for (const x of c.numeros) if (toks.has(x)) n += 3;
+  for (const t of c.originais) if (toks.has(t)) n += 1;
+  if (c.qtd && /\d/.test(p)) n += 1;
+  return n;
+}
+
+/** Frase longa (mais de 45 palavras): só o pedaço (entre ";" ou ",") que traz o número ou o fato pedido. Texto sempre cortado do original. */
+function enxugar(texto: string, c: Consulta): string {
+  if (contarPalavras(texto) <= LIMITE_PALAVRAS || /:\s*$/.test(texto)) return texto;
+  const escolher = (pedacos: string[]): string =>
+    pedacos.reduce((a, b) => (notaPedaco(b, c) > notaPedaco(a, c) ? b : a));
+  let p = escolher(texto.split(/(?<=[;])\s+/).filter(Boolean));
+  if (contarPalavras(p) > LIMITE_PALAVRAS) p = escolher(p.split(/(?<=,)\s+/).filter(Boolean));
+  p = p.replace(/^[\s,;]+/, '');
+  return p.charAt(0).toUpperCase() + p.slice(1);
+}
+
+/** Resposta curta de uma frase do regulamento: o fato primeiro, item citado no fim. */
+function fraseCurta(f: Frase, it: ItemIdx, c: Consulta, termos: Set<string>): Seg[] {
+  const t = enxugar(f.texto.trim(), c);
+  const lista = /:\s*$/.test(t);
+  return [...segmentar(t.replace(/[\s.;:,]+$/, ''), termos, c.numeros, true), { t: ` (item ${it.numero})${lista ? ':' : '.'}` }];
+}
 
 export function responder(pergunta: string): RespostaMotor {
   const vazio: RespostaMotor = {
     modo: 'nada', confianca: 'baixa', objetiva: null, curta: null, curtaLista: [], curtaItem: null, citacoes: [],
-    geralRotulo: '', geralCurta: null, geral: [],
   };
   const m = motor();
   const c = montarConsulta(pergunta);
   if (!c.originais.length) return vazio;
   const termos = new Set(c.pesos.keys());
+  // regra de futebol em geral que o regulamento não menciona: não está no regulamento (sem trechos)
+  if (m.externos.some(x => (' ' + c.textoNorm + ' ').includes(' ' + x + ' '))) return vazio;
 
   // 0) respostas-chave (resposta objetiva já sintetizada)
-  if (!c.fora && !c.pedeGeral) {
-    const rk = ranquear(m.chv, c);
+  if (!c.fora) {
+    const rk = ranquear(m.chv, c, it => (c.faltaJogo && !CHAVES_FALTA_JOGO.has(it.id) ? 0 : 1));
     const k = rk[0];
     ultimoChave = rk.slice(0, 3).map(r => ({ id: m.chv.itens[r.idx].id, s: +r.s.toFixed(2), cob: +r.cob.toFixed(2) }));
     // a pergunta precisa parecer MESMO com uma das variações da resposta-chave (nos dois sentidos)
@@ -796,48 +795,13 @@ export function responder(pergunta: string): RespostaMotor {
   // 1) regulamento do APAMAIÃO
   const rr = ranquear(m.reg, c);
   const topoR = rr[0];
-  const exigeR = c.base === 'campo' ? 2 : 1; // citou futebol de campo: o regulamento do APAMAIÃO só responde se for muito claro
-  const regOk = !!topoR && topoR.s >= LIM_REG * exigeR && topoR.cob >= COB_REG;
-
-  // 2) base interna de regras gerais
-  const rg = ranquear(m.ger, c, it => {
-    if (!c.base) return 1;
-    const base = FICHAS_GERAIS[m.ger.itens.indexOf(it)].base;
-    return base === c.base ? 1.5 : 0.6;
-  });
-  const topoG = rg[0];
-  const gerOk = !!topoG && topoG.s >= LIM_GER && topoG.cob >= COB_GER;
+  const regOk = !!topoR && topoR.s >= LIM_REG && topoR.cob >= COB_REG;
   ultimoDebug = {
     reg: rr.slice(0, 5).map(r => ({ id: m.reg.itens[r.idx].id, s: +r.s.toFixed(2), cob: +r.cob.toFixed(2) })),
-    ger: rg.slice(0, 12).map(r => ({ id: m.ger.itens[r.idx].id, s: +r.s.toFixed(2), cob: +r.cob.toFixed(2) })),
     corrigidas: c.corrigidas, pesos: [...c.pesos],
   };
 
-  const montarGeral = () => {
-    const escolhidos = [topoG];
-    const baseTopo = FICHAS_GERAIS[topoG.idx].base;
-    for (const r of rg.slice(1)) {
-      if (escolhidos.length >= 2) break;
-      const outraBase = FICHAS_GERAIS[r.idx].base !== baseTopo;
-      if (r.cob >= COB_GER && r.s >= topoG.s * (outraBase ? 0.7 : 0.85)) escolhidos.push(r);
-    }
-    const geral: FichaCitada[] = escolhidos.map(r => {
-      const f = FICHAS_GERAIS[r.idx];
-      return { id: f.id, tema: f.tema, base: f.base, baseRotulo: ROTULO_BASE[f.base], fonte: f.fonte, segs: segmentar(f.texto, termos, c.numeros, false) };
-    });
-    const bases = [...new Set(geral.map(g => g.baseRotulo))];
-    return {
-      geral,
-      geralRotulo: bases.join(' e '),
-      geralCurta: topoG.f ? segmentar(topoG.f.texto, termos, c.numeros, true) : null,
-    };
-  };
-
   if (c.fora) return vazio;
-  // regulamento fraco diante de uma ficha muito melhor, ou pessoa pediu a regra geral e a ficha é do mesmo nível: só a base geral
-  const regForte = regOk && c.base !== 'campo' && topoR.s >= 24 && topoR.cob >= 0.8; // o regulamento responde sem sombra de dúvida
-  const soGeral = gerOk && (!regOk || (!regForte && ((c.pedeGeral && topoG.s >= 0.8 * topoR.s) || topoG.s >= 1.5 * topoR.s)));
-  if (soGeral) return { ...vazio, modo: 'geral', ...montarGeral() };
   if (regOk) {
     // 1 a 3 citações: o melhor item e outros com pontuação próxima
     const escolhidos = [topoR];
@@ -853,32 +817,32 @@ export function responder(pergunta: string): RespostaMotor {
       comp = rr.slice(1, 8).find(r => r.f && traz(r) && r.cob >= Math.max(0.5, topoR.cob * 0.8) && r.s >= topoR.s * 0.55);
     }
     if (comp?.f) {
-      const itC = m.reg.itens[comp.idx], itT = m.reg.itens[topoR.idx];
       const primeiro = (c.qtd && !c.pun) ? comp : topoR, segundo = primeiro === comp ? topoR : comp;
       const ip = m.reg.itens[primeiro.idx], is = m.reg.itens[segundo.idx];
-      const cur = [...segmentar(primeiro.f!.texto, termos, c.numeros, true), { t: ` (item ${ip.numero}). ` }, ...segmentar(segundo.f!.texto, termos, c.numeros, true), { t: ` (item ${is.numero}).` }];
+      const cur = [...fraseCurta(primeiro.f!, ip, c, termos), { t: ' ' }, ...fraseCurta(segundo.f!, is, c, termos)];
       escolhidos.unshift(...[comp].filter(x => !escolhidos.includes(x)));
-      void itC; void itT;
       return {
         ...vazio, modo: 'regulamento', confianca: 'alta', curta: cur, curtaItem: ip.id,
         citacoes: [primeiro, segundo, ...escolhidos.filter(x => x !== primeiro && x !== segundo)].slice(0, 3).map(r => citar(m.reg.itens[r.idx], termos, c.numeros)),
-        ...(gerOk && c.pedeGeral ? { modo: 'misto' as const, ...montarGeral() } : {}),
       };
     }
-    const base: RespostaMotor = {
+    return {
       ...vazio, modo: 'regulamento', confianca: 'alta',
-      curta: topoR.f ? segmentar(topoR.f.texto, termos, c.numeros, true) : null,
+      curta: topoR.f ? fraseCurta(topoR.f, m.reg.itens[topoR.idx], c, termos) : null,
       curtaLista: subitens(m.reg, topoR, termos, c.numeros),
       curtaItem: m.reg.itens[topoR.idx].id,
       citacoes: escolhidos.map(r => citar(m.reg.itens[r.idx], termos, c.numeros)),
     };
-    if (gerOk && (c.pedeGeral || (topoG.s >= LIM_MISTO && topoG.s >= 0.75 * topoR.s))) return { ...base, modo: 'misto', ...montarGeral() };
-    return base;
   }
-  return { ...vazio, citacoes: rr.slice(0, 2).map(r => citar(m.reg.itens[r.idx], termos, c.numeros)) };
+  // fora do regulamento: até 2 trechos próximos, só como "trechos relacionados" (não são a resposta)
+  // só se forem realmente relevantes: pontuação alta e pelo menos 2 termos significativos da pergunta no item
+  const significativos = c.originais.filter(t => !c.incertos.has(t) && !/^\d+$/.test(t));
+  const relevante = (r: Ranqueado): boolean =>
+    r.s >= LIM_RELACIONADO && new Set(significativos.filter(t => m.reg.itens[r.idx].presentes.has(t))).size >= 2;
+  return { ...vazio, citacoes: rr.filter(relevante).slice(0, 2).map(r => citar(m.reg.itens[r.idx], termos, c.numeros)) };
 }
 
-/** Só para testes e depuração: pontuação e cobertura dos 5 melhores itens de cada base na última pergunta. */
+/** Só para testes e depuração: pontuação e cobertura dos 5 melhores itens do regulamento na última pergunta. */
 export let ultimoChave: { id: string; s: number; cob: number }[] = [];
-export let ultimoDebug: { reg: { id: string; s: number; cob: number }[]; ger: { id: string; s: number; cob: number }[]; corrigidas: [string, string][]; pesos?: [string, number][] } =
-  { reg: [], ger: [], corrigidas: [] };
+export let ultimoDebug: { reg: { id: string; s: number; cob: number }[]; corrigidas: [string, string][]; pesos?: [string, number][] } =
+  { reg: [], corrigidas: [] };

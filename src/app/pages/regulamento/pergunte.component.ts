@@ -63,31 +63,12 @@ interface Entrada { n: number; pergunta: string; resposta: RespostaMotor }
                     }
                     <p class="pg-leg">Trechos do regulamento que comprovam:</p>
                   }
-                  @case ('misto') {
-                    <p class="pg-curta">
-                      <ng-container *ngTemplateOutlet="segs; context: { $implicit: e.resposta.curta }" />
-                    </p>
-                    @if (e.resposta.curtaLista.length) {
-                      <ul class="pg-lista">
-                        @for (l of e.resposta.curtaLista; track $index) {
-                          <li><ng-container *ngTemplateOutlet="segs; context: { $implicit: l }" /></li>
-                        }
-                      </ul>
-                    }
-                    <p class="pg-leg">Trechos do regulamento que comprovam:</p>
-                  }
-                  @case ('geral') {
-                    <p class="pg-curta">
-                      Pelo regulamento do APAMAIÃO não encontrei regra específica. Pela regra geral do {{ e.resposta.geralRotulo }}:
-                      <ng-container *ngTemplateOutlet="segs; context: { $implicit: e.resposta.geralCurta }" />
-                    </p>
-                  }
                   @default {
-                    <p class="pg-curta pg-nao">Não encontrei isso com clareza no regulamento.</p>
+                    <p class="pg-curta pg-nao">Isso não está no regulamento do APAMAIÃO.</p>
                     @if (e.resposta.citacoes.length) {
-                      <p class="pg-leg">Os trechos mais próximos que achei. Tente reformular com outras palavras (por exemplo, o nome da regra ou o número do item).</p>
+                      <p class="pg-leg">Trechos relacionados (não respondem à pergunta):</p>
                     } @else {
-                      <p class="pg-leg">Tente perguntar sobre o regulamento do campeonato (faltas, cartões, WO, goleiro BY, classificação) ou sobre regras do futebol e do Fut7.</p>
+                      <p class="pg-leg">Pergunte sobre o regulamento do campeonato (faltas, cartões, WO, goleiro BY, classificação).</p>
                     }
                   }
                 }
@@ -113,24 +94,6 @@ interface Entrada { n: number; pergunta: string; resposta: RespostaMotor }
                     </button>
                   </article>
                 }
-
-                @if (e.resposta.geral.length) {
-                  @if (e.resposta.modo === 'misto') {
-                    <p class="pg-leg pg-leg-ger">Na regra geral do {{ e.resposta.geralRotulo }}, como complemento:
-                      <ng-container *ngTemplateOutlet="segs; context: { $implicit: e.resposta.geralCurta }" /></p>
-                  }
-                  @for (g of e.resposta.geral; track g.id) {
-                    <article class="pg-ger" [attr.aria-label]="'Regra geral: ' + g.tema">
-                      <header>
-                        <span class="pg-etq">Regra geral</span>
-                        <span class="pg-sec">{{ g.tema }} · {{ g.baseRotulo }}</span>
-                      </header>
-                      <p><ng-container *ngTemplateOutlet="segs; context: { $implicit: g.segs }" /></p>
-                      <p class="pg-fonte">Fonte: {{ g.fonte }}</p>
-                      <p class="pg-nota">No APAMAIÃO, vale sempre o regulamento.</p>
-                    </article>
-                  }
-                }
               </div>
             </div>
           </div>
@@ -140,7 +103,7 @@ interface Entrada { n: number; pergunta: string; resposta: RespostaMotor }
       </div>
 
       <p class="pg-rodape">
-        O Professor lê o regulamento 2026 em tela e não inventa regra: se não achar, ele diz. Quando o regulamento não trata do assunto, pode mostrar a regra geral do Fut7 ou do futebol, sempre identificada como tal. Em caso de dúvida, vale o PDF oficial.
+        O Professor responde só com o regulamento 2026 em tela. Se não estiver no regulamento, ele avisa.
       </p>
     </section>
 
@@ -188,13 +151,6 @@ interface Entrada { n: number; pergunta: string; resposta: RespostaMotor }
       border-left: 4px solid var(--ouro); font-size: 19px; line-height: 1.55; font-weight: 600; overflow-wrap: anywhere;
     }
     .pg-lista { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 16px; line-height: 1.5; }
-    .pg-leg-ger { color: var(--texto); }
-    .pg-ger { padding: 12px 14px; border-radius: var(--r2); background: var(--card); border: 1px solid var(--apa-royal-claro); display: grid; gap: 8px; }
-    .pg-ger header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-    .pg-ger p { margin: 0; font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere; }
-    .pg-etq { font: 800 12px var(--fonte); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--apa-royal-claro); padding: 3px 8px; border-radius: 999px; }
-    .pg-ger .pg-fonte, .pg-ger .pg-nota { font-size: 13px; color: var(--texto-2); }
-    .pg-ger .pg-nota { font-weight: 700; }
 
     .pg-cit { padding: 12px 14px; border-radius: var(--r2); background: var(--card); border: var(--borda); display: grid; gap: 8px; }
     .pg-cit header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
@@ -225,9 +181,9 @@ export class PergunteComponent {
     'Quantas faltas um atleta pode ter?',
     'Quantas faltas um goleiro pode ter?',
     'Quanto tempo mínimo o atleta tem que jogar?',
-    'Tem impedimento no Fut7?',
+    'Quantos atletas no mínimo para começar o jogo?',
     'Quando o goleiro by pode ser chamado?',
-    'Quantas substituições no futebol de campo?',
+    'Até quando posso trocar um atleta?',
   ];
 
   readonly historico = signal<Entrada[]>([]);
