@@ -8,7 +8,7 @@ import { ICONE_INSTAGRAM, ICONE_YOUTUBE } from './icones';
 import { painelSinoAberto } from './comunicados-estado';
 import { MascoteSeloComponent } from './mascote-selo.component';
 import { SinoComponent } from './sino.component';
-import { lerLocal, linkSecao, SECOES_CATEGORIA, Serie, urlAtual } from './navegacao';
+import { lerLocal, linkSecao, secoesDaSerie, Serie, urlAtual } from './navegacao';
 
 type Menu = 'A' | 'B' | 'mais';
 
@@ -39,7 +39,7 @@ export class TopoComponent {
 
   readonly categorias = (['A', 'B'] as Serie[]).map(serie => ({
     serie,
-    itens: SECOES_CATEGORIA.map(s => ({ ...s, ...linkSecao(serie, s.id) })),
+    itens: secoesDaSerie(serie).map(s => ({ ...s, ...linkSecao(serie, s.id) })),
   }));
 
   constructor() {

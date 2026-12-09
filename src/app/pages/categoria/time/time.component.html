@@ -51,6 +51,17 @@
         </p>
       }
 
+      <nav class="rel" aria-label="Neste time">
+        <span class="rel-t">Neste time:</span>
+        <button type="button" (click)="ir('tp-prox')">Próximo jogo</button>
+        @if (contagens().pendurado || contagens().suspenso) {
+          <button type="button" (click)="irElenco('pendurado')">Pendurados e suspensos</button>
+        }
+        <button type="button" (click)="ir('tp-art')">Artilheiros</button>
+        <a [routerLink]="linkScout.path">Comparar no Scout</a>
+        <a [routerLink]="linkTabela.path" [queryParams]="linkTabela.query">Ver tabela</a>
+      </nav>
+
       <div class="duas">
         <!-- PRÓXIMO JOGO + FORMA -->
         <section class="bloco" aria-labelledby="tp-prox">

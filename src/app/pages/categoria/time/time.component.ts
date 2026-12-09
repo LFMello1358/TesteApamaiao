@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { situacaoJogador } from '../../../shared/campeonato/situacao';
 import { SituacaoJogoComponent } from '../situacao-jogo.component';
+import { linkSecao } from '../../../shell/navegacao';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -96,6 +97,18 @@ export class TimeComponent {
   readonly elenco = computed(() => this.d.elenco.find(e => e.name === this.nome())?.players ?? []);
   readonly goleiros = computed(() => this.elenco().filter(p => /goleiro/i.test(p.position)));
   readonly linha = computed(() => this.elenco().filter(p => !/goleiro/i.test(p.position)));
+
+  readonly linkScout = linkSecao(this.serie, 'scout');
+  readonly linkTabela = linkSecao(this.serie, 'tabela');
+
+  /** Rola até um bloco da página (links "Neste time"). */
+  ir(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  irElenco(f: 'suspenso' | 'pendurado'): void {
+    this.filtroElenco.set(this.contagens()[f] ? f : (f === 'pendurado' ? 'suspenso' : 'pendurado'));
+    this.ir('tp-elenco');
+  }
 
   /** Filtro do elenco: todos, só suspensos ou só pendurados (o motivo da suspensão nunca é mostrado). */
   readonly filtroElenco = signal<'todos' | 'suspenso' | 'pendurado'>('todos');

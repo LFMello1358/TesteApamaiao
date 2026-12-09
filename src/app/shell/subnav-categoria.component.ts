@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { lerLocal, linkSecao, SECOES_CATEGORIA, SecaoCategoria, Serie, urlAtual } from './navegacao';
+import { lerLocal, linkSecao, secoesDaSerie, SecaoCategoria, Serie, urlAtual } from './navegacao';
 
 /**
  * Faixa da categoria, fixa logo abaixo do topo: "CATEGORIA A" + Jogos · Equipes · Scout · Convocados
@@ -71,5 +71,5 @@ export class SubnavCategoriaComponent {
     (this.atual() as SecaoCategoria | undefined) || lerLocal(this.url()).secao || 'jogos');
   readonly outra = computed<Serie>(() => (this.serie() === 'A' ? 'B' : 'A'));
   readonly linkOutra = computed(() => linkSecao(this.outra(), this.ativa()));
-  readonly itens = computed(() => SECOES_CATEGORIA.map(s => ({ ...s, ...linkSecao(this.serie(), s.id) })));
+  readonly itens = computed(() => secoesDaSerie(this.serie()).map(s => ({ ...s, ...linkSecao(this.serie(), s.id) })));
 }

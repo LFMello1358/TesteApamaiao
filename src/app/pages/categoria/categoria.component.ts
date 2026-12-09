@@ -88,7 +88,7 @@ export class CategoriaComponent {
     { initialValue: this.abaPadrao },
   );
   /** Item ativo da faixa da categoria. */
-  readonly secao = computed(() => (this.aba() === 'times' ? 'times' : 'jogos'));
+  readonly secao = computed(() => this.aba());
 
   // ---------- Resumo ----------
   readonly totalJogos = this.d.jogos.length;
