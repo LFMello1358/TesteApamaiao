@@ -53,19 +53,11 @@
       </p>
     }
 
-    <!-- ABAS -->
-    <div class="abas-sec" role="tablist" aria-label="Seções da categoria" (keydown)="teclaAba($event)">
-      @for (a of abas; track a.id) {
-        <button #botaoAba type="button" role="tab" [id]="'aba-' + a.id" [attr.aria-controls]="'painel-' + a.id"
-                [attr.aria-selected]="aba() === a.id" [tabIndex]="aba() === a.id ? 0 : -1" (click)="irPara(a.id)">
-          {{ a.rotulo }}
-        </button>
-      }
-    </div>
+    <!-- A navegação entre seções fica só na faixa fixa do topo (app-subnav-categoria) -->
 
     <!-- ===================== CLASSIFICAÇÃO ===================== -->
     @if (aba() === 'tabela') {
-      <section class="painel" role="tabpanel" id="painel-tabela" aria-labelledby="aba-tabela" tabindex="0">
+      <section class="painel" id="painel-tabela" aria-label="Classificação">
         <div class="painel-cab">
           <h2>{{ tituloTabela() }}</h2>
           <div class="chips" role="group" aria-label="Escolher classificação">
@@ -177,7 +169,7 @@
 
     <!-- ===================== JOGOS ===================== -->
     @if (aba() === 'jogos') {
-      <section class="painel" role="tabpanel" id="painel-jogos" aria-labelledby="aba-jogos" tabindex="0">
+      <section class="painel" id="painel-jogos" aria-label="Jogos">
         <div class="painel-cab">
           <h2>Jogos</h2>
           <div class="abas modos" role="tablist" aria-label="Quais jogos ver" (keydown)="teclaModo($event)">
@@ -323,7 +315,7 @@
 
     <!-- ===================== MATA-MATA ===================== -->
     @if (aba() === 'mata-mata' && mataLiberado) {
-      <section class="painel" role="tabpanel" id="painel-mata-mata" aria-labelledby="aba-mata-mata" tabindex="0">
+      <section class="painel" id="painel-mata-mata" aria-label="Mata-mata">
         <div class="painel-cab">
           <h2>Mata-mata</h2>
           <p>Os 8 primeiros da classificação geral. Ida na casa do pior colocado, volta na do melhor; empate no agregado classifica o melhor colocado.</p>
@@ -381,7 +373,7 @@
 
     <!-- ===================== ARTILHARIA ===================== -->
     @if (aba() === 'artilharia') {
-      <section class="painel" role="tabpanel" id="painel-artilharia" aria-labelledby="aba-artilharia" tabindex="0">
+      <section class="painel" id="painel-artilharia" aria-label="Artilharia e Muralhas">
         <div class="painel-cab">
           <h2>Artilharia/Muralhas</h2>
           <a class="link-ouro" [routerLink]="scout" fragment="estatisticas">Melhor ataque, defesa e gráficos por time <span aria-hidden="true">→</span></a>
@@ -445,7 +437,7 @@
 
     <!-- ===================== TIMES ===================== -->
     @if (aba() === 'times') {
-      <section class="painel" role="tabpanel" id="painel-times" aria-labelledby="aba-times" tabindex="0">
+      <section class="painel" id="painel-times" aria-label="Equipes">
         <div class="painel-cab">
           <h2>Equipes</h2>
           <p>Os {{ d.times.length }} times da Categoria {{ serie }}. Toque para ver campanha, jogos e estatísticas.</p>

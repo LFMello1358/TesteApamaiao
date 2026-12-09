@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -68,14 +68,12 @@ export class CategoriaComponent {
 
   readonly serie: Serie = this.rota.snapshot.data['serie'] === 'B' ? 'B' : 'A';
   readonly d = dadosCategoria(this.serie);
-  readonly abas = ABAS.filter(a => a.id !== 'mata-mata' || this.d.mataVisivel);
   readonly hoje = hojeIso();
   readonly dataCurta = dataCurta;
   readonly ddmm = ddmm;
 
   /** O Mata-mata (aba, chave, G8, zona de classificação) só aparece faltando 8 rodadas para acabar o 3º turno. */
   readonly mataLiberado = this.d.mataVisivel;
-  readonly abasVisiveis = this.abas;
   readonly abaPadrao: Aba = this.d.final.vencedor && this.mataLiberado ? 'tabela'
     : this.d.quartas[0].timeA && this.mataLiberado ? 'mata-mata'
       : this.d.iniciada ? 'tabela' : 'jogos';
@@ -229,7 +227,6 @@ export class CategoriaComponent {
     return { ...t, posicao: i + 1, pontos: i >= 0 ? this.d.geral[i].points : 0, jogadores: elenco?.players.length ?? 0 };
   });
 
-  private readonly botoesAba = viewChildren<ElementRef<HTMLButtonElement>>('botaoAba');
   private readonly corpoTabela = viewChild<ElementRef<HTMLElement>>('corpoTabela');
 
   /** Troca a classificação (geral/turno) e anima as linhas até a nova posição (FLIP). */
@@ -259,27 +256,10 @@ export class CategoriaComponent {
     return this.d.jogosMataMata.some(j => j.golsM !== null) ? 'mata' : 3;
   }
 
-  irPara(aba: Aba, foco = false): void {
+  irPara(aba: Aba): void {
     // ?time= (meu time no calendário) só vale na aba Jogos
     const time = aba === 'jogos' ? this.rota.snapshot.queryParamMap.get('time') : null;
     this.router.navigate([], { relativeTo: this.rota, queryParams: { aba, ...(time ? { time } : {}) }, replaceUrl: true });
-    if (foco) {
-      const i = this.abasVisiveis.findIndex(a => a.id === aba);
-      queueMicrotask(() => this.botoesAba()[i]?.nativeElement.focus());
-    }
-  }
-
-  teclaAba(ev: KeyboardEvent): void {
-    const L = this.abasVisiveis;
-    const i = L.findIndex(a => a.id === this.aba());
-    let n = -1;
-    if (ev.key === 'ArrowRight') n = (i + 1) % L.length;
-    else if (ev.key === 'ArrowLeft') n = (i - 1 + L.length) % L.length;
-    else if (ev.key === 'Home') n = 0;
-    else if (ev.key === 'End') n = L.length - 1;
-    if (n < 0) return;
-    ev.preventDefault();
-    this.irPara(L[n].id, true);
   }
 
   linkTime(nome: string): string[] { return rotaTime(this.serie, nome); }
