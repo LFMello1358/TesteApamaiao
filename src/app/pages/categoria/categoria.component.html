@@ -22,11 +22,10 @@
           <li><b class="num-display">3</b><span>turnos</span></li>
         </ul>
         <div class="capa-acoes">
-          <a class="btn btn-ouro" [routerLink]="scout" fragment="estatisticas">
+          <a class="btn btn-ouro" [routerLink]="scout">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-            Estatísticas
+            Scout e estatísticas
           </a>
-          <a class="btn btn-s" [routerLink]="scout">Scout e Raio-X</a>
         </div>
         @if (campeao) {
           <p class="capa-campeao">
@@ -144,7 +143,7 @@
             @if (mostraChances()) {
               <p class="nota">G8 e 1º são chances estimadas por simulação dos jogos que faltam na 1ª fase (força de ataque e defesa de cada time, bônus dos turnos e desempate). "Classificado" = vaga garantida na conta.</p>
             }
-            <details class="desemp" open>
+            <details class="desemp">
               <summary>Critérios de desempate</summary>
               <p class="nota">Empate no total de pontos (TPG) ao fim da 1ª fase, valendo também nas fases seguintes:</p>
               <ol>

@@ -62,7 +62,7 @@ import { Confronto, Serie, dadosCategoria, dataCurta, hora, rotaCategoria, rotaT
     .cf-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cf-rot { margin: 0; font: 800 16px/1.1 var(--fonte-titulo); text-transform: uppercase; letter-spacing: .03em; color: var(--texto); }
     .cf-tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    .cf-tab thead th { font: 700 11px var(--fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); text-align: center; padding: 0 0 4px; width: 44px; }
+    .cf-tab thead th { font: 700 12px var(--fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); text-align: center; padding: 0 0 4px; width: 44px; }
     .cf-tab thead th:first-child { width: auto; }
     .cf-tab tbody tr + tr { border-top: 1px solid var(--linha); }
     .cf-tab th[scope="row"] { text-align: left; font-weight: 400; padding: 6px 0; min-width: 0; }

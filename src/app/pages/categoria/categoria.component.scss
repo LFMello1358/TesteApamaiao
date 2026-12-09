@@ -107,7 +107,7 @@ h1 span { color: var(--ouro); }
 .classif td.ap { color: var(--texto-2); }
 .classif .c-ch { font-weight: 800; white-space: nowrap; }
 .selo-ok {
-  display: inline-block; padding: 3px 8px; border-radius: 999px; font: 800 11px var(--fonte); letter-spacing: .04em; text-transform: uppercase;
+  display: inline-block; padding: 3px 8px; border-radius: 999px; font: 800 12px var(--fonte); letter-spacing: .04em; text-transform: uppercase;
   color: var(--texto); background: color-mix(in srgb, var(--verde) 30%, transparent); border: 1px solid color-mix(in srgb, var(--verde) 60%, transparent);
 }
 @media (max-width: 599px) {

@@ -71,7 +71,7 @@ interface Caixa { rotulo: string; vagas: [Vaga, Vaga]; }
       display: grid; gap: 4px; padding: 8px 10px; border-radius: var(--r1); min-width: 0; height: 100%; box-sizing: border-box;
       background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: var(--elev-1);
     }
-    .cx-rot { font: 700 11px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--texto-2); }
+    .cx-rot { font: 700 12px var(--fonte); letter-spacing: .1em; text-transform: uppercase; color: var(--texto-2); }
     .vg { display: flex; align-items: center; gap: 6px; min-height: 28px; min-width: 0; font: 700 14px/1.1 var(--fonte-titulo); }
     .vg img { width: 22px; height: 22px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 2px rgba(0, 2, 20, .6)); }
     .esc-vazio { width: 18px; height: 20px; flex: none; margin-inline: 2px; border: 2px dashed var(--linha); border-radius: 5px 5px 50% 50%; box-sizing: border-box; }
@@ -79,7 +79,7 @@ interface Caixa { rotulo: string; vagas: [Vaga, Vaga]; }
     .vg-n.indef { color: var(--texto-2); font-weight: 600; font-style: italic; }
     .seed {
       flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 20px; border-radius: 4px;
-      font: 800 11px var(--fonte); background: color-mix(in srgb, var(--verde) 22%, transparent); color: var(--texto);
+      font: 800 12px var(--fonte); background: color-mix(in srgb, var(--verde) 22%, transparent); color: var(--texto);
     }
     .vg.venceu .vg-n { color: var(--verde); }
     .vg.saiu { opacity: .55; }

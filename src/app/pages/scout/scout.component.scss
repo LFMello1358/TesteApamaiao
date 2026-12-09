@@ -67,7 +67,7 @@ h4 { margin: 0 0 6px; font: 800 12px var(--fonte); letter-spacing: .08em; text-t
   .rx-esc { display: grid; place-items: center; perspective: 600px; }
   img {
     width: 64px; height: 64px; object-fit: contain;
-    filter: drop-shadow(0 12px 12px rgba(0, 2, 20, .6)) drop-shadow(0 1px 0 rgba(255, 255, 255, .2));
+    filter: drop-shadow(0 12px 12px rgba(0, 2, 20, .6)) drop-shadow(0 1px 0 rgba(255, 255, 255, .2));
   }
   a, .indef { font: 800 18px/1.1 var(--fonte-titulo); color: var(--texto); text-decoration: none; overflow-wrap: anywhere; min-height: 44px; display: inline-flex; align-items: center; }
   a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -302,7 +302,7 @@ section[id] { scroll-margin-top: calc(var(--topo-h) + 60px); }
 }
 .des-ved { grid-area: ved; display: block; height: 20px; border-radius: 5px; background: color-mix(in srgb, var(--apa-gelo) 6%, transparent); overflow: hidden; }
 .des-ved-in { display: flex; gap: 2px; height: 100%; transform-origin: left; animation: est-cresce .9s cubic-bezier(.16, 1, .3, 1) both;
-  i { display: grid; place-items: center; flex-basis: 0; min-width: 14px; font: 800 11px/1 var(--fonte); font-style: normal; }
+  i { display: grid; place-items: center; flex-basis: 0; min-width: 14px; font: 800 12px/1 var(--fonte); font-style: normal; }
   .v { background: var(--verde); color: var(--apa-grafite); } .e { background: color-mix(in srgb, var(--texto-2) 45%, var(--card-2)); color: var(--texto); } .d { background: var(--vermelho); color: var(--texto); }
 }
 .des-gols { grid-area: gols; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 20px;
@@ -310,10 +310,10 @@ section[id] { scroll-margin-top: calc(var(--topo-h) + 60px); }
   .gc { justify-content: flex-end; border-radius: 5px 0 0 5px; i { background: color-mix(in srgb, var(--vermelho) 70%, var(--card)); transform-origin: right; } small { left: 6px; } }
   .gp { border-radius: 0 5px 5px 0; i { background: var(--royal); transform-origin: left; } small { right: 6px; } }
   i { display: block; height: 100%; animation: est-cresce .9s cubic-bezier(.16, 1, .3, 1) both; }
-  small { position: absolute; font: 800 11px var(--fonte); color: var(--texto); }
+  small { position: absolute; font: 800 12px var(--fonte); color: var(--texto); }
 }
 .des-pts { grid-area: pts; text-align: right; font-weight: 400; font-size: 26px; line-height: 1; color: var(--texto);
-  small { font: 700 11px var(--fonte); color: var(--texto-2); margin-left: 3px; }
+  small { font: 700 12px var(--fonte); color: var(--texto-2); margin-left: 3px; }
 }
 .des.zerado { .des-ved, .des-gols > span { background: none; border: 1px dashed var(--linha); } .des-pts { color: var(--texto-2); } }
 
@@ -355,11 +355,11 @@ section[id] { scroll-margin-top: calc(var(--topo-h) + 60px); }
 .am-svg { display: block; width: 100%; height: auto; margin-top: 8px; max-height: 560px;
   .gr { stroke: var(--linha); stroke-width: 1; }
   .med { stroke: var(--ouro); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: .85; }
-  .eix { fill: var(--texto-2); font: 600 11px var(--fonte); }
+  .eix { fill: var(--texto-2); font: 600 12px var(--fonte); }
   .med-t { fill: var(--ouro); }
-  .eix-t { fill: var(--texto-2); font: 700 11px var(--fonte); letter-spacing: .03em; }
+  .eix-t { fill: var(--texto-2); font: 700 12px var(--fonte); letter-spacing: .03em; }
   .bol { fill-opacity: .8; stroke: var(--apa-gelo); stroke-width: 1.5; }
-  .rot { fill: var(--texto); font: 700 11px var(--fonte-titulo); paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+  .rot { fill: var(--texto); font: 700 12px var(--fonte-titulo); paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
 }
 .am-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px 16px; font-size: 13px; color: var(--texto-2); b { color: var(--texto); } }
 @media (min-width: 700px) { .am-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

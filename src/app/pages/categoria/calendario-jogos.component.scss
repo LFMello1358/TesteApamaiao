@@ -15,7 +15,7 @@ h3 { font-size: 20px; text-transform: uppercase; }
   transition:transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s;
 }
 .esc img { width: 30px; height: 30px; object-fit: contain; transition:transform .25s cubic-bezier(.25, 1, .5, 1); }
-.esc-nome { font: 800 11px var(--fonte); letter-spacing: .06em; }
+.esc-nome { font: 800 12px var(--fonte); letter-spacing: .06em; }
 .esc:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c, var(--ouro)) 60%, var(--linha)); color: var(--texto); }
 .esc:hover img { transform: scale(1.08) rotate(-4deg); }
 .esc[aria-pressed="true"] {
@@ -64,7 +64,7 @@ h3 { font-size: 20px; text-transform: uppercase; }
 .grade.ant { animation-name: entra-ant; }
 @keyframes entra-prox { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes entra-ant { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-.grade th { padding: 0 0 4px; font: 800 11px var(--fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
+.grade th { padding: 0 0 4px; font: 800 12px var(--fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
 .grade th abbr { text-decoration: none; }
 .grade th:nth-child(n+6) { color: color-mix(in srgb, var(--texto-2) 60%, transparent); }
 .grade td { padding: 0; vertical-align: top; height: 52px; }
@@ -93,7 +93,7 @@ button.dia .dia-n { color: var(--texto); }
   background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--vermelho) 14%, transparent) 0 5px, transparent 5px 10px), var(--card);
   border-style: dashed; border-color: color-mix(in srgb, var(--vermelho) 45%, var(--linha));
 }
-.bloq-rot { display: none; font: 700 10px/1.15 var(--fonte); letter-spacing: .03em; color: color-mix(in srgb, var(--vermelho) 40%, var(--texto)); text-transform: uppercase; overflow-wrap: anywhere; }
+.bloq-rot { display: none; font: 700 12px/1.15 var(--fonte); letter-spacing: .03em; color: color-mix(in srgb, var(--vermelho) 40%, var(--texto)); text-transform: uppercase; overflow-wrap: anywhere; }
 
 .conf { display: grid; gap: 1px; width: 100%; min-width: 0; }
 .conf-esc { display: flex; align-items: center; gap: 1px; }
@@ -120,7 +120,7 @@ button.dia .dia-n { color: var(--texto); }
   .conf-esc i { font-size: 8px; }
   .conf-sig { display: block; font: 800 12px/1.1 var(--fonte-titulo); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .conf-sig em { font-style: normal; color: var(--texto-2); font-weight: 600; }
-  .conf-h { display: block; font: 600 11px var(--fonte); color: var(--texto-2); }
+  .conf-h { display: block; font: 600 12px var(--fonte); color: var(--texto-2); }
   .conf-h sup { color: var(--ouro); }
   .bloq-rot { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .com-time .dia.meu .conf-h { color: var(--texto); }
@@ -156,7 +156,7 @@ button.dia .dia-n { color: var(--texto); }
 a.d-time:hover img { transform: scale(1.08); }
 a.d-time:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .d-time.indef { color: var(--texto-2); font-style: italic; }
-.d-time.indef i { display: grid; place-items: center; width: 38px; height: 40px; border: 2px dashed var(--linha); border-radius: 8px 8px 50% 50%; font: 700 11px var(--fonte); font-style: normal; }
+.d-time.indef i { display: grid; place-items: center; width: 38px; height: 40px; border: 2px dashed var(--linha); border-radius: 8px 8px 50% 50%; font: 700 12px var(--fonte); font-style: normal; }
 .d-x { font-size: 26px; color: var(--texto-2); }
 .d-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn-mini { min-height: 40px; padding: 0 12px; font-size: 13px; flex: 1 1 130px; }
@@ -199,15 +199,15 @@ a.d-time:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .jl-todos li { grid-template-areas: "data adv h g" "data adv h g"; grid-template-columns: 54px minmax(0, 1fr) auto auto; }
 .jl-data { grid-area: data; display: grid; justify-items: center; gap: 0; min-height: 44px; padding: 2px; border: 0; border-radius: var(--r1); background: var(--fundo-2); color: var(--texto); cursor: pointer; }
 .jl-data:hover { background: var(--primaria); }
-.jl-dia { font: 800 11px var(--fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
+.jl-dia { font: 800 12px var(--fonte); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
 .jl-data b { font-size: 22px; line-height: 1; }
 .jl-adv { grid-area: adv; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .jl-adv img, .jl-indef { width: 32px; height: 32px; object-fit: contain; flex: none; }
-.jl-indef { display: grid; place-items: center; border: 2px dashed var(--linha); border-radius: 50%; font: 700 10px var(--fonte); font-style: normal; color: var(--texto-2); }
+.jl-indef { display: grid; place-items: center; border: 2px dashed var(--linha); border-radius: 50%; font: 700 12px var(--fonte); font-style: normal; color: var(--texto-2); }
 .jl-adv span { display: grid; min-width: 0; }
 .jl-adv b { font: 800 16px/1.15 var(--fonte-titulo); overflow-wrap: anywhere; }
 .jl-adv small { font-size: 12px; color: var(--texto-2); }
-.jl-mando { grid-area: mando; justify-self: start; padding: 2px 8px; border-radius: 999px; font: 800 11px var(--fonte); letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); border: var(--borda); }
+.jl-mando { grid-area: mando; justify-self: start; padding: 2px 8px; border-radius: 999px; font: 800 12px var(--fonte); letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); border: var(--borda); }
 .jl-mando.casa { color: var(--fundo); background: var(--ouro); border-color: var(--ouro); }
 .jl-h { grid-area: h; font: 700 14px var(--fonte); font-variant-numeric: tabular-nums; }
 .jl-h sup { color: var(--ouro); }

@@ -15,7 +15,7 @@
 .tabbar a, .tabbar button {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-width: 0; padding: 0 2px; border: 0; background: none; cursor: pointer;
-  color: var(--texto-2); font: 600 11px/1.1 var(--fonte); text-align: center; text-decoration: none;
+  color: var(--texto-2); font: 600 12px/1.1 var(--fonte); text-align: center; text-decoration: none;
   transition:color .2s;
 }
 .tabbar svg { width: 24px; height: 24px; flex: none; }
