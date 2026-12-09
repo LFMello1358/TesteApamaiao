@@ -122,6 +122,12 @@ h1 { font-size: clamp(44px, 13vw, 88px); line-height: .92; text-transform: upper
 .jog { font-weight: 700; font-size: 16px; }
 .lista small { color: var(--texto-2); font-size: 13px; }
 .susp { font-style: normal; color: var(--vermelho); font-weight: 700; }
+.pend { font-style: normal; color: var(--ouro); font-weight: 700; }
+.lista tbody tr.l-susp { background: color-mix(in srgb, var(--vermelho) 14%, transparent); box-shadow: inset 4px 0 var(--vermelho); }
+.lista tbody tr.l-pend { box-shadow: inset 4px 0 var(--ouro); }
+.filtro { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.filtro button { font: 600 13px var(--fonte); color: var(--texto-2); background: var(--card); border: var(--borda); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.filtro button.on { background: var(--ouro); color: var(--texto-escuro, #111); border-color: var(--ouro); }
 .g { font: 400 22px var(--fonte-display); }
 .ct { display: inline-grid; place-items: center; min-width: 22px; height: 28px; border-radius: 4px; font-weight: 800; font-size: 13px; }
 .ct-a { background: var(--ouro); color: var(--fundo); }

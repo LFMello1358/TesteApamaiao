@@ -57,6 +57,7 @@
           <h2 id="tp-prox">Próximo jogo</h2>
           @if (proximo(); as p) {
             <app-jogo-cartao [jogo]="p" [serie]="serie" [grande]="true" />
+            <app-situacao-jogo [jogo]="p" [serie]="serie" />
           } @else {
             <p class="vazio">Sem jogo marcado no momento.</p>
           }
@@ -244,6 +245,12 @@
         <section class="bloco" aria-labelledby="tp-elenco">
           <h2 id="tp-elenco">Elenco</h2>
           @if (elenco().length) {
+            <div class="filtro" role="group" aria-label="Filtrar elenco por situação">
+              <button type="button" [class.on]="filtroElenco() === 'todos'" [attr.aria-pressed]="filtroElenco() === 'todos'" (click)="filtroElenco.set('todos')">Todos ({{ contagens().todos }})</button>
+              <button type="button" [class.on]="filtroElenco() === 'suspenso'" [attr.aria-pressed]="filtroElenco() === 'suspenso'" (click)="filtroElenco.set('suspenso')"><span aria-hidden="true">▲</span> Suspensos ({{ contagens().suspenso }})</button>
+              <button type="button" [class.on]="filtroElenco() === 'pendurado'" [attr.aria-pressed]="filtroElenco() === 'pendurado'" (click)="filtroElenco.set('pendurado')"><span aria-hidden="true">●</span> Pendurados ({{ contagens().pendurado }})</button>
+            </div>
+            @if (!elencoLista().length) { <p class="vazio">Ninguém nessa situação.</p> } @else {
             <table class="lista">
               <caption class="sr-only">Elenco do {{ t.nome }}: posição, gols e cartões</caption>
               <thead>
@@ -255,11 +262,11 @@
                 </tr>
               </thead>
               <tbody>
-                @for (p of goleiros().concat(linha()); track p.name) {
-                  <tr>
+                @for (p of elencoLista(); track p.name) {
+                  <tr [class.l-susp]="situacao(p) === 'suspenso'" [class.l-pend]="situacao(p) === 'pendurado'">
                     <th scope="row">
                       <span class="jog">{{ p.name }}</span>
-                      <small>{{ p.position }}@if (p.suspensao) { · <em class="susp">Suspenso</em>}</small>
+                      <small>{{ p.position }}@if (situacao(p) === 'suspenso') { · <em class="susp"><span aria-hidden="true">▲</span> Suspenso</em> } @else if (situacao(p) === 'pendurado') { · <em class="pend"><span aria-hidden="true">●</span> Pendurado</em> }</small>
                     </th>
                     <td class="g">{{ p.goals }}</td>
                     <td><span class="ct ct-a" [class.zero]="!p.yellowCard">{{ p.yellowCard }}</span></td>
@@ -268,6 +275,7 @@
                 }
               </tbody>
             </table>
+            }
           } @else {
             <p class="vazio">Elenco definido após o sorteio dos times. Os convocados de {{ d.temporada }} já estão na <a routerLink="/convocados-2027" [queryParams]="{ cat: serie }">lista de convocados</a>.</p>
           }

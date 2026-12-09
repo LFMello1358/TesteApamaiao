@@ -9,6 +9,8 @@ export interface Jogador {
   goals: number;
   suspensao: boolean;
   jogosSuspensao?: number;
+  /** Uso INTERNO: o site mostra só "Suspenso", nunca o motivo. */
+  motivoSuspensao?: 'amarelos' | 'vermelho' | 'diretoria';
 }
 
 /** Linha da tabela de um turno (pontos já incluem bônus de campeão/vice do turno). */

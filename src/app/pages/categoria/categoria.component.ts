@@ -7,6 +7,7 @@ import { SubnavCategoriaComponent } from '../../shell/subnav-categoria.component
 import { TimeTurno } from '../../shared/models/campeonato.model';
 import { JogoCartao, Serie, dadosCategoria, dataCurta, hojeIso, rotaCategoria, rotaTime } from './categoria.dados';
 import { JogoCartaoComponent } from './jogo-cartao.component';
+import { SituacaoJogoComponent } from './situacao-jogo.component';
 import { ConfrontoCartaoComponent } from './confronto-cartao.component';
 import { CalendarioJogosComponent } from './calendario-jogos.component';
 import { ChaveMataComponent } from './chave-mata.component';
@@ -56,7 +57,7 @@ const ddmm = (iso: string) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '
  */
 @Component({
   selector: 'app-categoria',
-  imports: [RouterLink, PdfViewerModule, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, CalendarioJogosComponent, ChaveMataComponent],
+  imports: [RouterLink, PdfViewerModule, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, CalendarioJogosComponent, ChaveMataComponent, SituacaoJogoComponent],
   templateUrl: './categoria.component.html',
   styleUrl: './categoria.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { situacaoJogador } from '../../../shared/campeonato/situacao';
+import { SituacaoJogoComponent } from '../situacao-jogo.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -21,7 +23,7 @@ const RES_EXTENSO: Record<Res, string> = { V: 'Vitória', E: 'Empate', D: 'Derro
  */
 @Component({
   selector: 'app-time',
-  imports: [RouterLink, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, ScoutTimeComponent],
+  imports: [RouterLink, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, ScoutTimeComponent, SituacaoJogoComponent],
   templateUrl: './time.component.html',
   styleUrl: './time.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +96,23 @@ export class TimeComponent {
   readonly elenco = computed(() => this.d.elenco.find(e => e.name === this.nome())?.players ?? []);
   readonly goleiros = computed(() => this.elenco().filter(p => /goleiro/i.test(p.position)));
   readonly linha = computed(() => this.elenco().filter(p => !/goleiro/i.test(p.position)));
+
+  /** Filtro do elenco: todos, só suspensos ou só pendurados (o motivo da suspensão nunca é mostrado). */
+  readonly filtroElenco = signal<'todos' | 'suspenso' | 'pendurado'>('todos');
+  readonly situacao = situacaoJogador;
+  readonly contagens = computed(() => {
+    const e = this.elenco();
+    return {
+      todos: e.length,
+      suspenso: e.filter(p => situacaoJogador(p) === 'suspenso').length,
+      pendurado: e.filter(p => situacaoJogador(p) === 'pendurado').length,
+    };
+  });
+  readonly elencoLista = computed(() => {
+    const f = this.filtroElenco();
+    const todos = this.goleiros().concat(this.linha());
+    return f === 'todos' ? todos : todos.filter(p => situacaoJogador(p) === f);
+  });
   readonly artilheiros = computed(() => this.d.artilharia
     .map((a, i) => ({ ...a, pos: i + 1 }))
     .filter(a => a.time === this.nome()));
