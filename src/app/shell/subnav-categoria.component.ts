@@ -3,10 +3,10 @@ import { RouterLink } from '@angular/router';
 import { lerLocal, linkSecao, secoesDaSerie, SecaoCategoria, Serie, urlAtual } from './navegacao';
 
 /**
- * Faixa da categoria, fixa logo abaixo do topo: "CATEGORIA A" + Jogos · Equipes · Scout · Convocados
+ * Faixa da categoria, fixa logo abaixo do topo: "CATEGORIA A" + Jogos · Equipes · Scout
  * + "Ver Categoria B" (mesma seção na outra categoria).
  *   <app-subnav-categoria serie="A" />                 → seção ativa deduzida da URL
- *   <app-subnav-categoria serie="B" atual="scout" />   → 'jogos' | 'times' | 'scout' | 'convocados'
+ *   <app-subnav-categoria serie="B" atual="scout" />   → 'jogos' | 'times' | 'scout'
  */
 @Component({
   selector: 'app-subnav-categoria',

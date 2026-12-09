@@ -92,6 +92,8 @@ export interface DadosCategoria {
   iniciada: boolean;
   /** Pelo menos um jogo do 3º turno já tem resultado: libera G8/1º e o Mata-mata. */
   terceiroIniciado: boolean;
+  /** Faltam 8 rodadas (ou menos) para acabar o 3º turno: só então o site fala de mata-mata, G8 e classificação. */
+  mataVisivel: boolean;
   /** Algum WO registrado na categoria (mostra a coluna WO). */
   temWO: boolean;
   /** Chance de G-8 e de 1º (0..1) por time; null antes do 3º turno. `garantido` = G-8 matemático. */
@@ -134,6 +136,9 @@ function confronto(d: Duelo, fase: Fase, indice: number, ida: string, volta: str
   };
 }
 
+/** Rodadas restantes do 3º turno a partir das quais o mata-mata passa a aparecer no site. */
+const RODADAS_PARA_MATA = 8;
+
 function montar(serie: Serie): DadosCategoria {
   const f = dadosDaSerie(serie);
   const cal = f.calendario;
@@ -156,9 +161,14 @@ function montar(serie: Serie): DadosCategoria {
   const iniciada = geral.some(t => t.wins + t.draws + t.losses > 0);
   const terceiroIniciado = resultados.some(j => j.turno === 3);
   const temWO = resultados.some(j => !!j.wo);
-  // G8 e 1º: só a partir do 3º turno (modelo e explicação em temporada.ts › corridaClassificacao).
+  // Tudo que fala do mata-mata (G8, 1º, "Classificado", chave, quartas, jogos) só aparece quando faltam
+  // RODADAS_PARA_MATA rodadas para acabar o 3º turno. Rodada = metade dos times (11 times: 5 jogos, um time folga).
+  const jogosTerceiro = f.jogos.filter(j => j.turno === 3).length;
+  const faltamTerceiro = jogosTerceiro - resultados.filter(j => j.turno === 3).length;
+  const mataVisivel = jogosTerceiro > 0 && faltamTerceiro <= RODADAS_PARA_MATA * Math.floor(nomesTimes.length / 2);
+  // G8 e 1º (modelo e explicação em temporada.ts › corridaClassificacao).
   let corrida: DadosCategoria['corrida'] = null;
-  if (terceiroIniciado) {
+  if (mataVisivel && terceiroIniciado) {
     corrida = {};
     const times = nomesTimes.map(n => ({ name: n, icon: escudos.get(n) ?? '' }));
     for (const c of corridaClassificacao(criarModelo(resultados), times, f.jogos, resultados, 5000)) {
@@ -200,7 +210,7 @@ function montar(serie: Serie): DadosCategoria {
       { data: c.dataVolta, horario: c.horarioVolta, rotulo: `${nome} · volta`, mandante: m2, visitante: v2, golsM: gm2, golsV: gv2, ...ref },
     ];
   };
-  const jogosMataMata: JogoCartao[] = [
+  const jogosMataMata: JogoCartao[] = !mataVisivel ? [] : [
     ...quartas.flatMap((c, i) => pernas(c, `Quartas ${i + 1}`)),
     ...semifinais.flatMap((c, i) => pernas(c, `Semifinal ${i + 1}`)),
     ...pernas(final, 'Final'),
@@ -234,7 +244,7 @@ function montar(serie: Serie): DadosCategoria {
   for (const n in info) escudo[n] = info[n].escudo;
 
   return {
-    serie, temporada: f.temporada, aviso: f.aviso, info, bloqueios: f.bloqueios, turnos, geral, iniciada, terceiroIniciado, temWO, corrida, artilharia, artilheirosTop: artilharia.slice(0, 10),
+    serie, temporada: f.temporada, aviso: f.aviso, info, bloqueios: f.bloqueios, turnos, geral, iniciada, terceiroIniciado, mataVisivel, temWO, corrida, artilharia, artilheirosTop: artilharia.slice(0, 10),
     goleiros: goleiros.slice(0, 11), elenco: [...f.elenco].sort((a, b) => alfa(a.name, b.name)), times,
     jogos, quartas, semifinais, final, terceiro, jogosMataMata, proximo, pdfs: f.pdfs, escudo,
   };

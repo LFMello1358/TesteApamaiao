@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { dataCurta, hora } from '../categoria/categoria.dados';
+import { dadosCategoria, dataCurta, hora } from '../categoria/categoria.dados';
 import {
   INICIO_TEMPORADA, JogoScout, MIN_RESULTADOS_PROB, Serie, VAGAS_MATA_MATA, artilheirosDoTime, chancesNaFaseFinal, corrida, forma,
   raioX, scoutDaSerie,
@@ -11,7 +11,7 @@ const RES_EXTENSO = { V: 'Vitória', E: 'Empate', D: 'Derrota' } as const;
 /**
  * Seção "Scout do time" na página do time: forma (a campanha por turno fica só na tabela da página do time,
  * que usa a mesma fonte: turnosDosJogos),
- * próximo adversário com link para o Raio-X, artilheiros e chances (G-8 / 1º ou semifinal / final / título).
+ * próximo adversário com link para o Raio-X, artilheiros e (só perto do fim do 3º turno) chances.
  *   <app-scout-time [serie]="serie" [time]="t.slug" />
  */
 @Component({
@@ -60,6 +60,7 @@ const RES_EXTENSO = { V: 'Vitória', E: 'Empate', D: 'Derrota' } as const;
             </ol>
           } @else { <p class="st-mini">Ainda sem jogos.</p> }
 
+          @if (mataVisivel()) {
           <h3>Chances</h3>
           @if (chances(); as c) {
             <ul class="st-ch">
@@ -69,6 +70,7 @@ const RES_EXTENSO = { V: 'Vitória', E: 'Empate', D: 'Derrota' } as const;
             </ul>
           } @else {
             <p class="st-mini">As chances aparecem com pelo menos {{ minProb }} resultados na categoria.</p>
+          }
           }
         </div>
 
@@ -139,12 +141,15 @@ export class ScoutTimeComponent {
   readonly nome = computed(() => Object.values(this.s().info).find(t => t.slug === this.time())?.nome ?? this.time());
   readonly scout = computed(() => `/categoria-${this.serie().toLowerCase()}/scout`);
 
+  /** Mata-mata (e chances) só aparece quando faltam 8 rodadas ou menos para acabar o 3º turno. */
+  readonly mataVisivel = computed(() => dadosCategoria(this.serie()).mataVisivel);
+
   readonly formaTime = computed(() => forma(this.s().resultados, this.nome()));
   readonly marcadores = computed(() => artilheirosDoTime(this.s(), this.nome(), 5));
 
   readonly proximo = computed(() => {
-    const s = this.s(), n = this.nome();
-    const j = s.agenda.find(x => x.definido && x.golsM === null && !!x.data && x.data >= s.hoje && (x.mandante === n || x.visitante === n));
+    const s = this.s(), n = this.nome(), mata = this.mataVisivel();
+    const j = s.agenda.find(x => (mata || !x.fase) && x.definido && x.golsM === null && !!x.data && x.data >= s.hoje && (x.mandante === n || x.visitante === n));
     if (!j) return null;
     const casa = j.mandante === n, adv = casa ? j.visitante : j.mandante;
     const r = s.probAtivas ? raioX(s, j.mandante, j.visitante, null).prob : null;
@@ -154,6 +159,7 @@ export class ScoutTimeComponent {
 
   readonly chances = computed<{ rotulo: string; v: number }[] | null>(() => {
     const s = this.s(), n = this.nome();
+    if (!this.mataVisivel()) return null;
     const t = chancesNaFaseFinal(s);
     if (t) {
       const c = t.find(x => x.time.name === n);

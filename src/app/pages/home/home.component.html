@@ -35,7 +35,7 @@
           <span class="h1-linha"><span class="h1-ano num-display">{{ temporada.destaque }}</span>@if (temporada.selo) {<span class="h1-selo">{{ temporada.selo }}</span>}</span>
           <span class="h1-apoio">{{ temporada.apoio }}</span>
         </h1>
-        <p class="hero-estreia">Bola rola em <b>{{ inicio }}</b> · Categorias A e B · 3 turnos e mata-mata</p>
+        <p class="hero-estreia">Bola rola em <b>{{ inicio }}</b> · Categorias A e B · 3 turnos</p>
         <div class="hero-acoes">
           <a class="cta" routerLink="/categoria-a" [queryParams]="{ aba: 'tabela' }">
             <span class="cta-cat num-display">A</span><span class="cta-txt">Categoria A<small>Jogos, tabela e times</small></span>
@@ -301,7 +301,7 @@
       <li class="bloco porta grande">
         <a class="porta-link" [routerLink]="rotaCat()" [queryParams]="{ aba: 'tabela' }">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9 20V5h6v15M15 20v-7h5v7M3 20h18" /></svg>
-          <span class="porta-txt"><b>Classificação</b><small>Turnos, pontos, saldo e mata-mata</small></span>
+          <span class="porta-txt"><b>Classificação</b><small>Turnos, pontos e saldo</small></span>
           <span class="porta-cat">Cat. {{ p.cat }}</span>
         </a>
       </li>
@@ -324,13 +324,6 @@
         <a class="porta-link" routerLink="/regulamento">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6M9 11h6" /></svg>
           <span class="porta-txt"><b>Regulamento</b><small>Regras, cartões e desempate</small></span>
-        </a>
-      </li>
-      <li class="bloco porta">
-        <a class="porta-link" routerLink="/convocados-2027" [queryParams]="{ cat: p.cat }">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M8.5 10l1.2 1.2 2.3-2.4M8.5 15.5l1.2 1.2 2.3-2.4M14 10h2M14 15.5h2" /></svg>
-          <span class="porta-txt"><b>Convocados</b><small>Lista oficial 2027</small></span>
-          <span class="porta-cat">Cat. {{ p.cat }}</span>
         </a>
       </li>
     </ul>

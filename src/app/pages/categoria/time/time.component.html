@@ -208,7 +208,8 @@
 
       <app-scout-time class="bloco" [serie]="serie" [time]="t.slug" />
 
-      <!-- MATA-MATA -->
+      <!-- MATA-MATA: só faltando 8 rodadas para acabar o 3º turno -->
+      @if (d.mataVisivel) {
       <section class="bloco" aria-labelledby="tp-mata">
         <h2 id="tp-mata">Mata-mata</h2>
         @if (confrontos().length) {
@@ -224,6 +225,7 @@
           <p class="vazio">O mata-mata começa depois da fase de classificação: vão os 8 primeiros da geral.</p>
         }
       </section>
+      }
 
       <!-- JOGOS -->
       <section class="bloco" aria-labelledby="tp-jogos">
@@ -288,7 +290,7 @@
             </table>
             }
           } @else {
-            <p class="vazio">Elenco definido após o sorteio dos times. Os convocados de {{ d.temporada }} já estão na <a routerLink="/convocados-2027" [queryParams]="{ cat: serie }">lista de convocados</a>.</p>
+            <p class="vazio">Elenco definido após o sorteio dos times.</p>
           }
         </section>
 

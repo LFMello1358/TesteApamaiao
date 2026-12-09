@@ -82,7 +82,7 @@
         <div class="cls-grade">
           <div class="tabela-rola" tabindex="0" role="region" [attr.aria-label]="tituloTabela()">
             <table class="classif">
-              <caption class="sr-only">{{ tituloTabela() }} da Categoria {{ serie }}@if (filtroTabela() === 'geral') {: os {{ classificados }} primeiros vão às quartas de final}</caption>
+              <caption class="sr-only">{{ tituloTabela() }} da Categoria {{ serie }}@if (filtroTabela() === 'geral' && mataLiberado) {: os {{ classificados }} primeiros vão às quartas de final}</caption>
               <thead>
                 <tr>
                   <th scope="col"><abbr title="Posição">#</abbr></th>
@@ -106,8 +106,8 @@
               </thead>
               <tbody #corpoTabela>
                 @for (t of tabela(); track t.name; let i = $index) {
-                  <tr [attr.data-time]="t.name" [class.lider]="d.iniciada && i === 0" [class.zona]="filtroTabela() === 'geral' && i < classificados"
-                      [class.corte]="filtroTabela() === 'geral' && i === classificados - 1">
+                  <tr [attr.data-time]="t.name" [class.lider]="d.iniciada && i === 0" [class.zona]="mataLiberado && filtroTabela() === 'geral' && i < classificados"
+                      [class.corte]="mataLiberado && filtroTabela() === 'geral' && i === classificados - 1">
                     <td><span class="pos">{{ i + 1 }}</span></td>
                     <th scope="row" class="c-time">
                       <a [routerLink]="linkTime(t.name)">
@@ -143,7 +143,7 @@
             @if (filtroTabela() === 'geral') {
               <ul class="legenda" aria-label="Legenda">
                 <li><i class="lg-lider" aria-hidden="true"></i>Líder</li>
-                <li><i class="lg-zona" aria-hidden="true"></i>1º ao {{ classificados }}º: quartas de final</li>
+                @if (mataLiberado) { <li><i class="lg-zona" aria-hidden="true"></i>1º ao {{ classificados }}º: quartas de final</li> }
               </ul>
             } @else {
               <p class="nota">Pontos do turno já com o bônus de campeão e vice do turno, como no regulamento.</p>

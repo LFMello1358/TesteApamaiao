@@ -68,15 +68,15 @@ export class CategoriaComponent {
 
   readonly serie: Serie = this.rota.snapshot.data['serie'] === 'B' ? 'B' : 'A';
   readonly d = dadosCategoria(this.serie);
-  readonly abas = ABAS.filter(a => a.id !== 'mata-mata' || this.d.terceiroIniciado || !!this.d.quartas[0].timeA || !!this.d.final.vencedor);
+  readonly abas = ABAS.filter(a => a.id !== 'mata-mata' || this.d.mataVisivel);
   readonly hoje = hojeIso();
   readonly dataCurta = dataCurta;
   readonly ddmm = ddmm;
 
-  /** O Mata-mata só aparece a partir do início do 3º turno (ou se a chave já está montada). */
-  readonly mataLiberado = this.d.terceiroIniciado || !!this.d.quartas[0].timeA || !!this.d.final.vencedor;
+  /** O Mata-mata (aba, chave, G8, zona de classificação) só aparece faltando 8 rodadas para acabar o 3º turno. */
+  readonly mataLiberado = this.d.mataVisivel;
   readonly abasVisiveis = this.abas;
-  readonly abaPadrao: Aba = this.d.final.vencedor ? 'tabela'
+  readonly abaPadrao: Aba = this.d.final.vencedor && this.mataLiberado ? 'tabela'
     : this.d.quartas[0].timeA && this.mataLiberado ? 'mata-mata'
       : this.d.iniciada ? 'tabela' : 'jogos';
   readonly aba = toSignal(
@@ -94,7 +94,7 @@ export class CategoriaComponent {
   readonly totalJogos = this.d.jogos.length;
   readonly jogados = this.d.jogos.filter(j => j.golsM !== null).length;
   readonly faseAtual = this.d.final.vencedor ? 'Temporada encerrada'
-    : this.d.quartas[0].timeA ? 'Mata-mata'
+    : this.mataLiberado && this.d.quartas[0].timeA ? 'Mata-mata'
       : this.d.iniciada ? 'Fase de classificação' : 'Pré-temporada';
   readonly campeao = this.d.final.vencedor;
   readonly faseTerminou = this.totalJogos > 0 && this.jogados === this.totalJogos;

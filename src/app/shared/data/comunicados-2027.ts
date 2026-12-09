@@ -31,18 +31,6 @@ export interface Comunicado {
 
 export const COMUNICADOS_2027: Comunicado[] = [
   {
-    id: 'convocados-2027-b',
-    categoria: 'oficial',
-    titulo: 'Saiu a lista de convocados 2027 da Categoria B',
-    resumo: 'A Diretoria divulgou a lista oficial de aprovados da Categoria B para o APAMAIÃO 2027.',
-    texto: [
-      'A Diretoria divulgou a lista oficial de aprovados (convocados) da Categoria B para o APAMAIÃO 2027.',
-      'A lista completa, com número, nome e apelido de cada atleta, está na página de convocados.',
-    ],
-    quando: '2026-12-04T12:00',
-    link: { rotulo: 'Ver convocados da Categoria B', path: '/convocados-2027', query: { cat: 'B' } },
-  },
-  {
     id: 'tabela-2027',
     categoria: 'rodada',
     titulo: 'Tabela 2027 publicada: estreia em 01/02/2027',

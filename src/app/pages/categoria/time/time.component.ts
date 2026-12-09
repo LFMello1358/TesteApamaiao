@@ -85,6 +85,7 @@ export class TimeComponent {
     [...this.d.quartas, ...this.d.semifinais, this.d.final].filter(c => c.timeA?.name === this.nome() || c.timeB?.name === this.nome()));
   readonly noTerceiro = computed(() => this.d.terceiro.timeA?.name === this.nome() || this.d.terceiro.timeB?.name === this.nome());
   readonly resultadoMata = computed(() => {
+    if (!this.d.mataVisivel) return null;
     const n = this.nome();
     if (this.d.final.vencedor?.name === n) return 'Campeão';
     if (this.d.final.perdedor?.name === n) return 'Vice-campeão';

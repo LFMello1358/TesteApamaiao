@@ -5,7 +5,7 @@ import { filter, map } from 'rxjs';
 import { dadosCategoria } from '../pages/categoria/categoria.dados';
 
 export type Serie = 'A' | 'B';
-export type SecaoCategoria = 'jogos' | 'tabela' | 'mata-mata' | 'artilharia' | 'times' | 'scout' | 'convocados';
+export type SecaoCategoria = 'jogos' | 'tabela' | 'mata-mata' | 'artilharia' | 'times' | 'scout';
 
 /** Seções da categoria, na ordem da faixa e dos menus do topo. */
 export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: string }[] = [
@@ -15,13 +15,11 @@ export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: stri
   { id: 'artilharia', rotulo: 'Artilharia/Muralhas', curto: 'Artilharia/Muralhas' },
   { id: 'times', rotulo: 'Equipes', curto: 'Equipes' },
   { id: 'scout', rotulo: 'Scout e estatísticas', curto: 'Scout' },
-  { id: 'convocados', rotulo: 'Convocados 2027', curto: 'Convocados' },
 ];
 
-/** Seções visíveis da categoria: o mata-mata só aparece a partir do 3º turno (ou com chave definida). */
+/** Seções visíveis da categoria: o mata-mata só aparece faltando 8 rodadas para acabar o 3º turno. */
 export function secoesDaSerie(serie: Serie) {
-  const d = dadosCategoria(serie);
-  const mata = d.terceiroIniciado || !!d.quartas[0].timeA || !!d.final.vencedor;
+  const mata = dadosCategoria(serie).mataVisivel;
   return SECOES_CATEGORIA.filter(s => s.id !== 'mata-mata' || mata);
 }
 
@@ -32,7 +30,6 @@ export function linkSecao(serie: Serie, secao: SecaoCategoria): { path: string; 
     case 'times': return { path: base, query: { aba: 'times' } };
     case 'tabela': case 'mata-mata': case 'artilharia': return { path: base, query: { aba: secao } };
     case 'scout': return { path: base + '/scout', query: null };
-    case 'convocados': return { path: '/convocados-2027', query: { cat: serie } };
     default: return { path: base, query: null };
   }
 }
@@ -50,10 +47,6 @@ export function lerLocal(url: string): { serie: Serie | null; secao: SecaoCatego
     const aba = q.get('aba');
     if (aba === 'times' || aba === 'tabela' || aba === 'mata-mata' || aba === 'artilharia') return { serie, secao: aba };
     return { serie, secao: 'jogos' };
-  }
-  if (caminho.startsWith('/convocados-2027')) {
-    // a página de convocados abre na B quando não há ?cat
-    return { serie: q.get('cat') === 'A' ? 'A' : 'B', secao: 'convocados' };
   }
   return { serie: null, secao: null };
 }

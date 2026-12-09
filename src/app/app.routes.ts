@@ -16,8 +16,6 @@ export const routes: Routes = [
     { path: 'categoria-b/scout', data: { serie: 'B' }, loadComponent: () => import('./pages/scout/scout.component').then(m => m.ScoutComponent) },
     { path: 'regulamento', component: RegulamentoComponent },
     { path: 'patrocinadores', loadComponent: () => import('./pages/patrocinadores/patrocinadores.component').then(m => m.PatrocinadoresComponent) },
-    // Lista oficial de aprovados (convocados) de 2027 — /convocados-2027?cat=A|B
-    { path: 'convocados-2027', loadComponent: () => import('./pages/convocados/convocados.component').then(m => m.ConvocadosComponent) },
     // Notícias do mata-mata (/noticias e /noticias/:id); o antigo /blog leva para lá
     { path: 'noticias', loadComponent: () => import('./pages/noticias/noticias.component').then(m => m.NoticiasComponent) },
     { path: 'noticias/:id', loadComponent: () => import('./pages/noticias/noticias.component').then(m => m.NoticiasComponent) },

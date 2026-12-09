@@ -90,7 +90,6 @@ function letreiro2027(): ItemLetreiro[] {
   }
   return [
     { id: 'tabela', tag: '2027', texto: `Tabela 2027 publicada: estreia em ${dataBR(INICIO_2027)}`, link: '/categoria-a' },
-    { id: 'convocados-b', tag: 'Cat. B', texto: 'Saiu a lista de convocados 2027 da Categoria B', link: '/convocados-2027', query: { cat: 'B' } },
     { id: 'ficticios', tag: 'Aviso', texto: 'Times fictícios até o sorteio oficial', link: '/categoria-a', query: { aba: 'times' } },
   ];
 }

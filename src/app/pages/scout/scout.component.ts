@@ -9,7 +9,7 @@ import {
 import { dadosDaSerie } from '../categoria/dados-categoria';
 import { NOTAS_FASE_FINAL_2027 } from '../../shared/data/2027/tabela-2027';
 import { PlacaresMataMata } from '../../shared/models/campeonato.model';
-import { dataCurta, hora, rotaTime } from '../categoria/categoria.dados';
+import { dadosCategoria, dataCurta, hora, rotaTime } from '../categoria/categoria.dados';
 import { HORARIO_PREVISTO } from '../categoria/agenda-exportar';
 import {
   FaseMM, Grupo, INICIO_TEMPORADA, JogoScout, LinhaComparativo, MIN_RESULTADOS_PROB, VAGAS_MATA_MATA, artilheiros, chancesNaFaseFinal,
@@ -46,8 +46,11 @@ export class ScoutComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly serie: 'A' | 'B' = this.rota.snapshot.data['serie'] === 'B' ? 'B' : 'A';
   readonly s = scoutDaSerie(this.serie);
+  /** Mata-mata só aparece quando faltam 8 rodadas ou menos para acabar o 3º turno. */
+  readonly mataVisivel = dadosCategoria(this.serie).mataVisivel;
+  private readonly agenda = this.mataVisivel ? this.s.agenda : this.s.agenda.filter(j => !j.fase);
   readonly linkJogos = linkSecao(this.serie, 'jogos');
-  readonly grupos = GRUPOS;
+  readonly grupos = this.mataVisivel ? GRUPOS : GRUPOS.filter(g => g.id !== 'final');
   readonly notas = NOTAS_FASE_FINAL_2027;
   readonly inicio = INICIO_TEMPORADA;
   readonly minProb = MIN_RESULTADOS_PROB;
@@ -63,14 +66,15 @@ export class ScoutComponent {
   readonly selecao = computed<Selecao>(() => {
     const q = this.qp();
     const n = Number(q.get('jogo'));
-    const porN = n ? this.s.agenda.find(j => j.n === n) : undefined;
+    const porN = n ? this.agenda.find(j => j.n === n) : undefined;
     if (porN) return { tipo: 'jogo', jogo: porN };
     const f = q.get('fase') as FaseMM | null;
-    if (f && FASES.includes(f)) {
-      if (f === 'terceiro') return { tipo: 'jogo', jogo: this.s.agenda.find(j => j.fase === 'terceiro')! };
+    if (this.mataVisivel && f && FASES.includes(f)) {
+      if (f === 'terceiro') return { tipo: 'jogo', jogo: this.agenda.find(j => j.fase === 'terceiro')! };
       return { tipo: 'confronto', fase: f, indice: Math.max(0, Number(q.get('confronto')) || 0) };
     }
-    const p = this.s.proximo ?? this.s.agenda.filter(j => j.golsM !== null).at(-1) ?? this.s.agenda[0];
+    const prox = this.s.proximo && (this.mataVisivel || !this.s.proximo.fase) ? this.s.proximo : undefined;
+    const p = prox ?? this.agenda.filter(j => j.golsM !== null).at(-1) ?? this.agenda[0];
     return p.fase && p.fase !== 'terceiro' ? { tipo: 'confronto', fase: p.fase, indice: p.indice ?? 0 } : { tipo: 'jogo', jogo: p };
   });
 
@@ -78,21 +82,21 @@ export class ScoutComponent {
   readonly jogoRef = computed<JogoScout>(() => {
     const sel = this.selecao();
     if (sel.tipo === 'jogo') return sel.jogo;
-    const pernas = this.s.agenda.filter(j => j.fase === sel.fase && j.indice === Math.min(sel.indice, sel.fase === 'quartas' ? 3 : sel.fase === 'semifinais' ? 1 : 0));
-    return pernas.find(j => j.golsM === null) ?? pernas.at(-1) ?? this.s.agenda[0];
+    const pernas = this.agenda.filter(j => j.fase === sel.fase && j.indice === Math.min(sel.indice, sel.fase === 'quartas' ? 3 : sel.fase === 'semifinais' ? 1 : 0));
+    return pernas.find(j => j.golsM === null) ?? pernas.at(-1) ?? this.agenda[0];
   });
 
   readonly grupo = linkedSignal<Grupo>(() => this.jogoRef().grupo);
-  readonly semanas = computed(() => [...new Set(this.s.agenda.filter(j => j.grupo === this.grupo() && j.semana).map(j => j.semana))].sort());
+  readonly semanas = computed(() => [...new Set(this.agenda.filter(j => j.grupo === this.grupo() && j.semana).map(j => j.semana))].sort());
   readonly semana = linkedSignal<string>(() => {
     const ref = this.jogoRef(), lista = this.semanas();
     if (ref.grupo === this.grupo() && lista.includes(ref.semana)) return ref.semana;
-    const jogos = this.s.agenda.filter(j => j.grupo === this.grupo());
+    const jogos = this.agenda.filter(j => j.grupo === this.grupo());
     const prox = jogos.find(j => j.golsM === null && j.data >= this.s.hoje);
     return prox?.semana ?? (jogos.every(j => j.golsM !== null) ? lista.at(-1)! : lista[0]);
   });
   readonly idxSemana = computed(() => this.semanas().indexOf(this.semana()));
-  readonly jogosDaSemana = computed(() => this.s.agenda.filter(j => j.grupo === this.grupo() && j.semana === this.semana()));
+  readonly jogosDaSemana = computed(() => this.agenda.filter(j => j.grupo === this.grupo() && j.semana === this.semana()));
 
   // ---------- Raio-X ----------
   readonly raioJogo = computed(() => {
@@ -154,7 +158,7 @@ export class ScoutComponent {
     { id: 'sc-rod', rotulo: 'Jogos da semana' }, { id: 'raio-x', rotulo: 'Raio-X' },
     { id: 'corrida', rotulo: 'Classificação' }, { id: 'estatisticas', rotulo: 'Estatísticas' },
     { id: 'artilharia', rotulo: 'Artilharia/Muralhas' }, { id: 'numeros', rotulo: 'Apamaião em Números' }, { id: 'destaques', rotulo: 'Destaques' },
-  ];
+  ].filter(x => x.id !== 'corrida' || this.mataVisivel);
   readonly estat = (() => {
     const s = this.s;
     const ativos = s.geral.filter(t => t.games > 0);
@@ -230,12 +234,12 @@ export class ScoutComponent {
   // ---------- ações ----------
   escolherGrupo(g: Grupo): void { this.grupo.set(g); }
   teclaAba(ev: KeyboardEvent): void {
-    const i = GRUPOS.findIndex(g => g.id === this.grupo());
-    const n = GRUPOS.length;
+    const i = this.grupos.findIndex(g => g.id === this.grupo());
+    const n = this.grupos.length;
     const novo = ev.key === 'ArrowRight' ? (i + 1) % n : ev.key === 'ArrowLeft' ? (i - 1 + n) % n : ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : -1;
     if (novo < 0) return;
     ev.preventDefault();
-    this.grupo.set(GRUPOS[novo].id);
+    this.grupo.set(this.grupos[novo].id);
     this.abas()[novo]?.nativeElement.focus();
   }
   mudarSemana(delta: number): void {

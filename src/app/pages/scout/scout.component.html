@@ -3,7 +3,11 @@
 <div class="sc">
   <header class="sc-capa wrap">
     <h1>Scout <span class="sc-cat">Categoria {{ serie }} · {{ s.temporada }}</span></h1>
-    <p>Raio-X de cada jogo, forma dos times, corrida pela classificação e chances no mata-mata, rodada a rodada.</p>
+    @if (mataVisivel) {
+      <p>Raio-X de cada jogo, forma dos times, corrida pela classificação e chances no mata-mata, rodada a rodada.</p>
+    } @else {
+      <p>Raio-X de cada jogo, forma dos times e estatísticas, rodada a rodada.</p>
+    }
     @if (s.aviso) { <p class="sc-aviso" role="note">{{ s.aviso }}</p> }
     <nav class="sc-nav" aria-label="Seções do Scout">
       @for (x of secoes; track x.id) { <button type="button" (click)="irPara(x.id)">{{ x.rotulo }}</button> }
@@ -273,6 +277,7 @@
   </section>
 
   <!-- CORRIDA / CHANCES DE TÍTULO -->
+  @if (mataVisivel) {
   <section id="corrida" class="wrap sc-bloco" aria-labelledby="sc-cor-t">
     @if (titulo(); as ch) {
       <div class="secao-cab">
@@ -355,6 +360,7 @@
     </div>
     <ul class="sc-notas">@for (n of notas; track n) { <li>{{ n }}</li> }</ul>
   </section>
+  }
 
   <!-- ESTATÍSTICAS DA CATEGORIA -->
   <section id="estatisticas" class="wrap sc-bloco" aria-labelledby="sc-est-t">
@@ -455,19 +461,19 @@
           <div class="des-cab">
             <h3>Artilharia (top {{ artEf.length }})</h3>
             <ul class="des-leg" aria-label="Legenda">
-              <li><i class="am-l1" aria-hidden="true"></i>1ª fase</li><li><i class="am-l2" aria-hidden="true"></i>Mata-mata</li>
+              @if (mataVisivel) { <li><i class="am-l1" aria-hidden="true"></i>1ª fase</li><li><i class="am-l2" aria-hidden="true"></i>Mata-mata</li> }
             </ul>
           </div>
           <ol class="am-barras">
             @for (a of artEf; track a.jogador + a.time) {
-              <li [attr.aria-label]="a.jogador + ', ' + a.time + ': ' + a.gols + ' gols' + (a.golsMataMata ? ', ' + a.golsMataMata + ' no mata-mata' : '')">
+              <li [attr.aria-label]="a.jogador + ', ' + a.time + ': ' + a.gols + ' gols' + (mataVisivel && a.golsMataMata ? ', ' + a.golsMataMata + ' no mata-mata' : '')">
                 <span class="am-nome">{{ a.jogador }} <small>{{ a.time }}</small></span>
                 <span class="am-trilho" aria-hidden="true">
                   <span class="am-pilha" [style.width.%]="pctDe(a.gols, artMax)">
                     @if (a.gols1aFase) { <i class="b1" [style.flex-grow]="a.gols1aFase"></i> }
-                    @if (a.golsMataMata) { <i class="b2" [style.flex-grow]="a.golsMataMata"></i> }
+                    @if (mataVisivel && a.golsMataMata) { <i class="b2" [style.flex-grow]="a.golsMataMata"></i> }
                   </span>
-                  <b class="num-display am-rot">{{ a.gols }}@if (a.golsMataMata) { <small> (+{{ a.golsMataMata }})</small> }</b>
+                  <b class="num-display am-rot">{{ a.gols }}@if (mataVisivel && a.golsMataMata) { <small> (+{{ a.golsMataMata }})</small> }</b>
                 </span>
               </li>
             }
@@ -481,20 +487,20 @@
               <caption class="sr-only">Eficiência dos artilheiros da Categoria {{ serie }}</caption>
               <thead><tr>
                 <th scope="col">#</th><th scope="col">Jogador</th><th scope="col">Equipe</th><th scope="col" class="n">Gols</th>
-                <th scope="col" class="n">Mata-mata</th><th scope="col" class="n">Jogos (est.)</th><th scope="col" class="n">Gols/jogo</th><th scope="col" class="n">% da equipe</th>
+                @if (mataVisivel) { <th scope="col" class="n">Mata-mata</th> }<th scope="col" class="n">Jogos (est.)</th><th scope="col" class="n">Gols/jogo</th><th scope="col" class="n">% da equipe</th>
               </tr></thead>
               <tbody>
                 @for (a of artEf; track a.jogador + a.time; let i = $index) {
                   <tr>
                     <td>{{ i + 1 }}</td><th scope="row">{{ a.jogador }}</th><td>{{ a.time }}</td><td class="n"><b>{{ a.gols }}</b></td>
-                    <td class="n">{{ a.golsMataMata }}</td><td class="n">{{ a.jogosEst }}</td>
+                    @if (mataVisivel) { <td class="n">{{ a.golsMataMata }}</td> }<td class="n">{{ a.jogosEst }}</td>
                     <td class="n"><b>{{ dec(a.golsPorJogo) }}</b></td><td class="n">{{ pctNum(a.pctEquipe) }}</td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
-          <p class="am-nota">Jogos (est.) = jogos da equipe menos as ausências do atleta registradas nas súmulas; é uma estimativa. Mata-mata = gols das súmulas das fases finais.</p>
+          <p class="am-nota">Jogos (est.) = jogos da equipe menos as ausências do atleta registradas nas súmulas; é uma estimativa.@if (mataVisivel) { Mata-mata = gols das súmulas das fases finais.}</p>
         </article>
       </div>
     }
@@ -597,7 +603,7 @@
             </tbody>
           </table>
         </div>
-        <p class="am-nota">Calculado com os jogos já realizados (1ª fase e mata-mata). Pts/J conta 3 por vitória e 1 por empate, sem as bonificações de turno.</p>
+        <p class="am-nota">Calculado com os jogos já realizados@if (mataVisivel) { (1ª fase e mata-mata)}. Pts/J conta 3 por vitória e 1 por empate, sem as bonificações de turno.</p>
       </article>
     }
   </section>
