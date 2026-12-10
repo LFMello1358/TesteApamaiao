@@ -1,1 +1,23 @@
-{}
+{
+  "2026-12-10": {
+    "data": "2026-12-10",
+    "destaque": null,
+    "jogos": {
+      "A": {
+        "mandante": 0,
+        "visitante": 0,
+        "gols": [],
+        "status": "agendado",
+        "inicioTempo": null
+      },
+      "B": {
+        "mandante": 0,
+        "visitante": 0,
+        "gols": [],
+        "status": "agendado",
+        "inicioTempo": null
+      }
+    },
+    "atualizadoEm": 1796930724466
+  }
+}
