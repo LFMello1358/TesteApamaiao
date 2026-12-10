@@ -54,18 +54,63 @@ export function estadoInicial(data: string): EstadoAoVivo {
   return { data, destaque: null, jogos: { A: jogoZerado(), B: jogoZerado() }, atualizadoEm: Date.now() };
 }
 
+/**
+ * Placar publicado para todo mundo: arquivo JSON numa branch própria do repositório do site
+ * (não mexe no código da main). Quem lança o placar atualiza esse arquivo; o site lê a cada 30 s.
+ */
+// API do GitHub: atualiza em ~1 min; com ETag, a resposta "não mudou" (304) não gasta o limite de 60/h por aparelho.
+const URL_PLACAR_API = 'https://api.github.com/repos/LFMello1358/TesteApamaiao/contents/aovivo.json?ref=placar-ao-vivo';
+// Reserva se a API recusar (limite estourado): o raw pode atrasar até 5 min por causa do cache.
+export const URL_PLACAR_PUBLICADO = 'https://raw.githubusercontent.com/LFMello1358/TesteApamaiao/placar-ao-vivo/aovivo.json';
+const INTERVALO_LEITURA_MS = 45_000;
+
 @Injectable({ providedIn: 'root' })
 export class PlacarAoVivoService implements OnDestroy {
   /** estado de todas as noites gravadas, por data */
   private readonly todos = signal<Record<string, EstadoAoVivo>>(this.ler());
   private readonly aoMudarStorage = (e: StorageEvent) => { if (e.key === CHAVE) this.todos.set(this.ler()); };
+  private readonly timer = setInterval(() => this.buscarPublicado(), INTERVALO_LEITURA_MS);
+  private etag: string | null = null;
+  private readonly aoVoltarAba = () => { if (document.visibilityState === 'visible') this.buscarPublicado(); };
 
   constructor() {
     window.addEventListener('storage', this.aoMudarStorage);
+    document.addEventListener('visibilitychange', this.aoVoltarAba);
+    this.buscarPublicado();
   }
 
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.aoMudarStorage);
+    document.removeEventListener('visibilitychange', this.aoVoltarAba);
+    clearInterval(this.timer);
+  }
+
+  /** Lê o placar publicado; para cada noite, fica a versão mais recente (publicada ou do painel local). */
+  private async buscarPublicado(): Promise<void> {
+    if (document.visibilityState === 'hidden') return;
+    try {
+      let publicado: Record<string, EstadoAoVivo> | null = null;
+      const headers: Record<string, string> = { Accept: 'application/vnd.github.raw+json' };
+      if (this.etag) headers['If-None-Match'] = this.etag;
+      const r = await fetch(URL_PLACAR_API, { headers, cache: 'no-store' }).catch(() => null);
+      if (r?.status === 304) return; // nada mudou
+      if (r?.ok) {
+        this.etag = r.headers.get('ETag');
+        publicado = await r.json();
+      } else {
+        const raw = await fetch(`${URL_PLACAR_PUBLICADO}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!raw.ok) return;
+        publicado = await raw.json();
+      }
+      if (!publicado) return;
+      const atual = this.todos();
+      let mudou = false;
+      const novo = { ...atual };
+      for (const [data, est] of Object.entries(publicado)) {
+        if (est?.jogos && (est.atualizadoEm ?? 0) > (atual[data]?.atualizadoEm ?? 0)) { novo[data] = est; mudou = true; }
+      }
+      if (mudou) this.todos.set(novo);
+    } catch { /* sem internet ou arquivo ainda não publicado: segue com o que tem */ }
   }
 
   estado(data: string): EstadoAoVivo {
