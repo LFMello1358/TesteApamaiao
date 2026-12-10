@@ -12,18 +12,23 @@
       },
       "B": {
         "mandante": 1,
-        "visitante": 0,
+        "visitante": 1,
         "gols": [
           {
             "lado": "mandante",
             "jogador": "",
             "minuto": "1º T"
+          },
+          {
+            "lado": "visitante",
+            "jogador": "",
+            "minuto": "2º T"
           }
         ],
         "status": "2t",
         "inicioTempo": 1796945943443
       }
     },
-    "atualizadoEm": 1796946739443
+    "atualizadoEm": 1796946875711
   }
 }
