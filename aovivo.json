@@ -1,7 +1,7 @@
 {
   "2026-12-10": {
     "data": "2026-12-10",
-    "destaque": null,
+    "destaque": "B",
     "jogos": {
       "A": {
         "mandante": 0,
@@ -20,10 +20,10 @@
             "minuto": "1º T"
           }
         ],
-        "status": "agendado",
-        "inicioTempo": null
+        "status": "2t",
+        "inicioTempo": 1796946736852
       }
     },
-    "atualizadoEm": 1796946732960
+    "atualizadoEm": 1796946736852
   }
 }
