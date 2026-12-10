@@ -11,13 +11,19 @@
         "inicioTempo": null
       },
       "B": {
-        "mandante": 0,
+        "mandante": 1,
         "visitante": 0,
-        "gols": [],
+        "gols": [
+          {
+            "lado": "mandante",
+            "jogador": "Nº 9 (teste)",
+            "minuto": "5'"
+          }
+        ],
         "status": "1t",
         "inicioTempo": 1796930619745
       }
     },
-    "atualizadoEm": 1796930619745
+    "atualizadoEm": 1796930623943
   }
 }
