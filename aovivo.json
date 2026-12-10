@@ -11,13 +11,19 @@
         "inicioTempo": null
       },
       "B": {
-        "mandante": 0,
+        "mandante": 1,
         "visitante": 0,
-        "gols": [],
+        "gols": [
+          {
+            "lado": "mandante",
+            "jogador": "",
+            "minuto": "1º T"
+          }
+        ],
         "status": "agendado",
         "inicioTempo": null
       }
     },
-    "atualizadoEm": 1796930724466
+    "atualizadoEm": 1796946732960
   }
 }
