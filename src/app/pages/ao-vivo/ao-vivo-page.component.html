@@ -1,6 +1,5 @@
 <app-componets></app-componets>
 @if (transmissao(); as t) {
-  @if (!painel) {
     <!-- página do torcedor -->
     <section class="palco" aria-labelledby="titulo-ao-vivo">
       <div class="wrap">
@@ -57,7 +56,7 @@
                 <h2>{{ j.jogo.visitante }}</h2>
               </div>
             </div>
-            <p class="sr-only">Placar: {{ j.jogo.mandante }} {{ j.p.mandante }}, {{ j.jogo.visitante }} {{ j.p.visitante }}.</p>
+            <p class="sr-only" aria-live="polite">Placar: {{ j.jogo.mandante }} {{ j.p.mandante }}, {{ j.jogo.visitante }} {{ j.p.visitante }}.</p>
 
             @if ((j.p.gols ?? []).length) {
               <div class="autores">
@@ -132,87 +131,6 @@
         </nav>
       </div>
     </section>
-  } @else {
-    <!-- painel do operador: um jogo por vez, botões grandes -->
-    <section class="op" aria-labelledby="op-titulo">
-      <div class="op-wrap">
-        <header class="op-topo">
-          <h1 id="op-titulo">Painel do placar</h1>
-          <span>{{ t.titulo }} · {{ dataBR(t.data) }}</span>
-        </header>
-        @if (modoTeste) { <p class="teste">Modo teste · relógio simulado: {{ agora().toLocaleString('pt-BR') }}</p> }
-
-        <div class="segmento" role="group" aria-label="Jogo que você está lançando">
-          @for (j of jogos(); track j.cat) {
-            <button type="button" [class.ativa]="opCat() === j.cat" [attr.aria-pressed]="opCat() === j.cat" (click)="opEscolhido.set(j.cat)">
-              <span class="seg-nome">Categoria {{ j.cat }}</span>
-              <span class="seg-info">{{ j.p.status === 'agendado' ? j.jogo.hora : rotulos[j.p.status] }} · {{ j.p.mandante }}–{{ j.p.visitante }}</span>
-            </button>
-          }
-        </div>
-
-        @if (opJogo(); as j) {
-          <div class="op-placar" [class.cat-b]="j.cat === 'B'">
-            <span class="status" [class.vivo]="aoVivo(j.p)">
-              @if (aoVivo(j.p)) { <span class="pulso" aria-hidden="true"></span> }
-              {{ rotulos[j.p.status] }} @if (j.relogio) { <b class="minuto">{{ j.relogio }}</b> }
-            </span>
-            <div class="op-times">
-              @for (lado of ['mandante', 'visitante']; track lado) {
-                @let nome = lado === 'mandante' ? j.jogo.mandante : j.jogo.visitante;
-                <div class="op-time">
-                  <img [src]="escudos[nome]" alt="" />
-                  <span class="op-nome">{{ nome }}</span>
-                  <b class="op-num">{{ lado === 'mandante' ? j.p.mandante : j.p.visitante }}</b>
-                  <button type="button" class="op-gol" (click)="pedirAutor(j.cat, $any(lado), nome)" [attr.aria-label]="'Gol de ' + nome">+ GOL</button>
-                  <button type="button" class="op-desfaz" (click)="gol(j.cat, $any(lado), -1)" [attr.aria-label]="'Tirar o último gol de ' + nome">Desfazer gol</button>
-                </div>
-              }
-            </div>
-
-            @if (proximo(j.p.status); as prox) {
-              <button type="button" class="op-proximo" (click)="mudarStatus(j.cat, prox.status)">{{ prox.rotulo }}</button>
-            } @else {
-              <p class="op-fim">Jogo encerrado</p>
-            }
-          </div>
-
-          <details class="op-mais">
-            <summary>Mais opções</summary>
-            <div class="op-status" role="group" aria-label="Corrigir a situação do jogo">
-              @for (s of statusLista; track s) {
-                <button type="button" [class.on]="j.p.status === s" [attr.aria-pressed]="j.p.status === s" (click)="mudarStatus(j.cat, s)">{{ rotulos[s] }}</button>
-              }
-            </div>
-            @if (estado(); as e) {
-              <div class="op-status" role="group" aria-label="Jogo em destaque no site">
-                <span>Destaque no site:</span>
-                <button type="button" [class.on]="!e.destaque" [attr.aria-pressed]="!e.destaque" (click)="destacar(null)">Automático</button>
-                <button type="button" [class.on]="e.destaque === 'B'" [attr.aria-pressed]="e.destaque === 'B'" (click)="destacar('B')">Cat. B</button>
-                <button type="button" [class.on]="e.destaque === 'A'" [attr.aria-pressed]="e.destaque === 'A'" (click)="destacar('A')">Cat. A</button>
-              </div>
-            }
-            <button type="button" class="zerar" (click)="zerar()">Zerar placares da noite</button>
-            <p class="aviso">Protótipo: o placar fica só neste navegador.</p>
-          </details>
-
-          @if (escolhendo(); as esc) {
-            <div class="folha-fundo" (click)="escolhendo.set(null)"></div>
-            <div class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">
-              <h2 id="folha-titulo">Gol de {{ esc.time }} · quem marcou?</h2>
-              <div class="folha-lista">
-                @for (n of elenco(esc.cat, esc.time); track n) {
-                  <button type="button" (click)="confirmarGol(n)">{{ n }}</button>
-                }
-              </div>
-              <button type="button" class="folha-sem" (click)="confirmarGol('')">Não sei quem fez · lançar só o gol</button>
-              <button type="button" class="folha-cancelar" (click)="escolhendo.set(null)">Cancelar</button>
-            </div>
-          }
-        }
-      </div>
-    </section>
-  }
 } @else {
   <section class="palco"><div class="wrap"><p class="vazio">Nenhuma transmissão cadastrada.</p></div></section>
 }

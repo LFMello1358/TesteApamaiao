@@ -1,20 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ELENCO_SERIE_A } from '../../shared/data/serie-a.data';
-import { ELENCO_SERIE_B } from '../../shared/data/serie-b.data';
 import { ComponetsComponent } from '../../componentes/componets/componets.component';
 import { ESCUDOS, JogoTransmitido, Transmissao, TRANSMISSOES } from '../../shared/data/transmissoes';
 import { SUMULAS_SERIE_A } from '../../shared/data/sumulas-serie-a';
 import { SUMULAS_SERIE_B } from '../../shared/data/sumulas-serie-b';
 import { SumulaDoJogo } from '../../shared/models/campeonato.model';
-import { Categoria, GolAoVivo, PlacarAoVivoService, PlacarJogo, STATUS_ROTULO, StatusJogo } from '../../shared/campeonato/placar-ao-vivo';
+import { Categoria, GolAoVivo, PlacarAoVivoService, PlacarJogo, STATUS_ROTULO } from '../../shared/campeonato/placar-ao-vivo';
 
 /**
  * Página "Ao vivo" (PROTÓTIPO): placar dos dois jogos da noite (B às 20h, A às 21h).
  * - Destaque automático: antes das 21h mostra o B, depois o A. Quando o operador inicia um jogo,
  *   ele vira o destaque na hora.
  * - Teste fora do horário: /ao-vivo?data=2026-11-25&hora=20:10 (o relógio anda a partir dessa hora).
- * - Painel do operador: /ao-vivo?painel=1 (mesmos parâmetros de teste).
  */
 @Component({
   selector: 'app-ao-vivo-page',
@@ -28,10 +25,8 @@ export class AoVivoPageComponent implements OnDestroy {
   readonly placar = inject(PlacarAoVivoService);
   readonly escudos = ESCUDOS;
   readonly rotulos = STATUS_ROTULO;
-  readonly statusLista: StatusJogo[] = ['agendado', '1t', 'intervalo', '2t', 'encerrado'];
 
   private readonly params = this.rota.snapshot.queryParamMap;
-  readonly painel = this.params.get('painel') === '1';
   readonly modoTeste = !!(this.params.get('data') || this.params.get('hora'));
 
   /** relógio da página (simulado no modo teste) */
@@ -110,48 +105,8 @@ export class AoVivoPageComponent implements OnDestroy {
     clearTimeout(this.golTimer);
   }
 
-  // ---- autor do gol ----
-  /** time aguardando a escolha do autor no painel */
-  readonly escolhendo = signal<{ cat: Categoria; lado: 'mandante' | 'visitante'; time: string } | null>(null);
-
-  elenco(cat: Categoria, time: string): string[] {
-    const lista = cat === 'A' ? ELENCO_SERIE_A : ELENCO_SERIE_B;
-    return (lista.find(t => t.name === time)?.players ?? []).map(p => p.name.trim())
-      .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  }
-
   golsDoLado(p: PlacarJogo, lado: 'mandante' | 'visitante'): GolAoVivo[] {
     return (p.gols ?? []).filter(g => g.lado === lado);
-  }
-
-  pedirAutor(cat: Categoria, lado: 'mandante' | 'visitante', time: string): void {
-    this.escolhendo.set({ cat, lado, time });
-  }
-
-  confirmarGol(jogador: string): void {
-    const e = this.escolhendo();
-    const t = this.transmissao();
-    if (!e || !t) return;
-    const j = this.jogos().find(x => x.cat === e.cat);
-    const minuto = j?.relogio ? (j.p.status === '2t' ? `${j.relogio} 2ºT` : j.relogio) : '';
-    this.placar.gol(t.data, e.cat, e.lado, 1, jogador, minuto);
-    this.escolhendo.set(null);
-  }
-
-  // ---- painel simples: opera um jogo por vez ----
-  readonly opEscolhido = signal<Categoria | null>(null);
-  readonly opCat = computed<Categoria>(() => this.opEscolhido() ?? this.destaque());
-  readonly opJogo = computed(() => this.jogos().find(j => j.cat === this.opCat()) ?? null);
-
-  /** próximo passo do jogo, mostrado como botão principal do painel */
-  proximo(s: StatusJogo): { status: StatusJogo; rotulo: string } | null {
-    switch (s) {
-      case 'agendado': return { status: '1t', rotulo: 'Começar 1º tempo' };
-      case '1t': return { status: 'intervalo', rotulo: 'Intervalo' };
-      case 'intervalo': return { status: '2t', rotulo: 'Começar 2º tempo' };
-      case '2t': return { status: 'encerrado', rotulo: 'Encerrar jogo' };
-      default: return null;
-    }
   }
 
   escolher(cat: Categoria): void {
@@ -169,20 +124,6 @@ export class AoVivoPageComponent implements OnDestroy {
   dataBR(iso: string): string {
     const [a, m, d] = iso.split('-');
     return `${d}/${m}/${a}`;
-  }
-
-  // ---- painel do operador ----
-  gol(cat: Categoria, lado: 'mandante' | 'visitante', delta: 1 | -1): void {
-    const t = this.transmissao(); if (t) this.placar.gol(t.data, cat, lado, delta);
-  }
-  mudarStatus(cat: Categoria, s: StatusJogo): void {
-    const t = this.transmissao(); if (t) this.placar.status(t.data, cat, s);
-  }
-  destacar(cat: Categoria | null): void {
-    const t = this.transmissao(); if (t) this.placar.destacar(t.data, cat);
-  }
-  zerar(): void {
-    const t = this.transmissao(); if (t && confirm('Zerar os dois placares desta noite?')) this.placar.zerar(t.data);
   }
 
   // ---- auxiliares ----

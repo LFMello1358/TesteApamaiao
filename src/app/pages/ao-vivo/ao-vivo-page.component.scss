@@ -39,7 +39,7 @@ $live: #ff4d42;
 
 .topo {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  .sobre { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: $green-light; }
+  .sobre { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: $green; }
   h1 { color: $ink; margin: 4px 0 0; font-size: clamp(28px, 6.4vw, 42px); font-weight: 800; letter-spacing: -1.2px; line-height: 1.02; }
 }
 .selo-vivo, .selo-prox {
@@ -79,7 +79,7 @@ $live: #ff4d42;
 }
 .seguir {
   align-self: center; min-height: 44px; padding: 0 8px; border: 0; background: none;
-  color: $green-light; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  color: $green; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
   &:focus-visible { outline: 2px solid $green-light; outline-offset: 2px; border-radius: 6px; }
 }
 
@@ -138,8 +138,8 @@ $live: #ff4d42;
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: rgba($white, .9); }
   .dir { align-items: flex-end; text-align: right; }
   li { display: flex; align-items: center; gap: 6px; }
-  small { color: $lime; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .bola { font-size: 11px; }
+  small { color: $lime; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bola { font-size: 12px; }
 }
 
 .faixa {
@@ -147,7 +147,7 @@ $live: #ff4d42;
   margin: 18px 0 0; padding: 12px 14px; border-radius: 16px;
   background: rgba($black, .26); border: 1px solid rgba($white, .1);
   div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  dt { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: rgba($white, .62); }
+  dt { font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: rgba($white, .8); }
   dd { margin: 0; font-size: 14px; font-weight: 700; }
   .lima { color: $lime; }
 }
@@ -196,100 +196,9 @@ $live: #ff4d42;
   .faixa { margin-top: 12px; padding: 9px 10px; gap: 6px 14px; dd { font-size: 13px; } }
 }
 
-// ================= painel do operador =================
-.op {
-  min-height: calc(100vh - 74px);
-  padding: 18px 0 40px;
-  background: $page; color: $ink;
-}
-.op-wrap { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 14px; display: flex; flex-direction: column; gap: 14px; }
-.op-topo {
-  h1 { margin: 0; font-size: 22px; font-weight: 800; color: $ink; }
-  span { font-size: 13px; color: $muted; }
-}
-.op-placar {
-  --g1: #{$green}; --g2: #{$green-deep};
-  display: flex; flex-direction: column; align-items: center; gap: 14px; color: $white;
-  padding: 16px 12px; border-radius: 22px;
-  background: linear-gradient(165deg, var(--g1), var(--g2));
-  border: 1px solid rgba($white, .14);
-}
-.op-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-.op-time {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  img { width: 44px; height: 44px; object-fit: contain; }
-  .op-nome { font-weight: 700; font-size: 15px; }
-  .op-num { font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-}
-.op-gol, .op-desfaz, .op-proximo, .folha button, .op-mais button {
-  font: inherit; cursor: pointer; border-radius: 16px;
-  transition: transform 120ms var(--ease), filter 120ms var(--ease), background-color 120ms var(--ease);
-  &:active { transform: translateY(1px) scale(.985); transition-duration: 90ms; }
-  &:focus-visible { outline: 3px solid $lime; outline-offset: 2px; }
-}
-.op-gol {
-  width: 100%; min-height: 72px; border: 0;
-  background: $lime; color: $green-deep; font-size: 22px; font-weight: 900; letter-spacing: .5px;
-  box-shadow: 0 10px 24px rgba($black, .3);
-  &:hover { filter: brightness(.96); transition-duration: 150ms; }
-}
-.op-desfaz {
-  width: 100%; min-height: 44px; border: 1px solid rgba($white, .25);
-  background: transparent; color: rgba($white, .85); font-size: 13px;
-  &:hover { background: rgba($white, .08); }
-}
-.op-proximo {
-  width: 100%; min-height: 60px; border: 0;
-  background: $white; color: $green-deep; font-size: 18px; font-weight: 800;
-  &:hover { filter: brightness(.95); }
-}
-.op-fim { margin: 0; font-weight: 700; color: rgba($white, .8); }
-
-.op-mais {
-  border-radius: 16px; background: $white; border: 1px solid $line;
-  summary {
-    min-height: 48px; display: flex; align-items: center; padding: 0 14px;
-    cursor: pointer; font-weight: 700; color: $ink;
-    &:focus-visible { outline: 2px solid $green-light; outline-offset: 2px; border-radius: 12px; }
-  }
-  > :not(summary) { margin: 0 14px 12px; }
-  button {
-    min-height: 44px; padding: 0 12px; border: 1px solid $line; border-radius: 12px;
-    background: transparent; color: $ink; font-weight: 600;
-    &.on { background: $green; color: $white; border-color: $green; }
-  }
-  .aviso { font-size: 12px; color: $muted; }
-}
-.op-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; span { font-size: 13px; color: $muted; } }
-.zerar { color: #c0392b !important; }
-
-// escolha do autor: folha que sobe de baixo
-.folha-fundo { position: fixed; inset: 0; z-index: 3000; background: rgba($black, .45); }
-.folha {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3001;
-  max-height: 85vh; overflow-y: auto;
-  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 22px 22px 0 0; background: $white; color: $ink; border-top: 1px solid $line;
-  animation: sobe 220ms var(--ease-enter);
-  h2 { margin: 0 0 12px; font-size: 17px; }
-  max-width: 560px; margin: 0 auto;
-}
-@keyframes sobe { from { transform: translateY(40px); opacity: 0; } }
-.folha-lista {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-  button {
-    min-height: 52px; padding: 0 10px; border: 1px solid $line;
-    background: $page; color: $ink; font-weight: 700; font-size: 15px;
-    &:hover { background: #e7efe9; }
-  }
-}
-.folha-sem, .folha-cancelar { width: 100%; min-height: 52px; margin-top: 10px; border: 0; font-weight: 700; }
-.folha-sem { background: $green; color: $white; }
-.folha-cancelar { background: transparent; color: $muted; border: 1px solid $line !important; }
-
 @media (prefers-reduced-motion: reduce) {
-  .pulso, .ponto-vivo, .numeros.bump span, .gol, .gol img, .placar, .folha { animation: none !important; }
-  .segmento button, .op-gol, .op-desfaz, .op-proximo, .folha button, .op-mais button { transition: none !important; transform: none !important; }
+  .pulso, .ponto-vivo, .numeros.bump span, .gol, .gol img, .placar { animation: none !important; }
+  .segmento button, .seguir, .res-ver { transition: none !important; transform: none !important; }
 }
 
 // resultado do jogo que já terminou (fica na página enquanto o outro está ao vivo)
@@ -320,6 +229,6 @@ $live: #ff4d42;
   display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
   ul { list-style: none; margin: 0; padding: 0; font-size: 12px; color: $muted; display: flex; flex-direction: column; gap: 2px; }
   .dir { text-align: right; }
-  small { color: $green-light; font-weight: 700; }
+  small { color: $green; font-size: 12px; font-weight: 700; }
 }
 .res-agregado { margin: 8px 0 0; text-align: center; font-size: 13px; color: $green; font-weight: 700; }
