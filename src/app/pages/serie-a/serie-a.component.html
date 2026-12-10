@@ -18,81 +18,163 @@
     <h2>FASE FINAL — MATA-MATA</h2>
     <p class="mata-descricao">Campeonato 2026</p>
 
-    <!-- QUARTAS DE FINAL -->
-    <section class="mata-fase">
+    <!-- GRANDE FINAL -->
+    <section class="mata-fase mata-fase-final">
 
-      <h3>QUARTAS DE FINAL</h3>
+      <h3>🏆 GRANDE FINAL</h3>
 
       <div class="mata-lista">
 
-        @for (jogo of confrontosQuartas; track $index; let i = $index) {
-          <div class="mata-jogo"
-            >
-            <div class="mata-cabecalho">
-              CONFRONTO {{ i + 1 }}
-            </div>
-            <div class="mata-duelo">
-              <!-- TIME DA ESQUERDA -->
-              <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeA">
-                @if (jogo.timeA?.icon) {
-                  <img
-                    [src]="$safeNavigationMigration(jogo.timeA?.icon)"
-                    [alt]="$safeNavigationMigration(jogo.timeA?.name)"
-                    />
-                }
-                <strong>{{ jogo.timeA?.name || 'A definir' }}</strong>
-              </div>
-              <!-- PLACARES NO CENTRO -->
-              <div class="mata-placares">
-                <div class="mata-placar-linha">
-                  <small>IDA</small>
-                  <strong>
-                    {{ jogo.placar.idaA ?? '-' }}
-                    <span>X</span>
-                    {{ jogo.placar.idaB ?? '-' }}
-                  </strong>
-                </div>
-                <div class="mata-placar-linha">
-                  <small>VOLTA</small>
-                  <strong>
-                    {{ jogo.placar.voltaA ?? '-' }}
-                    <span>X</span>
-                    {{ jogo.placar.voltaB ?? '-' }}
-                  </strong>
-                </div>
-                @if (jogo.completo) {
-                  <div class="mata-agregado">
-                    AGREGADO:
-                    {{ jogo.totalA }} X {{ jogo.totalB }}
-                  </div>
-                }
-              </div>
-              <!-- TIME DA DIREITA -->
-              <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeB">
-                @if (jogo.timeB?.icon) {
-                  <img
-                    [src]="$safeNavigationMigration(jogo.timeB?.icon)"
-                    [alt]="$safeNavigationMigration(jogo.timeB?.name)"
-                    />
-                }
-                <strong>{{ jogo.timeB?.name || 'A definir' }}</strong>
-              </div>
-            </div>
-            <div class="mata-datas">
-              <span>IDA: {{ jogo.dataIda }} • 21:00</span>
-              <span>VOLTA: {{ jogo.dataVolta }} • 21:00</span>
-            </div>
-            <div class="mata-status">
-              {{ jogo.status }}
-            </div>
-            @if (jogo.timeA && jogo.timeB) {
-              <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'quartas', confronto: i }">Estatísticas →</a>
-            }
+        <div class="mata-jogo mata-jogo-final">
+
+          <div class="mata-cabecalho">
+            DISPUTA DO TÍTULO
           </div>
-        }
+
+          <div class="mata-duelo">
+
+            <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!confrontoFinal.perdedor && confrontoFinal.perdedor === confrontoFinal.timeA">
+              @if (confrontoFinal.timeA?.icon) {
+                <img
+                  [src]="$safeNavigationMigration(confrontoFinal.timeA?.icon)"
+                  [alt]="$safeNavigationMigration(confrontoFinal.timeA?.name)"
+                  />
+              }
+              <strong>
+                {{ confrontoFinal.timeA?.name || 'A definir' }}
+              </strong>
+            </div>
+
+            <div class="mata-placares">
+
+              <div class="mata-placar-linha">
+                <small>1º JOGO</small>
+                <strong>
+                  {{ confrontoFinal.placar.idaA ?? '-' }}
+                  <span>X</span>
+                  {{ confrontoFinal.placar.idaB ?? '-' }}
+                </strong>
+              </div>
+
+              <div class="mata-placar-linha">
+                <small>2º JOGO</small>
+                <strong>
+                  {{ confrontoFinal.placar.voltaA ?? '-' }}
+                  <span>X</span>
+                  {{ confrontoFinal.placar.voltaB ?? '-' }}
+                </strong>
+              </div>
+
+              @if (confrontoFinal.completo) {
+                <div class="mata-agregado">
+                  AGREGADO:
+                  {{ confrontoFinal.totalA }} X {{ confrontoFinal.totalB }}
+                </div>
+              }
+
+            </div>
+
+            <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!confrontoFinal.perdedor && confrontoFinal.perdedor === confrontoFinal.timeB">
+              @if (confrontoFinal.timeB?.icon) {
+                <img
+                  [src]="$safeNavigationMigration(confrontoFinal.timeB?.icon)"
+                  [alt]="$safeNavigationMigration(confrontoFinal.timeB?.name)"
+                  />
+              }
+              <strong>
+                {{ confrontoFinal.timeB?.name || 'A definir' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="mata-datas">
+            <span>1º JOGO: 10/12/2026 • 21:00@if (confrontoFinal.timeA && confrontoFinal.timeB) { • mando: {{ confrontoFinal.timeA.name }}}</span>
+            <span>2º JOGO: 17/12/2026 • 21:00@if (confrontoFinal.timeA && confrontoFinal.timeB) { • mando: {{ confrontoFinal.timeB.name }}}</span>
+          </div>
+
+          <div class="mata-status">
+            {{ confrontoFinal.status }}
+          </div>
+          @if (confrontoFinal.timeA && confrontoFinal.timeB) {
+            <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'final', confronto: 0 }">Estatísticas →</a>
+          }
+
+        </div>
 
       </div>
     </section>
+
+    <!-- TERCEIRO LUGAR -->
+    <section class="mata-fase mata-fase-terceiro">
+
+      <h3>DISPUTA DE 3º LUGAR</h3>
+
+      <div class="mata-lista">
+
+        <div class="mata-jogo mata-jogo-terceiro">
+
+          <div class="mata-cabecalho">
+            DISPUTA DO TERCEIRO LUGAR
+          </div>
+
+          <div class="mata-duelo">
+
+            <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!disputaTerceiroLugar.perdedor && disputaTerceiroLugar.perdedor === disputaTerceiroLugar.timeA">
+              @if (disputaTerceiroLugar.timeA?.icon) {
+                <img
+                  [src]="$safeNavigationMigration(disputaTerceiroLugar.timeA?.icon)"
+                  [alt]="$safeNavigationMigration(disputaTerceiroLugar.timeA?.name)"
+                  />
+              }
+              <strong>
+                {{ disputaTerceiroLugar.timeA?.name || 'A definir' }}
+              </strong>
+            </div>
+
+            <div class="mata-placares">
+
+              <div class="mata-placar-linha">
+                <small>JOGO ÚNICO</small>
+                <strong>
+                  {{ disputaTerceiroLugar.placar.golsA ?? '-' }}
+                  <span>X</span>
+                  {{ disputaTerceiroLugar.placar.golsB ?? '-' }}
+                </strong>
+              </div>
+
+            </div>
+
+            <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!disputaTerceiroLugar.perdedor && disputaTerceiroLugar.perdedor === disputaTerceiroLugar.timeB">
+              @if (disputaTerceiroLugar.timeB?.icon) {
+                <img
+                  [src]="$safeNavigationMigration(disputaTerceiroLugar.timeB?.icon)"
+                  [alt]="$safeNavigationMigration(disputaTerceiroLugar.timeB?.name)"
+                  />
+              }
+              <strong>
+                {{ disputaTerceiroLugar.timeB?.name || 'A definir' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="mata-datas">
+            <span>17/12/2026 • 20:00</span>
+          </div>
+
+          <div class="mata-status">
+            {{ disputaTerceiroLugar.status }}
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CAMINHO ATÉ A FINAL: semifinais e quartas recolhidas -->
+    <details class="mata-caminho">
+      <summary>Caminho até a final · semifinais e quartas</summary>
 
     <!-- SEMIFINAIS -->
     <section class="mata-fase">
@@ -170,159 +252,83 @@
       </div>
     </section>
 
-    <!-- GRANDE FINAL -->
+    <!-- QUARTAS DE FINAL -->
     <section class="mata-fase">
 
-      <h3>GRANDE FINAL</h3>
+      <h3>QUARTAS DE FINAL</h3>
 
       <div class="mata-lista">
 
-        <div class="mata-jogo mata-jogo-final">
-
-          <div class="mata-cabecalho">
-            DISPUTA DO TÍTULO
-          </div>
-
-          <div class="mata-duelo">
-
-            <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!confrontoFinal.perdedor && confrontoFinal.perdedor === confrontoFinal.timeA">
-              @if (confrontoFinal.timeA?.icon) {
-                <img
-                  [src]="$safeNavigationMigration(confrontoFinal.timeA?.icon)"
-                  [alt]="$safeNavigationMigration(confrontoFinal.timeA?.name)"
-                  />
-              }
-              <strong>
-                {{ confrontoFinal.timeA?.name || 'A definir' }}
-              </strong>
+        @for (jogo of confrontosQuartas; track $index; let i = $index) {
+          <div class="mata-jogo"
+            >
+            <div class="mata-cabecalho">
+              CONFRONTO {{ i + 1 }}
             </div>
-
-            <div class="mata-placares">
-
-              <div class="mata-placar-linha">
-                <small>1º JOGO</small>
-                <strong>
-                  {{ confrontoFinal.placar.idaA ?? '-' }}
-                  <span>X</span>
-                  {{ confrontoFinal.placar.idaB ?? '-' }}
-                </strong>
+            <div class="mata-duelo">
+              <!-- TIME DA ESQUERDA -->
+              <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeA">
+                @if (jogo.timeA?.icon) {
+                  <img
+                    [src]="$safeNavigationMigration(jogo.timeA?.icon)"
+                    [alt]="$safeNavigationMigration(jogo.timeA?.name)"
+                    />
+                }
+                <strong>{{ jogo.timeA?.name || 'A definir' }}</strong>
               </div>
-
-              <div class="mata-placar-linha">
-                <small>2º JOGO</small>
-                <strong>
-                  {{ confrontoFinal.placar.voltaA ?? '-' }}
-                  <span>X</span>
-                  {{ confrontoFinal.placar.voltaB ?? '-' }}
-                </strong>
-              </div>
-
-              @if (confrontoFinal.completo) {
-                <div class="mata-agregado">
-                  AGREGADO:
-                  {{ confrontoFinal.totalA }} X {{ confrontoFinal.totalB }}
+              <!-- PLACARES NO CENTRO -->
+              <div class="mata-placares">
+                <div class="mata-placar-linha">
+                  <small>IDA</small>
+                  <strong>
+                    {{ jogo.placar.idaA ?? '-' }}
+                    <span>X</span>
+                    {{ jogo.placar.idaB ?? '-' }}
+                  </strong>
                 </div>
-              }
-
-            </div>
-
-            <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!confrontoFinal.perdedor && confrontoFinal.perdedor === confrontoFinal.timeB">
-              @if (confrontoFinal.timeB?.icon) {
-                <img
-                  [src]="$safeNavigationMigration(confrontoFinal.timeB?.icon)"
-                  [alt]="$safeNavigationMigration(confrontoFinal.timeB?.name)"
-                  />
-              }
-              <strong>
-                {{ confrontoFinal.timeB?.name || 'A definir' }}
-              </strong>
-            </div>
-
-          </div>
-
-          <div class="mata-datas">
-            <span>1º JOGO: 10/12/2026 • 21:00@if (confrontoFinal.timeA) { • mando: {{ confrontoFinal.timeA.name }}}</span>
-            <span>2º JOGO: 17/12/2026 • 21:00@if (confrontoFinal.timeB) { • mando: {{ confrontoFinal.timeB.name }}}</span>
-          </div>
-
-          <div class="mata-status">
-            {{ confrontoFinal.status }}
-          </div>
-          @if (confrontoFinal.timeA && confrontoFinal.timeB) {
-            <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'final', confronto: 0 }">Estatísticas →</a>
-          }
-
-        </div>
-
-      </div>
-    </section>
-
-    <!-- TERCEIRO LUGAR -->
-    <section class="mata-fase">
-
-      <h3>DISPUTA DE 3º LUGAR</h3>
-
-      <div class="mata-lista">
-
-        <div class="mata-jogo mata-jogo-terceiro">
-
-          <div class="mata-cabecalho">
-            DISPUTA DO TERCEIRO LUGAR
-          </div>
-
-          <div class="mata-duelo">
-
-            <div class="mata-equipe mata-equipe-a" [class.eliminado]="!!disputaTerceiroLugar.perdedor && disputaTerceiroLugar.perdedor === disputaTerceiroLugar.timeA">
-              @if (disputaTerceiroLugar.timeA?.icon) {
-                <img
-                  [src]="$safeNavigationMigration(disputaTerceiroLugar.timeA?.icon)"
-                  [alt]="$safeNavigationMigration(disputaTerceiroLugar.timeA?.name)"
-                  />
-              }
-              <strong>
-                {{ disputaTerceiroLugar.timeA?.name || 'A definir' }}
-              </strong>
-            </div>
-
-            <div class="mata-placares">
-
-              <div class="mata-placar-linha">
-                <small>JOGO ÚNICO</small>
-                <strong>
-                  {{ disputaTerceiroLugar.placar.golsA ?? '-' }}
-                  <span>X</span>
-                  {{ disputaTerceiroLugar.placar.golsB ?? '-' }}
-                </strong>
+                <div class="mata-placar-linha">
+                  <small>VOLTA</small>
+                  <strong>
+                    {{ jogo.placar.voltaA ?? '-' }}
+                    <span>X</span>
+                    {{ jogo.placar.voltaB ?? '-' }}
+                  </strong>
+                </div>
+                @if (jogo.completo) {
+                  <div class="mata-agregado">
+                    AGREGADO:
+                    {{ jogo.totalA }} X {{ jogo.totalB }}
+                  </div>
+                }
               </div>
-
+              <!-- TIME DA DIREITA -->
+              <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!jogo.perdedor && jogo.perdedor === jogo.timeB">
+                @if (jogo.timeB?.icon) {
+                  <img
+                    [src]="$safeNavigationMigration(jogo.timeB?.icon)"
+                    [alt]="$safeNavigationMigration(jogo.timeB?.name)"
+                    />
+                }
+                <strong>{{ jogo.timeB?.name || 'A definir' }}</strong>
+              </div>
             </div>
-
-            <div class="mata-equipe mata-equipe-b" [class.eliminado]="!!disputaTerceiroLugar.perdedor && disputaTerceiroLugar.perdedor === disputaTerceiroLugar.timeB">
-              @if (disputaTerceiroLugar.timeB?.icon) {
-                <img
-                  [src]="$safeNavigationMigration(disputaTerceiroLugar.timeB?.icon)"
-                  [alt]="$safeNavigationMigration(disputaTerceiroLugar.timeB?.name)"
-                  />
-              }
-              <strong>
-                {{ disputaTerceiroLugar.timeB?.name || 'A definir' }}
-              </strong>
+            <div class="mata-datas">
+              <span>IDA: {{ jogo.dataIda }} • 21:00</span>
+              <span>VOLTA: {{ jogo.dataVolta }} • 21:00</span>
             </div>
-
+            <div class="mata-status">
+              {{ jogo.status }}
+            </div>
+            @if (jogo.timeA && jogo.timeB) {
+              <a class="mata-ver-mais" routerLink="/categoria-a/scout" [queryParams]="{ fase: 'quartas', confronto: i }">Estatísticas →</a>
+            }
           </div>
-
-          <div class="mata-datas">
-            <span>17/12/2026 • 20:00</span>
-          </div>
-
-          <div class="mata-status">
-            {{ disputaTerceiroLugar.status }}
-          </div>
-
-        </div>
+        }
 
       </div>
     </section>
+
+    </details>
 
   </div>
 

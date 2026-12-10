@@ -6,6 +6,26 @@
   <!-- PENEIRA 2027: aviso institucional (modal ao entrar + faixa; some depois de 30/11) -->
   <app-aviso-peneira></app-aviso-peneira>
 
+  <!-- CONVOCADOS 2027: destaque da lista oficial de selecionados -->
+  <section class="convocados-home" aria-labelledby="convocados-home-titulo">
+    <span class="conv-brilho" aria-hidden="true"></span>
+    <div class="conv-texto">
+      <span class="conv-selo"><mat-icon aria-hidden="true">verified</mat-icon> Saiu a lista oficial</span>
+      <h2 id="convocados-home-titulo">Convocados <span>APAMAIÃO 2027</span></h2>
+      <p>Confira os selecionados para a próxima temporada: as listas oficiais das Categorias A e B já saíram.</p>
+    </div>
+    <div class="conv-botoes">
+      <a class="conv-botao destaque" routerLink="/convocados-2027" [queryParams]="{ cat: 'A' }">
+        <span><small>Categoria A</small> Ver convocados</span>
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+      <a class="conv-botao destaque" routerLink="/convocados-2027" [queryParams]="{ cat: 'B' }">
+        <span><small>Categoria B</small> Ver convocados</span>
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </div>
+  </section>
+
   <!-- REDES DO CAMPEONATO -->
   <section class="redes-home" aria-label="Redes do campeonato">
     <a class="rede-card instagram" [href]="linkInstagram" target="_blank" rel="noopener">
