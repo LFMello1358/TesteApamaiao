@@ -28,7 +28,7 @@ export function linkSecao(serie: Serie, secao: SecaoCategoria): { path: string; 
   const base = '/categoria-' + serie.toLowerCase();
   switch (secao) {
     case 'times': return { path: base, query: { aba: 'times' } };
-    case 'tabela': case 'mata-mata': case 'artilharia': return { path: base, query: { aba: secao } };
+    case 'jogos': case 'tabela': case 'mata-mata': case 'artilharia': return { path: base, query: { aba: secao } };
     case 'scout': return { path: base + '/scout', query: null };
     default: return { path: base, query: null };
   }
@@ -46,7 +46,9 @@ export function lerLocal(url: string): { serie: Serie | null; secao: SecaoCatego
     if (resto.startsWith('/times')) return { serie, secao: 'times' };
     const aba = q.get('aba');
     if (aba === 'times' || aba === 'tabela' || aba === 'mata-mata' || aba === 'artilharia') return { serie, secao: aba };
-    return { serie, secao: 'jogos' };
+    if (aba === 'jogos') return { serie, secao: 'jogos' };
+    // sem ?aba=: a categoria abre na Classificação quando o campeonato já começou
+    return { serie, secao: dadosCategoria(serie).iniciada ? 'tabela' : 'jogos' };
   }
   return { serie: null, secao: null };
 }
