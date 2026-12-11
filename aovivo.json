@@ -4,9 +4,14 @@
     "destaque": "A",
     "jogos": {
       "A": {
-        "mandante": 1,
+        "mandante": 2,
         "visitante": 0,
         "gols": [
+          {
+            "lado": "mandante",
+            "jogador": "",
+            "minuto": ""
+          },
           {
             "lado": "mandante",
             "jogador": "",
@@ -35,6 +40,6 @@
         "inicioTempo": null
       }
     },
-    "atualizadoEm": 1796948829288
+    "atualizadoEm": 1796948831928
   }
 }
