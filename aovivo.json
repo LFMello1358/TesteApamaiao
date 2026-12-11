@@ -18,8 +18,8 @@
             "minuto": ""
           }
         ],
-        "status": "1t",
-        "inicioTempo": 1796947985682
+        "status": "intervalo",
+        "inicioTempo": null
       },
       "B": {
         "mandante": 1,
@@ -40,6 +40,6 @@
         "inicioTempo": null
       }
     },
-    "atualizadoEm": 1796948831928
+    "atualizadoEm": 1796949822383
   }
 }
