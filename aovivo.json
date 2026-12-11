@@ -7,8 +7,8 @@
         "mandante": 0,
         "visitante": 0,
         "gols": [],
-        "status": "2t",
-        "inicioTempo": 1796947965371
+        "status": "1t",
+        "inicioTempo": 1796947985682
       },
       "B": {
         "mandante": 1,
@@ -29,6 +29,6 @@
         "inicioTempo": null
       }
     },
-    "atualizadoEm": 1796948745371
+    "atualizadoEm": 1796948825682
   }
 }
