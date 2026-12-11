@@ -178,7 +178,7 @@ export const ELENCO_SERIE_A: TimeElenco[] = [
         { name: 'Rodrigo Pinheiro', position: 'Zagueiro', fouls: 0, yellowCard: 0, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
         { name: 'Victor Careca', position: 'Lateral 1', fouls: 1, yellowCard: 1, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
         { name: 'Flavinho', position: 'Lateral 2', fouls: 3, yellowCard: 1, redCard: 0, goals: 3,suspensao: false, jogosSuspensao: 1 },
-        { name: 'Belladonna', position: 'Volante', fouls: 3, yellowCard: 3, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Belladonna', position: 'Volante', fouls: 3, yellowCard: 3, redCard: 0, goals: 2, suspensao: true, jogosSuspensao: 1 },
         { name: 'Rafael Almeida', position: 'Meio Campo 1', fouls: 2, yellowCard: 2, redCard: 0, goals: 11, suspensao: false, jogosSuspensao: 1 },
         { name: 'Alexandre', position: 'Meio Campo 2', fouls: 0, yellowCard: 1, redCard: 0, goals: 8, suspensao: false, jogosSuspensao: 1 },
         { name: 'Thiago Pinheiro', position: 'Atacante', fouls: 2, yellowCard: 0, redCard: 0, goals: 3, suspensao: false, jogosSuspensao: 1 },
