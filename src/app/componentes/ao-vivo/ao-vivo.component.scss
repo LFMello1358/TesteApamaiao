@@ -167,25 +167,6 @@ h2 {
   &:focus-visible { outline: 3px solid $lime; outline-offset: 2px; }
 }
 
-.placar-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  margin-top: 8px;
-  border-radius: 14px;
-  border: 1px solid rgba($lime, 0.5);
-  background: rgba($lime, 0.08);
-  color: $lime;
-  font-size: 15px;
-  font-weight: 800;
-  text-decoration: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-  @media (hover: hover) { &:hover { background: rgba($lime, 0.16); transform: translateY(-2px); } }
-  &:active { transform: translateY(1px) scale(.985); }
-  &:focus-visible { outline: 3px solid $lime; outline-offset: 2px; }
-}
-
 .depois {
   margin-top: 8px;
   width: 100%;

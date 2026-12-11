@@ -6,7 +6,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { LINK_INSTAGRAM, LINK_YOUTUBE } from '../../shared/links';
 import { AoVivoComponent } from '../ao-vivo/ao-vivo.component';
-import { transmissaoAgora } from '../../shared/data/transmissoes';
 
 @Component({
   selector: 'app-componets',
@@ -21,14 +20,6 @@ export class ComponetsComponent {
 
   readonly linkInstagram = LINK_INSTAGRAM;
   readonly linkYoutube = LINK_YOUTUBE;
-
-  /** ponto vermelho no item "Ao vivo" do menu enquanto há jogo no ar */
-  /** O item "Ao vivo" do menu só aparece no horário dos jogos (ou no modo de teste: ?aovivo=AAAA-MM-DD / ?data=). */
-  get aoVivoAgora(): boolean {
-    const q = new URLSearchParams(location.search);
-    if (q.get('aovivo') || (location.pathname.startsWith('/ao-vivo') && q.get('data'))) return true;
-    return transmissaoAgora() !== null;
-  }
 
   // No celular o menu começa fechado (o ☰ abre); no desktop ele fica sempre visível pelo CSS.
   isMenuOpen = false;

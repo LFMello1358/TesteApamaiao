@@ -321,24 +321,3 @@ $shadow-soft: 0 6px 16px rgba(0, 0, 0, 0.45);
     &.youtube svg { color: #ff3b30; }
   }
 }
-
-/* item "Ao vivo" do menu: ponto vermelho piscando durante os jogos */
-.nav-vivo { display: inline-flex; align-items: center; gap: 6px; }
-.ponto-vivo {
-  width: 7px; height: 7px; border-radius: 50%; background: #ff4d42;
-  animation: ponto-vivo 1.4s infinite;
-}
-@keyframes ponto-vivo { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .ponto-vivo { animation: none; } }
-
-/* com o item "Ao vivo" o menu ficou mais largo: entre 1025 e 1240px ele aperta antes do título quebrar */
-@media (min-width: 1025px) and (max-width: 1240px) {
-  .navbar { gap: 12px; padding-left: 20px; padding-right: 20px; }
-  .logo { margin-right: 4px; }
-  .logo-texto { width: 156px; }
-  .titulo { font-size: 14px; }
-  .nav-item { padding: 0 7px; font-size: 14px; }
-  .menu-desktop { gap: 2px; }
-  .menu-desktop .mat-mdc-menu-trigger { padding: 0 6px !important; min-width: 0; }
-  .logo { flex-shrink: 0; }
-}

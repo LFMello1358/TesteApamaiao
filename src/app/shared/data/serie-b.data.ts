@@ -217,10 +217,10 @@ export const ELENCO_SERIE_B: TimeElenco[] = [
         { name: 'Carlinhos', position: 'Zagueiro', fouls: 2, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
         { name: 'Vitão', position: 'Lateral 1', fouls: 4, yellowCard: 0, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
         { name: 'Tevez', position: 'Lateral 2', fouls: 2, yellowCard: 0, redCard: 0, goals: 3, suspensao: false, jogosSuspensao: 1 },
-        { name: 'André Freixo', position: 'Volante', fouls: 3, yellowCard: 0, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
+        { name: 'André Freixo', position: 'Volante', fouls: 3, yellowCard: 1, redCard: 0, goals: 4, suspensao: false, jogosSuspensao: 1 },
         { name: 'Igor Brasil', position: 'Meio Campo 1', fouls: 1, yellowCard: 0, redCard: 0, goals: 21, suspensao: false, jogosSuspensao: 1 },
         { name: 'Latini', position: 'Meio Campo 2', fouls: 4, yellowCard: 1, redCard: 0, goals: 22, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Cristiano Motta', position: 'Atacante', fouls: 3, yellowCard: 1, redCard: 0, goals: 14, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Cristiano Motta', position: 'Atacante', fouls: 3, yellowCard: 1, redCard: 0, goals: 15, suspensao: false, jogosSuspensao: 1 },
         { name: 'Ezequiel', position: 'Flex 1', fouls: 1, yellowCard: 0, redCard: 0, goals: 14, suspensao: false, jogosSuspensao: 1 },
         { name: 'Slow', position: 'Flex 2', fouls: 3, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
         { name: 'Bazhuni', position: 'Flex 3', fouls: 6, yellowCard: 1, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 }
@@ -314,15 +314,15 @@ export const ELENCO_SERIE_B: TimeElenco[] = [
       icon: 'assets/img/mexico.png',
       players: [
         { name: 'Felipe', position: 'Goleiro', fouls: 8, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Mitidieri', position: 'Zagueiro', fouls: 2, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Ximbinha', position: 'Lateral 1', fouls: 6, yellowCard: 0, redCard: 0, goals: 8, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Maduro', position: 'Lateral 2', fouls: 2, yellowCard: 0, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Marcio Lima', position: 'Volante', fouls: 2, yellowCard: 3, redCard: 0, goals: 0, suspensao: true, jogosSuspensao: 1 },
+        { name: 'Mitidieri', position: 'Zagueiro', fouls: 2, yellowCard: 1, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Ximbinha', position: 'Lateral 1', fouls: 8, yellowCard: 0, redCard: 0, goals: 8, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Maduro', position: 'Lateral 2', fouls: 4, yellowCard: 0, redCard: 0, goals: 2, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Marcio Lima', position: 'Volante', fouls: 4, yellowCard: 3, redCard: 0, goals: 0, suspensao: true, jogosSuspensao: 1 },
         { name: 'Cupulille', position: 'Meio Campo 1', fouls: 3, yellowCard: 0, redCard: 0, goals: 15, suspensao: false, jogosSuspensao: 1 },
         { name: 'Léo Barbosa', position: 'Meio Campo 2', fouls: 8, yellowCard: 0, redCard: 0, goals: 5, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Maguila', position: 'Atacante', fouls: 4, yellowCard: 0, redCard: 0, goals: 12, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Maguila', position: 'Atacante', fouls: 4, yellowCard: 0, redCard: 0, goals: 13, suspensao: false, jogosSuspensao: 1 },
         { name: 'Serginho', position: 'Flex 1', fouls: 1, yellowCard: 0, redCard: 0, goals: 9, suspensao: false, jogosSuspensao: 1 },
-        { name: 'Ratinho', position: 'Flex 2', fouls: 1, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
+        { name: 'Ratinho', position: 'Flex 2', fouls: 1, yellowCard: 1, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 },
         { name: 'Bido', position: 'Flex 3', fouls: 4, yellowCard: 0, redCard: 0, goals: 0, suspensao: false, jogosSuspensao: 1 }
       ],
       points: 0, games: 0, wins: 0, draws: 0, losses: 0,
@@ -390,8 +390,8 @@ export const PLACARES_MATA_MATA_SERIE_B: PlacaresMataMata = {
     },
 
     final: {
-      idaA: null,
-      idaB: null,
+      idaA: 1,
+      idaB: 1,
       voltaA: null,
       voltaB: null
     },
@@ -408,15 +408,15 @@ export const ARTILHARIA_SERIE_B: Artilheiro[] = [
       { name: 'Latini', goals: 22, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'Igor Brasil', goals: 21, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'José Marcio', goals: 18, time: 'Holanda', icon: 'assets/img/holanda.png' },
+      { name: 'Cristiano Motta', goals: 15, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'Cupulille', goals: 15, time: 'México', icon: 'assets/img/mexico.png' },
       { name: 'Eloir', goals: 15, time: 'Uruguai', icon: 'assets/img/uruguai.png' },
-      { name: 'Cristiano Motta', goals: 14, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'Ezequiel', goals: 14, time: 'Espanha', icon: 'assets/img/espanha.png' },
       { name: 'Naval', goals: 14, time: 'Itália', icon: 'assets/img/italia.png' },
       { name: 'França', goals: 13, time: 'Uruguai', icon: 'assets/img/uruguai.png' },
+      { name: 'Maguila', goals: 13, time: 'México', icon: 'assets/img/mexico.png' },
       { name: 'Romão', goals: 13, time: 'Inglaterra', icon: 'assets/img/inglaterra.png' },
       { name: 'Ferreira', goals: 12, time: 'França', icon: 'assets/img/frança.png' },
-      { name: 'Maguila', goals: 12, time: 'México', icon: 'assets/img/mexico.png' },
       { name: 'Silvio Cavalo', goals: 12, time: 'Portugal', icon: 'assets/img/portugal.png' },
       { name: 'Claudio', goals: 11, time: 'Alemanha', icon: 'assets/img/alemanha.png' },
       { name: 'Kiko', goals: 11, time: 'Brasil', icon: 'assets/img/brasil.png' },
@@ -526,7 +526,7 @@ export const GOLEIROS_SERIE_B: Goleiro[] = [
       },
       {
         name: 'Xingu',
-        goalsConceded: 30,
+        goalsConceded: 31,
         time: 'Espanha',
         icon: 'assets/img/espanha.png'
       },
@@ -556,7 +556,7 @@ export const GOLEIROS_SERIE_B: Goleiro[] = [
       },
       {
         name: 'Felipe',
-        goalsConceded: 42,
+        goalsConceded: 43,
         time: 'México',
         icon: 'assets/img/mexico.png'
       },

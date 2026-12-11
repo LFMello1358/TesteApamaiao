@@ -853,5 +853,66 @@ export const NOTICIAS: Noticia[] = [
       "Confrontos em 2026: México 2 × 0 · 2 × 2 · Espanha 2 × 0",
       "1º jogo: México × Espanha — 10/12, 20h · 2º jogo: 16/12 (Espanha tem a vantagem do empate)"
     ]
+  },
+  {
+    "id": "a-final-ida",
+    "categoria": "A",
+    "tipo": "jogo",
+    "rodada": "Final · ida",
+    "data": "2026-12-10",
+    "titulo": "Argentina faz 3 a 0 na ida da final, e agora a pergunta é: será que o Rei vai dar a volta por cima?",
+    "linhaFina": "Rafael Almeida faz dois, Alexandre marca o outro e a França precisa vencer por três gols na volta, em 17 de dezembro",
+    "chapeu": "Final · ida",
+    "jogo": {
+      "mandante": "Argentina",
+      "visitante": "França",
+      "placarMandante": 3,
+      "placarVisitante": 0
+    },
+    "corpo": [
+      "A Argentina fez a lição de casa na primeira partida da final da Categoria A. Em 10 de dezembro, diante da sua torcida, venceu a França por 3 a 0 e foi para a volta com uma vantagem pesada no agregado.",
+      "Os meias que já tinham levado o time à decisão voltaram a decidir. Rafael Almeida marcou duas vezes e chegou a 11 gols na temporada. Alexandre completou o placar e foi a 8. Os dois primeiros gols saíram ainda no primeiro tempo, e a França passou o resto da noite correndo atrás.",
+      "Do lado francês, o destaque da noite foi o silêncio de Luiz Fellipe. O Rei, o Caça-Rato, dono de 36 gols no ano e de dois hat-tricks seguidos no mata-mata, passou em branco justamente na final. Daí a pergunta que já corre nos grupos de WhatsApp: será que o Rei vai dar a volta por cima?",
+      "A conta ficou assim: a França terminou a primeira fase melhor colocada e tem a vantagem do empate no agregado. Como perdeu por três, precisa vencer a volta por três gols ou mais para seguir viva. Uma vitória por quatro de diferença garante o título dentro de campo.",
+      "O jogo teve ainda quatro cartões amarelos, dois para cada lado. Belladonna e Douglas foram advertidos na Argentina, e Reseck e Pedro Tostes, na França. Belladonna chegou ao terceiro amarelo no mata-mata e está fora da volta. Rafael Almeida e Pedro Tostes seguem pendurados, com dois.",
+      "O segundo jogo é em 17 de dezembro, às 21h, na casa da França."
+    ],
+    "destaques": [
+      "⚽ Rafael Almeida (ARG) — 2 gols",
+      "⚽ Alexandre (ARG)",
+      "🟨 Belladonna (ARG) · Douglas (ARG) · Reseck (FRA) · Pedro Tostes (FRA)",
+      "👑 Luiz Fellipe (FRA) — em branco na ida",
+      "Belladonna (ARG) suspenso para a volta · pendurados: Rafael Almeida (ARG) e Pedro Tostes (FRA)",
+      "2º jogo: França × Argentina — 17/12, 21h (a França precisa vencer por 3 gols ou mais)"
+    ]
+  },
+  {
+    "id": "b-final-ida",
+    "categoria": "B",
+    "tipo": "jogo",
+    "rodada": "Final · ida",
+    "data": "2026-12-10",
+    "titulo": "Final da B começa empatada: México 1 a 1 Espanha, e a taça fica para a volta",
+    "linhaFina": "Maguila abre o placar para o México, Cristiano Motta empata para a Espanha, que ainda tem a vantagem do empate em 16 de dezembro",
+    "chapeu": "Final · ida",
+    "jogo": {
+      "mandante": "México",
+      "visitante": "Espanha",
+      "placarMandante": 1,
+      "placarVisitante": 1
+    },
+    "corpo": [
+      "A decisão da Categoria B ficou toda aberta. Em 10 de dezembro, México e Espanha empataram por 1 a 1 no primeiro jogo da final, e o campeão só sai na volta.",
+      "O México saiu na frente ainda no primeiro tempo, com gol de Maguila, que chegou a 13 na temporada e confirmou o papel de homem de decisão. A Espanha respondeu no segundo tempo com Cristiano Motta, que foi a 15 gols e manteve a equipe viva com o resultado de que precisava.",
+      "O empate favorece quem joga em casa na volta: a Espanha, melhor colocada na primeira fase, tem a vantagem do empate no agregado. O México, portanto, precisa vencer para levantar a taça.",
+      "Faltou frieza para o mandante nas chances finais, e faltou ousadia para o visitante tirar o jogo do equilíbrio. A noite teve ainda três amarelos: Mitidieri e Ratinho, do México, e André Freixo, da Espanha.",
+      "O segundo jogo é em 16 de dezembro, às 20h, na casa da Espanha."
+    ],
+    "destaques": [
+      "⚽ Maguila (MEX)",
+      "⚽ Cristiano Motta (ESP)",
+      "🟨 Mitidieri (MEX) · Ratinho (MEX) · André Freixo (ESP)",
+      "2º jogo: Espanha × México — 16/12, 20h (a Espanha tem a vantagem do empate)"
+    ]
   }
 ];

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { ESCUDOS, Transmissao, transmissaoAgora } from '../../shared/data/transmissoes';
 import { avisoInscricaoAberto } from '../../shared/pop-ups';
-import { RouterLink } from '@angular/router';
 
 /**
  * Pop-up "Ao vivo": na hora dos jogos (ver shared/data/transmissoes.ts) abre uma vez por visita
@@ -11,7 +10,6 @@ import { RouterLink } from '@angular/router';
  */
 @Component({
   selector: 'app-ao-vivo',
-  imports: [RouterLink],
   templateUrl: './ao-vivo.component.html',
   styleUrl: './ao-vivo.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

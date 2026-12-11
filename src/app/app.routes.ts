@@ -19,8 +19,6 @@ export const routes: Routes = [
     { path: 'categoria-a/scout', data: { serie: 'A' }, loadComponent: () => import('./pages/scout/scout.component').then(m => m.ScoutComponent) },
     { path: 'categoria-b/scout', data: { serie: 'B' }, loadComponent: () => import('./pages/scout/scout.component').then(m => m.ScoutComponent) },
     { path: 'regulamento', component: RegulamentoComponent },
-    // Placar ao vivo dos jogos da noite (protótipo; ?painel=1 abre o painel do operador)
-    { path: 'ao-vivo', loadComponent: () => import('./pages/ao-vivo/ao-vivo-page.component').then(m => m.AoVivoPageComponent) },
     // Lista oficial de selecionados (convocados) de 2027 — /convocados-2027?cat=A|B
     { path: 'convocados-2027', loadComponent: () => import('./pages/convocados/convocados.component').then(m => m.ConvocadosComponent) },
     // Notícias do mata-mata (/noticias e /noticias/:id); o antigo /blog leva para lá
