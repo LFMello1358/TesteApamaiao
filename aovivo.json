@@ -25,10 +25,10 @@
             "minuto": "2º T"
           }
         ],
-        "status": "2t",
-        "inicioTempo": 1796945943443
+        "status": "encerrado",
+        "inicioTempo": null
       }
     },
-    "atualizadoEm": 1796946875711
+    "atualizadoEm": 1796947505551
   }
 }
