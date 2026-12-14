@@ -1,10 +1,12 @@
 // Listas públicas da temporada 2027: goleiros BY (reservas) e lista de espera, por categoria.
-// Só nome e apelido, na ordem oficial. Sem telefone, nota, conceito ou observação (dados internos).
+// Só nome e apelido, na ordem oficial. Sem telefone ou observação (dados internos).
+// `nota` (letra na Cat. B, nota na Cat. A) é opcional: quando preenchida, as listas aparecem separadas por nota,
+// só para consulta (o regulamento não define essa separação; a ordem oficial de chamada continua a da Diretoria).
 // Fonte da Categoria B: planilha "Lista_110_Aprovados_APAMAIAO_2027_com_goleiros_Final" (abas Goleiros e
 // Lista de espera, 03/12/2026). Lista de espera publicada = quem saiu dos 110 + lista de espera 2026 com
 // pré-inscrição para 2027. Categoria A: aguardando as listas da Diretoria (fica "em breve").
 
-export interface NomeDaLista { n: number; apelido: string; nome?: string; }
+export interface NomeDaLista { n: number; apelido: string; nome?: string; nota?: string; }
 export interface ListasDaCategoria {
   goleirosBy: NomeDaLista[];
   espera: NomeDaLista[];
@@ -35,7 +37,7 @@ export const SUBSTITUICOES_2027: Substituicao[] = [];
 
 export interface TrocaPublica {
   data: string; time: string; saiu: string; goleiro: boolean; motivo?: string;
-  entrou: { apelido: string; nome?: string };
+  entrou: { apelido: string; nome?: string; nota?: string };
 }
 
 /** Trocas da categoria já com o nome de quem entrou, da mais recente para a mais antiga. */
@@ -45,7 +47,7 @@ export function trocasDaCategoria(cat: 'A' | 'B'): TrocaPublica[] {
     const x = s.entrouN != null ? base.find(b => b.n === s.entrouN) : undefined;
     return {
       data: s.data, time: s.time, saiu: s.saiu, goleiro: !!s.goleiro, motivo: s.motivo,
-      entrou: { apelido: x?.apelido ?? s.entrouApelido ?? '?', nome: x?.nome },
+      entrou: { apelido: x?.apelido ?? s.entrouApelido ?? '?', nome: x?.nome, nota: x?.nota },
     };
   }).reverse();
 }

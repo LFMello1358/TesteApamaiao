@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { situacaoJogador } from '../../../shared/campeonato/situacao';
 import { SituacaoJogoComponent } from '../situacao-jogo.component';
-import { ElencoCampoComponent } from './elenco-campo.component';
+import { ElencoCampoComponent, funcaoDe } from './elenco-campo.component';
 import { linkSecao } from '../../../shell/navegacao';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -97,6 +97,7 @@ export class TimeComponent {
   });
 
   readonly elenco = computed(() => this.d.elenco.find(e => e.name === this.nome())?.players ?? []);
+  readonly funcao = funcaoDe;
   readonly goleiros = computed(() => this.elenco().filter(p => /goleiro/i.test(p.position)));
   readonly linha = computed(() => this.elenco().filter(p => !/goleiro/i.test(p.position)));
 

@@ -281,7 +281,7 @@
                   <tr [class.l-susp]="situacao(p) === 'suspenso'" [class.l-pend]="situacao(p) === 'pendurado'">
                     <th scope="row">
                       <span class="jog">{{ p.name }}</span>
-                      <small>{{ p.position }}@if (situacao(p) === 'suspenso') { · <em class="susp"><span aria-hidden="true">▲</span> Suspenso</em> } @else if (situacao(p) === 'pendurado') { · <em class="pend"><span aria-hidden="true">●</span> Pendurado</em> }</small>
+                      <small>{{ funcao(p.position) }}@if (situacao(p) === 'suspenso') { · <em class="susp"><span aria-hidden="true">▲</span> Suspenso</em> } @else if (situacao(p) === 'pendurado') { · <em class="pend"><span aria-hidden="true">●</span> Pendurado</em> }</small>
                     </th>
                     <td class="g">{{ p.goals }}</td>
                     <td><span class="ct ct-a" [class.zero]="!p.yellowCard">{{ p.yellowCard }}</span></td>

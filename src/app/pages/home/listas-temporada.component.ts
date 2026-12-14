@@ -29,15 +29,38 @@ import { LISTAS_2027, NomeDaLista, trocasDaCategoria } from '../../shared/data/l
             <span class="lt-cat">Cat. {{ cat() }}</span>
           </header>
           @if (b.itens.length) {
-            <ol class="lt-lista">
-              @for (x of b.visiveis; track x.n; let i = $index) {
-                <li [style.--i]="i">
-                  <span class="lt-n num-display">{{ x.n }}</span>
-                  <span class="lt-nome"><b>{{ x.apelido }}</b>@if (x.nome) {<small>{{ x.nome }}</small>}</span>
-                </li>
-              }
-            </ol>
-            @if (b.itens.length > LIMITE) {
+            @if (b.grupos.length) {
+              <div class="lt-grupos">
+                @for (g of b.grupos; track g.nota) {
+                  <section class="lt-grupo" [attr.aria-label]="rotuloNota() + ' ' + g.nota">
+                    <header>
+                      <span class="lt-nota num-display">{{ g.nota }}</span>
+                      <b>{{ rotuloNota() }} {{ g.nota }}</b>
+                      <small>{{ g.itens.length }} {{ g.itens.length === 1 ? 'nome' : 'nomes' }}</small>
+                    </header>
+                    <ol class="lt-lista">
+                      @for (x of g.itens; track x.n; let i = $index) {
+                        <li [style.--i]="i">
+                          <span class="lt-n num-display">{{ x.n }}</span>
+                          <span class="lt-nome"><b>{{ x.apelido }}</b>@if (x.nome) {<small>{{ x.nome }}</small>}</span>
+                        </li>
+                      }
+                    </ol>
+                  </section>
+                }
+              </div>
+              <p class="lt-data">Separado por {{ rotuloNota().toLowerCase() }} só para consulta. O número ao lado do nome é a posição na ordem oficial de chamada, e a troca não segue prioridade (6.3.3).</p>
+            } @else {
+              <ol class="lt-lista">
+                @for (x of b.visiveis; track x.n; let i = $index) {
+                  <li [style.--i]="i">
+                    <span class="lt-n num-display">{{ x.n }}</span>
+                    <span class="lt-nome"><b>{{ x.apelido }}</b>@if (x.nome) {<small>{{ x.nome }}</small>}</span>
+                  </li>
+                }
+              </ol>
+            }
+            @if (!b.grupos.length && b.itens.length > LIMITE) {
               <button type="button" class="lt-mais" [attr.aria-expanded]="aberto().has(b.id)" (click)="alternar(b.id)">
                 {{ aberto().has(b.id) ? 'Mostrar menos' : 'Ver todos (' + b.itens.length + ')' }}
               </button>
@@ -49,9 +72,26 @@ import { LISTAS_2027, NomeDaLista, trocasDaCategoria } from '../../shared/data/l
             </div>
           }
           @if (b.id === 'espera' && !somente()) {
-            <a class="lt-trocas" [routerLink]="'/categoria-' + cat().toLowerCase()" [queryParams]="{ aba: 'substituicoes' }">
-              Ver as trocas @if (nTrocas()) { <span>({{ nTrocas() }})</span> }
-            </a>
+            <details class="lt-drop">
+              <summary>
+                <span>Ver as trocas @if (nTrocas()) { <b>({{ nTrocas() }})</b> }</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              @if (trocas().length) {
+                <ol class="lt-trocas-lista">
+                  @for (t of trocas(); track $index) {
+                    <li>
+                      <time>{{ t.data }}</time>
+                      <span class="lt-troca-txt"><span class="lt-sai">{{ t.saiu }}</span> <span aria-hidden="true">&rarr;</span><span class="sr-only">substituído por</span> <b class="lt-entra">{{ t.entrou.apelido }}</b></span>
+                      <small>{{ t.time }}@if (t.goleiro) { · Goleiro }</small>
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p class="lt-data">Nenhuma troca até agora.</p>
+              }
+              <a class="lt-trocas" [routerLink]="'/categoria-' + cat().toLowerCase()" [queryParams]="{ aba: 'substituicoes' }">Abrir a aba Substituições</a>
+            </details>
           }
         </article>
       }
@@ -77,6 +117,13 @@ import { LISTAS_2027, NomeDaLista, trocasDaCategoria } from '../../shared/data/l
     }
     .lt-icone svg { width: 22px; height: 22px; fill: none; stroke: var(--ouro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .lt-cat { font: 800 12px var(--fonte); letter-spacing: .06em; text-transform: uppercase; color: var(--fundo); background: var(--ouro); padding: 4px 10px; border-radius: 999px; }
+    .lt-grupos { display: grid; gap: 14px; }
+    .lt-grupo { display: grid; gap: 8px; }
+    .lt-grupo + .lt-grupo { padding-top: 14px; border-top: 1px solid var(--linha); }
+    .lt-grupo header { display: flex; align-items: center; gap: 10px; }
+    .lt-grupo header b { font: 800 16px var(--fonte-titulo); text-transform: uppercase; letter-spacing: .03em; }
+    .lt-grupo header small { margin-left: auto; color: var(--texto-2); font-size: 13px; }
+    .lt-nota { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; font-size: 22px; color: var(--fundo); background: var(--ouro); }
     .lt-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     @media (min-width: 560px) { .lt-lista { grid-template-columns: 1fr 1fr; } }
     .lt-lista li {
@@ -99,6 +146,19 @@ import { LISTAS_2027, NomeDaLista, trocasDaCategoria } from '../../shared/data/l
       transition: transform .15s;
     }
     .lt-mais:hover { background: color-mix(in srgb, var(--ouro) 14%, transparent); transform: translateY(-1px); }
+    .lt-drop { border: 1px solid color-mix(in srgb, var(--ouro) 50%, transparent); border-radius: var(--r2); background: color-mix(in srgb, var(--ouro) 6%, transparent); padding: 0 14px; }
+    .lt-drop summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 800; color: var(--ouro); list-style: none; }
+    .lt-drop summary::-webkit-details-marker { display: none; }
+    .lt-drop summary svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .lt-drop[open] summary svg { transform: rotate(180deg); }
+    .lt-drop > .lt-data, .lt-drop > .lt-trocas { margin-bottom: 14px; }
+    .lt-trocas-lista { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+    .lt-trocas-lista li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; padding: 10px 12px; border-radius: var(--r1); background: var(--card); border: 1px solid color-mix(in srgb, var(--verde) 40%, var(--linha)); }
+    .lt-trocas-lista time { font: 800 12px var(--fonte); letter-spacing: .05em; color: var(--ouro); }
+    .lt-troca-txt { font-size: 16px; }
+    .lt-sai { color: var(--texto-2); text-decoration: line-through; }
+    .lt-entra { color: var(--verde); font-family: var(--fonte-titulo); }
+    .lt-trocas-lista small { grid-column: 2; color: var(--texto-2); font-size: 13px; }
     .lt-trocas {
       justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px;
       color: var(--ouro); font-weight: 700; text-decoration: none; border: 1px solid color-mix(in srgb, var(--ouro) 50%, transparent);
@@ -119,13 +179,14 @@ export class ListasTemporadaComponent {
   readonly LIMITE = 6;
   readonly aberto = signal(new Set<string>());
 
-  readonly nTrocas = computed(() => trocasDaCategoria(this.cat()).length);
+  readonly trocas = computed(() => trocasDaCategoria(this.cat()));
+  readonly nTrocas = computed(() => this.trocas().length);
   readonly atualizado = computed(() => LISTAS_2027[this.cat()].atualizadoEm);
   readonly blocos = computed(() => {
     const l = LISTAS_2027[this.cat()];
     const abertos = this.aberto();
     const bloco = (id: string, titulo: string, sub: string, itens: NomeDaLista[]) =>
-      ({ id, titulo, sub, itens, visiveis: abertos.has(id) ? itens : itens.slice(0, this.LIMITE) });
+      ({ id, titulo, sub, itens, visiveis: abertos.has(id) ? itens : itens.slice(0, this.LIMITE), grupos: this.agrupar(itens) });
     const todos = [
       bloco('by', 'Goleiros BY', 'Reservas que entram no lugar do goleiro titular', l.goleirosBy),
       bloco('espera', 'Lista de espera', 'Ordem de chamada para as vagas que abrirem', l.espera),
@@ -133,6 +194,20 @@ export class ListasTemporadaComponent {
     const so = this.somente();
     return so ? todos.filter(b => b.id === so) : todos;
   });
+
+  /** Cat. B usa letra (conceito); Cat. A usa número (nota). */
+  readonly rotuloNota = computed(() => (this.cat() === 'A' ? 'Nota' : 'Conceito'));
+
+  /** Separa por nota/conceito quando a lista traz esse dado; sem ele, a lista fica corrida como antes. */
+  private agrupar(itens: NomeDaLista[]): { nota: string; itens: NomeDaLista[] }[] {
+    if (!itens.some(x => x.nota)) return [];
+    const m = new Map<string, NomeDaLista[]>();
+    for (const x of itens) { const k = x.nota ?? 'Sem'; m.set(k, [...(m.get(k) ?? []), x]); }
+    const num = (k: string) => parseFloat(k.replace(',', '.'));
+    return [...m.entries()]
+      .sort(([a], [b]) => a === 'Sem' ? 1 : b === 'Sem' ? -1 : !isNaN(num(a)) && !isNaN(num(b)) ? num(b) - num(a) : a.localeCompare(b, 'pt-BR'))
+      .map(([nota, its]) => ({ nota, itens: its }));
+  }
 
   alternar(id: string): void {
     const s = new Set(this.aberto());

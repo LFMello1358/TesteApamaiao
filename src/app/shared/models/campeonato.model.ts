@@ -3,6 +3,8 @@
 export interface Jogador {
   name: string;
   position: string;
+  /** Número da camisa (vem do elenco oficial; sem ele a camisa fica lisa). */
+  numero?: number;
   fouls: number;
   yellowCard: number;
   redCard: number;
