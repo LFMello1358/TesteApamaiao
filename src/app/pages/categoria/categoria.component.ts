@@ -11,9 +11,10 @@ import { SituacaoJogoComponent } from './situacao-jogo.component';
 import { ConfrontoCartaoComponent } from './confronto-cartao.component';
 import { CalendarioJogosComponent } from './calendario-jogos.component';
 import { ChaveMataComponent } from './chave-mata.component';
+import { SubstituicoesComponent } from './substituicoes.component';
 import { REGULAMENTO } from '../regulamento/regulamento.data';
 
-export type Aba = 'tabela' | 'jogos' | 'mata-mata' | 'artilharia' | 'times';
+export type Aba = 'tabela' | 'jogos' | 'mata-mata' | 'artilharia' | 'times' | 'substituicoes';
 type FiltroJogos = 'mata' | 1 | 2 | 3;
 type FiltroTabela = 'geral' | 0 | 1 | 2;
 
@@ -23,6 +24,7 @@ const ABAS: { id: Aba; rotulo: string }[] = [
   { id: 'mata-mata', rotulo: 'Mata-mata' },
   { id: 'artilharia', rotulo: 'Artilharia/Muralhas' },
   { id: 'times', rotulo: 'Equipes' },
+  { id: 'substituicoes', rotulo: 'Substituições' },
 ];
 
 /** Sub-abas de Jogos (?jogos=). O calendário (id 'rodadas') é o padrão. */
@@ -57,7 +59,7 @@ const ddmm = (iso: string) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '
  */
 @Component({
   selector: 'app-categoria',
-  imports: [RouterLink, PdfViewerModule, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, CalendarioJogosComponent, ChaveMataComponent, SituacaoJogoComponent],
+  imports: [RouterLink, PdfViewerModule, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, CalendarioJogosComponent, ChaveMataComponent, SituacaoJogoComponent, SubstituicoesComponent],
   templateUrl: './categoria.component.html',
   styleUrl: './categoria.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

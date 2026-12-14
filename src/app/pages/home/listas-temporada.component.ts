@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { LISTAS_2027, NomeDaLista } from '../../shared/data/listas-2027';
+import { RouterLink } from '@angular/router';
+import { LISTAS_2027, NomeDaLista, trocasDaCategoria } from '../../shared/data/listas-2027';
 
 /**
  * Home: goleiros BY e lista de espera da categoria escolhida no painel (A ou B).
@@ -7,6 +8,7 @@ import { LISTAS_2027, NomeDaLista } from '../../shared/data/listas-2027';
  */
 @Component({
   selector: 'app-listas-temporada',
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="lt-grade">
@@ -45,6 +47,11 @@ import { LISTAS_2027, NomeDaLista } from '../../shared/data/listas-2027';
             <div class="lt-vazio">
               <p><b>Em breve.</b> A lista da Categoria {{ cat() }} sai assim que a Diretoria divulgar.</p>
             </div>
+          }
+          @if (b.id === 'espera' && !somente()) {
+            <a class="lt-trocas" [routerLink]="'/categoria-' + cat().toLowerCase()" [queryParams]="{ aba: 'substituicoes' }">
+              Ver as trocas @if (nTrocas()) { <span>({{ nTrocas() }})</span> }
+            </a>
           }
         </article>
       }
@@ -92,6 +99,11 @@ import { LISTAS_2027, NomeDaLista } from '../../shared/data/listas-2027';
       transition: transform .15s;
     }
     .lt-mais:hover { background: color-mix(in srgb, var(--ouro) 14%, transparent); transform: translateY(-1px); }
+    .lt-trocas {
+      justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+      color: var(--ouro); font-weight: 700; text-decoration: none; border: 1px solid color-mix(in srgb, var(--ouro) 50%, transparent);
+    }
+    .lt-trocas:hover { background: color-mix(in srgb, var(--ouro) 14%, transparent); }
     .lt-data { margin: 0; color: var(--texto-2); font-size: 13px; }
     .lt-vazio { padding: 18px; border-radius: var(--r2); border: 1px dashed var(--linha); color: var(--texto-2); }
     .lt-vazio p { margin: 0; }
@@ -102,19 +114,24 @@ import { LISTAS_2027, NomeDaLista } from '../../shared/data/listas-2027';
 })
 export class ListasTemporadaComponent {
   readonly cat = input.required<'A' | 'B'>();
+  /** Mostra só um dos blocos (a tela de Substituições usa só a lista de espera). */
+  readonly somente = input<'by' | 'espera' | null>(null);
   readonly LIMITE = 6;
   readonly aberto = signal(new Set<string>());
 
+  readonly nTrocas = computed(() => trocasDaCategoria(this.cat()).length);
   readonly atualizado = computed(() => LISTAS_2027[this.cat()].atualizadoEm);
   readonly blocos = computed(() => {
     const l = LISTAS_2027[this.cat()];
     const abertos = this.aberto();
     const bloco = (id: string, titulo: string, sub: string, itens: NomeDaLista[]) =>
       ({ id, titulo, sub, itens, visiveis: abertos.has(id) ? itens : itens.slice(0, this.LIMITE) });
-    return [
+    const todos = [
       bloco('by', 'Goleiros BY', 'Reservas que entram no lugar do goleiro titular', l.goleirosBy),
       bloco('espera', 'Lista de espera', 'Ordem de chamada para as vagas que abrirem', l.espera),
     ];
+    const so = this.somente();
+    return so ? todos.filter(b => b.id === so) : todos;
   });
 
   alternar(id: string): void {

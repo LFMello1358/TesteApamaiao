@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { situacaoJogador } from '../../../shared/campeonato/situacao';
 import { SituacaoJogoComponent } from '../situacao-jogo.component';
+import { ElencoCampoComponent } from './elenco-campo.component';
 import { linkSecao } from '../../../shell/navegacao';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -24,7 +25,7 @@ const RES_EXTENSO: Record<Res, string> = { V: 'Vitória', E: 'Empate', D: 'Derro
  */
 @Component({
   selector: 'app-time',
-  imports: [RouterLink, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, ScoutTimeComponent, SituacaoJogoComponent],
+  imports: [RouterLink, SubnavCategoriaComponent, JogoCartaoComponent, ConfrontoCartaoComponent, ScoutTimeComponent, SituacaoJogoComponent, ElencoCampoComponent],
   templateUrl: './time.component.html',
   styleUrl: './time.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

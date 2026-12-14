@@ -11,7 +11,46 @@ export interface ListasDaCategoria {
   atualizadoEm: string | null; // dd/mm/aaaa
 }
 
-export const LISTAS_2027: Record<'A' | 'B', ListasDaCategoria> = {
+/**
+ * Substituições da temporada (regulamento, cap. 6). Uma linha por troca, em ordem cronológica.
+ * A lista de espera publicada (`LISTAS_2027`) já sai descontada de quem entrou: basta lançar a troca aqui.
+ * - Quem entra: `entrouN` = número na lista de espera ORIGINAL (`LISTAS_BASE_2027`), ou `entrouApelido`
+ *   quando a Diretoria escolheu alguém de fora da lista (6.3.6).
+ * - Quem sai não volta para a espera neste ano (6.2); só no ano seguinte.
+ * - Troca de goleiro: `goleiro: true` (sai da categoria do goleiro BY, regra 6.3.4).
+ * - Troca só até a última partida da equipe na 1ª fase (6.3.5).
+ * Exemplo: { categoria: 'B', data: '15/03/2027', time: 'Americano', saiu: 'Fulano', entrouN: 3, motivo: 'Lesão' }
+ */
+export interface Substituicao {
+  categoria: 'A' | 'B';
+  data: string;            // dd/mm/aaaa
+  time: string;
+  saiu: string;            // apelido de quem saiu
+  entrouN?: number;
+  entrouApelido?: string;
+  goleiro?: boolean;
+  motivo?: string;         // opcional; só aparece se preenchido
+}
+export const SUBSTITUICOES_2027: Substituicao[] = [];
+
+export interface TrocaPublica {
+  data: string; time: string; saiu: string; goleiro: boolean; motivo?: string;
+  entrou: { apelido: string; nome?: string };
+}
+
+/** Trocas da categoria já com o nome de quem entrou, da mais recente para a mais antiga. */
+export function trocasDaCategoria(cat: 'A' | 'B'): TrocaPublica[] {
+  const base = LISTAS_BASE_2027[cat].espera;
+  return SUBSTITUICOES_2027.filter(s => s.categoria === cat).map(s => {
+    const x = s.entrouN != null ? base.find(b => b.n === s.entrouN) : undefined;
+    return {
+      data: s.data, time: s.time, saiu: s.saiu, goleiro: !!s.goleiro, motivo: s.motivo,
+      entrou: { apelido: x?.apelido ?? s.entrouApelido ?? '?', nome: x?.nome },
+    };
+  }).reverse();
+}
+
+export const LISTAS_BASE_2027: Record<'A' | 'B', ListasDaCategoria> = {
   A: { goleirosBy: [], espera: [], atualizadoEm: null },
   B: {
     atualizadoEm: '03/12/2026',
@@ -52,3 +91,17 @@ export const LISTAS_2027: Record<'A' | 'B', ListasDaCategoria> = {
     ],
   },
 };
+
+/** Lista publicada: a base menos quem já entrou em alguma troca, renumerada na ordem oficial de chamada. */
+function descontar(cat: 'A' | 'B'): ListasDaCategoria {
+  const base = LISTAS_BASE_2027[cat];
+  const trocas = SUBSTITUICOES_2027.filter(s => s.categoria === cat);
+  const entraram = new Set(trocas.map(s => s.entrouN).filter((n): n is number => n != null));
+  return {
+    goleirosBy: base.goleirosBy,
+    espera: base.espera.filter(x => !entraram.has(x.n)).map((x, i) => ({ ...x, n: i + 1 })),
+    atualizadoEm: trocas.length ? trocas[trocas.length - 1].data : base.atualizadoEm,
+  };
+}
+
+export const LISTAS_2027: Record<'A' | 'B', ListasDaCategoria> = { A: descontar('A'), B: descontar('B') };

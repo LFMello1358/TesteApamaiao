@@ -456,5 +456,16 @@
         </ul>
       </section>
     }
+
+    <!-- ===================== SUBSTITUIÇÕES ===================== -->
+    @if (aba() === 'substituicoes') {
+      <section class="painel" id="painel-substituicoes" aria-label="Substituições">
+        <div class="painel-cab">
+          <h2>Substituições</h2>
+          <p>Trocas de atletas da Categoria {{ serie }} e a lista de espera atualizada.</p>
+        </div>
+        <app-substituicoes [serie]="serie" />
+      </section>
+    }
   </div>
 </div>

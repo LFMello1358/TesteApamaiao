@@ -5,7 +5,7 @@ import { filter, map } from 'rxjs';
 import { dadosCategoria } from '../pages/categoria/categoria.dados';
 
 export type Serie = 'A' | 'B';
-export type SecaoCategoria = 'jogos' | 'tabela' | 'mata-mata' | 'artilharia' | 'times' | 'scout';
+export type SecaoCategoria = 'jogos' | 'tabela' | 'mata-mata' | 'artilharia' | 'times' | 'substituicoes' | 'scout';
 
 /** Seções da categoria, na ordem da faixa e dos menus do topo. */
 export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: string }[] = [
@@ -14,6 +14,7 @@ export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: stri
   { id: 'mata-mata', rotulo: 'Mata-mata', curto: 'Mata-mata' },
   { id: 'artilharia', rotulo: 'Artilharia/Muralhas', curto: 'Artilharia/Muralhas' },
   { id: 'times', rotulo: 'Equipes', curto: 'Equipes' },
+  { id: 'substituicoes', rotulo: 'Substituições', curto: 'Trocas' },
   { id: 'scout', rotulo: 'Scout e estatísticas', curto: 'Scout' },
 ];
 
@@ -28,7 +29,7 @@ export function linkSecao(serie: Serie, secao: SecaoCategoria): { path: string; 
   const base = '/categoria-' + serie.toLowerCase();
   switch (secao) {
     case 'times': return { path: base, query: { aba: 'times' } };
-    case 'jogos': case 'tabela': case 'mata-mata': case 'artilharia': return { path: base, query: { aba: secao } };
+    case 'jogos': case 'tabela': case 'mata-mata': case 'artilharia': case 'substituicoes': return { path: base, query: { aba: secao } };
     case 'scout': return { path: base + '/scout', query: null };
     default: return { path: base, query: null };
   }
@@ -45,7 +46,7 @@ export function lerLocal(url: string): { serie: Serie | null; secao: SecaoCatego
     if (resto.startsWith('/scout')) return { serie, secao: 'scout' };
     if (resto.startsWith('/times')) return { serie, secao: 'times' };
     const aba = q.get('aba');
-    if (aba === 'times' || aba === 'tabela' || aba === 'mata-mata' || aba === 'artilharia') return { serie, secao: aba };
+    if (aba === 'times' || aba === 'tabela' || aba === 'mata-mata' || aba === 'artilharia' || aba === 'substituicoes') return { serie, secao: aba };
     if (aba === 'jogos') return { serie, secao: 'jogos' };
     // sem ?aba=: a categoria abre na Classificação quando o campeonato já começou
     return { serie, secao: dadosCategoria(serie).iniciada ? 'tabela' : 'jogos' };

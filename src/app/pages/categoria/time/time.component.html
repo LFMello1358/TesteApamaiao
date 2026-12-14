@@ -253,11 +253,13 @@
         }
       </section>
 
-      <div class="duas">
-        <!-- ELENCO -->
-        <section class="bloco" aria-labelledby="tp-elenco">
+      <!-- ELENCO -->
+      <section class="bloco" aria-labelledby="tp-elenco">
           <h2 id="tp-elenco">Elenco</h2>
           @if (elenco().length) {
+            <div class="elenco-grade">
+            <app-elenco-campo [jogadores]="elenco()" />
+            <div class="elenco-tab">
             <div class="filtro" role="group" aria-label="Filtrar elenco por situação">
               <button type="button" [class.on]="filtroElenco() === 'todos'" [attr.aria-pressed]="filtroElenco() === 'todos'" (click)="filtroElenco.set('todos')">Todos ({{ contagens().todos }})</button>
               <button type="button" [class.on]="filtroElenco() === 'suspenso'" [attr.aria-pressed]="filtroElenco() === 'suspenso'" (click)="filtroElenco.set('suspenso')"><span aria-hidden="true">▲</span> Suspensos ({{ contagens().suspenso }})</button>
@@ -289,11 +291,14 @@
               </tbody>
             </table>
             }
+            </div>
+            </div>
           } @else {
             <p class="vazio">Elenco definido após o sorteio dos times.</p>
           }
-        </section>
+      </section>
 
+      <div class="duas">
         <!-- ARTILHEIROS -->
         <section class="bloco" aria-labelledby="tp-art">
           <h2 id="tp-art">Artilheiros do time</h2>

@@ -69,6 +69,10 @@ h1 { font-size: clamp(44px, 13vw, 88px); line-height: .92; text-transform: upper
 }
 .aviso svg { flex: none; color: var(--ouro); margin-top: 1px; }
 .duas { display: grid; gap: 32px; min-width: 0; }
+.duas > .bloco:only-child { grid-column: 1 / -1; }
+.elenco-grade { display: grid; gap: 20px; min-width: 0; }
+@media (min-width: 1100px) { .elenco-grade { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+.elenco-tab { min-width: 0; }
 @media (min-width: 1000px) { .duas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
 .bloco { display: grid; gap: 12px; min-width: 0; align-content: start; }
 .bloco h2 { font-size: clamp(24px, 6vw, 32px); text-transform: uppercase; }
