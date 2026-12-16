@@ -52,6 +52,11 @@ export const TRANSMISSOES: Transmissao[] = [
   // final · ida
   { data: '2026-12-10', inicio: '19:45', fim: '22:30', videoId: 'eA0xzUg5zT0', titulo: 'Final · ida',
     jogos: [{ categoria: 'B', hora: '20h', mandante: 'México', visitante: 'Espanha' }, { categoria: 'A', hora: '21h', mandante: 'Argentina', visitante: 'França' }] },
+  // final · volta (uma transmissão por categoria)
+  { data: '2026-12-16', inicio: '19:45', fim: '21:45', videoId: 'zi3xmAaDQwE', titulo: 'Final · volta',
+    jogos: [{ categoria: 'B', hora: '20h', mandante: 'Espanha', visitante: 'México' }] },
+  { data: '2026-12-17', inicio: '20:45', fim: '22:45', videoId: 'mfhOfo2Q1Gs', titulo: 'Final · volta',
+    jogos: [{ categoria: 'A', hora: '21h', mandante: 'França', visitante: 'Argentina' }] },
 ];
 
 /** Escudo de cada seleção. */
