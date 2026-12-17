@@ -914,5 +914,66 @@ export const NOTICIAS: Noticia[] = [
       "🟨 Mitidieri (MEX) · Ratinho (MEX) · André Freixo (ESP)",
       "2º jogo: Espanha × México — 16/12, 20h (a Espanha tem a vantagem do empate)"
     ]
+  },
+  {
+    "id": "b-final-volta",
+    "categoria": "B",
+    "tipo": "jogo",
+    "rodada": "Final · volta",
+    "data": "2026-12-16",
+    "titulo": "Espanha é campeã da Categoria B: 2 a 0 no México e 3 a 1 no agregado",
+    "linhaFina": "Tevez e Cristiano Motta marcam no primeiro tempo, Xingu não é vazado e a taça fica com a líder da primeira fase",
+    "chapeu": "Final · volta",
+    "jogo": {
+      "mandante": "Espanha",
+      "visitante": "México",
+      "placarMandante": 2,
+      "placarVisitante": 0
+    },
+    "corpo": [
+      "A Espanha é a campeã da Categoria B do APAMAIÃO 2026. Em 16 de dezembro, em casa, venceu o México por 2 a 0 na volta da final, depois do 1 a 1 da ida, e fechou o agregado em 3 a 1.",
+      "O jogo foi decidido ainda no primeiro tempo. Tevez e Cristiano Motta marcaram, e a Espanha passou a etapa final administrando a vantagem diante de um México que não encontrou espaço. Cristiano Motta chegou a 16 gols na temporada, e Tevez foi a 4.",
+      "Atrás, o time de Xingu manteve a coerência da campanha: o goleiro espanhol não foi vazado na decisão e fechou o torneio como o menos vazado da categoria. Com o título, a Espanha coroa uma temporada em que liderou a primeira fase com 81 pontos.",
+      "O México termina o ano com a cabeça erguida. Chegou à final goleando Portugal na semifinal, segurou o empate na ida e só caiu na volta. Mitidieri recebeu amarelo, assim como Igor Brasil, pelo lado espanhol.",
+      "A Categoria A fecha a temporada na noite de 17 de dezembro, às 21h, com França × Argentina."
+    ],
+    "destaques": [
+      "🏆 Espanha, campeã da Categoria B 2026",
+      "⚽ Tevez (ESP)",
+      "⚽ Cristiano Motta (ESP) — 16 gols no ano",
+      "🟨 Igor Brasil (ESP) · Mitidieri (MEX)",
+      "Agregado: Espanha 3 × 1 México",
+      "Ida 1 × 1 · Volta 2 × 0"
+    ]
+  },
+  {
+    "id": "b-terceiro",
+    "categoria": "B",
+    "tipo": "jogo",
+    "rodada": "Final · volta",
+    "data": "2026-12-16",
+    "titulo": "Uruguai vira, faz 4 a 1 em Portugal e fica com o terceiro lugar da Categoria B",
+    "linhaFina": "Portugal sai na frente, mas Eloir faz dois e Ricardinho e Waltinho completam a virada no segundo tempo",
+    "chapeu": "Terceiro lugar · Categoria B",
+    "jogo": {
+      "mandante": "Portugal",
+      "visitante": "Uruguai",
+      "placarMandante": 1,
+      "placarVisitante": 4
+    },
+    "corpo": [
+      "O Uruguai fechou o campeonato no pódio. Em 16 de dezembro, na disputa do terceiro lugar da Categoria B, virou o jogo contra Portugal e venceu por 4 a 1.",
+      "Portugal começou melhor e abriu o placar ainda no primeiro tempo. Mas o segundo tempo foi todo uruguaio. Eloir marcou duas vezes e chegou a 17 gols no ano, entrando no grupo dos maiores artilheiros da categoria. Ricardinho e Waltinho completaram a virada, e o 1 a 4 já estava no placar perto do fim.",
+      "Para Portugal, fica o orgulho de uma campanha que passou pelas quartas e chegou à semifinal. O Uruguai leva o bronze, com a camisa que sempre foi respeitada pelas outras seleções.",
+      "Daniel recebeu amarelo pelo lado uruguaio."
+    ],
+    "destaques": [
+      "⚽ Eloir (URU) — 2 gols · 17 no ano",
+      "⚽ Ricardinho (URU)",
+      "⚽ Waltinho (URU)",
+      "⚽ Machado (POR)",
+      "🟨 Daniel (URU)",
+      "Terceiro lugar: Uruguai"
+    ]
   }
 ];
