@@ -89,7 +89,7 @@ export const CONVOCADOS_B_2027: Convocado[] = [
   { n: 85, nome: "Marco Antônio do Nascimento Júnior", apelido: "Marquinho JR" },
   { n: 86, nome: "Marcos Machado de Carvalho", apelido: "Machado" },
   { n: 87, nome: "Mario Luis Fernandes Grillo", apelido: "Grillo" },
-  { n: 88, nome: "Paulo André de Almeida Junior", apelido: "Orelha" },
+  { n: 88, nome: "Ronaldo Cunha", apelido: "Ronaldo" },
   { n: 89, nome: "Robson da Silva Barbosa", apelido: "Robson" },
   { n: 90, nome: "Ralf Pinto Silva", apelido: "Ralf" },
   { n: 91, nome: "Raphael Mendes Gonçalves", apelido: "Raphael DJ" },

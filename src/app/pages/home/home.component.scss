@@ -853,6 +853,9 @@ $gold: #f2c14e;
   50% { box-shadow: 0 8px 22px rgba($gold, 0.35), 0 0 0 8px rgba($gold, 0); }
 }
 
+// o card de cima tem margem de -20px embaixo; este devolve 16px de respiro entre os dois
+.convocados-home.eleicao-home { margin-top: 36px; }
+
 @media (max-width: 760px) {
   .convocados-home { flex-direction: column; align-items: stretch; }
   .conv-botoes { min-width: 0; }
