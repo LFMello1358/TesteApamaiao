@@ -4,10 +4,10 @@ import { ComponetsComponent } from '../../componentes/componets/componets.compon
 import { AvisoInscricaoComponent } from '../../componentes/aviso-inscricao/aviso-inscricao.component';
 import { AvisoFestaComponent } from '../../componentes/aviso-festa/aviso-festa.component';
 import { AvisoPeneiraComponent } from '../../componentes/aviso-peneira/aviso-peneira.component';
-import { TimeTurno } from '../../shared/models/campeonato.model';
-import { TURNO_1_SERIE_A, TURNO_2_SERIE_A, TURNO_3_SERIE_A } from '../../shared/data/serie-a.data';
+import { PlacaresMataMata, TimeTurno } from '../../shared/models/campeonato.model';
+import { PLACARES_MATA_MATA_SERIE_A, TURNO_1_SERIE_A, TURNO_2_SERIE_A, TURNO_3_SERIE_A } from '../../shared/data/serie-a.data';
 import { LINK_INSTAGRAM, LINK_YOUTUBE } from '../../shared/links';
-import { TURNO_1_SERIE_B, TURNO_2_SERIE_B, TURNO_3_SERIE_B } from '../../shared/data/serie-b.data';
+import { PLACARES_MATA_MATA_SERIE_B, TURNO_1_SERIE_B, TURNO_2_SERIE_B, TURNO_3_SERIE_B } from '../../shared/data/serie-b.data';
 import { NOTICIAS } from '../../shared/data/noticias';
 
 interface Patrocinador { src: string; alt: string; }
@@ -19,16 +19,20 @@ const TURNOS: TimeTurno[][] = [
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
-/** Números da 1ª fase, calculados dos mesmos dados oficiais das páginas das categorias. */
+/** Números da temporada (1ª fase + mata-mata), calculados dos mesmos dados oficiais das páginas das categorias. */
 function numerosDaTemporada(): { valor: string; rotulo: string }[] {
   const times = TURNOS.flat();
-  const gols = times.reduce((s, t) => s + t.goalsFor, 0);
-  const jogos = times.reduce((s, t) => s + t.games, 0) / 2; // cada jogo conta para os dois times
-  const selecoes = TURNO_1_SERIE_A.length + TURNO_1_SERIE_B.length;
+  let gols = times.reduce((s, t) => s + t.goalsFor, 0);
+  let jogos = times.reduce((s, t) => s + t.games, 0) / 2; // cada jogo conta para os dois times
+  // mata-mata: só conta jogo já disputado (placar preenchido)
+  const confrontos = (p: PlacaresMataMata) => [...Object.values(p.quartas), ...Object.values(p.semifinais), p.final];
+  for (const p of [PLACARES_MATA_MATA_SERIE_A, PLACARES_MATA_MATA_SERIE_B]) {
+    const jogosMM: [number | null, number | null][] = [[p.terceiroLugar.golsA, p.terceiroLugar.golsB]];
+    for (const c of confrontos(p)) jogosMM.push([c.idaA, c.idaB], [c.voltaA, c.voltaB]);
+    for (const [a, b] of jogosMM) if (a !== null && b !== null) { jogos++; gols += a + b; }
+  }
   return [
-    { valor: fmt(2), rotulo: 'categorias' },
-    { valor: fmt(selecoes), rotulo: 'seleções' },
-    { valor: fmt(jogos), rotulo: 'jogos na 1ª fase' },
+    { valor: fmt(jogos), rotulo: 'jogos' },
     { valor: fmt(gols), rotulo: 'gols marcados' },
   ];
 }
