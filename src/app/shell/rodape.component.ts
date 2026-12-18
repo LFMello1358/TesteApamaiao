@@ -30,6 +30,7 @@ import { MascoteSeloComponent } from './mascote-selo.component';
             <li><a routerLink="/regulamento">Regulamento</a></li>
             <li><a routerLink="/noticias">Notícias</a></li>
             <li><a routerLink="/comunicados">Comunicados</a></li>
+            <li><a routerLink="/campeoes">Sala de Campeões</a></li>
           </ul>
         </nav>
 

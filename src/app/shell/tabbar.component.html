@@ -44,6 +44,9 @@
       <a class="item" routerLink="/comunicados" [class.ativo]="caminho().startsWith('/comunicados')" [attr.aria-current]="caminho().startsWith('/comunicados') ? 'page' : null">
         <b>Comunicados</b><small>Avisos da diretoria</small>
       </a>
+      <a class="item" routerLink="/campeoes" [class.ativo]="caminho() === '/campeoes'" [attr.aria-current]="caminho() === '/campeoes' ? 'page' : null">
+        <b>Sala de Campeões</b><small>Campeões de cada temporada</small>
+      </a>
       <a class="item" routerLink="/patrocinadores" [class.ativo]="caminho() === '/patrocinadores'" [attr.aria-current]="caminho() === '/patrocinadores' ? 'page' : null">
         <b>Patrocinadores</b><small>Quem apoia o campeonato</small>
       </a>

@@ -35,13 +35,15 @@
 
     <div class="nav-grupo" [class.aberto]="aberto() === 'mais'" (focusout)="saiuDoGrupo($event)">
       <button type="button" class="nav-item" id="btn-menu-mais"
-              [class.ativo]="caminho() === '/patrocinadores' || caminho().startsWith('/comunicados')"
+              [class.ativo]="caminho() === '/patrocinadores' || caminho().startsWith('/comunicados') || caminho() === '/campeoes'"
               [attr.aria-expanded]="aberto() === 'mais'" aria-controls="menu-mais"
               (click)="alternar('mais', $event)" (keydown)="teclaBotao('mais', $event)">
         Mais
         <svg class="seta" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="nav-menu nav-menu-mais" id="menu-mais" [hidden]="aberto() !== 'mais'" (keydown)="teclaMenu('mais', $event)">
+        <a routerLink="/campeoes" (click)="fechar()" [class.ativo]="caminho() === '/campeoes'"
+           [attr.aria-current]="caminho() === '/campeoes' ? 'page' : null">Sala de Campeões</a>
         <a routerLink="/patrocinadores" (click)="fechar()" [class.ativo]="caminho() === '/patrocinadores'"
            [attr.aria-current]="caminho() === '/patrocinadores' ? 'page' : null">Patrocinadores</a>
         <a routerLink="/comunicados" (click)="fechar()" [class.ativo]="caminho().startsWith('/comunicados')"

@@ -76,5 +76,6 @@ export function tituloDaRota(url: string): string {
   if (caminho.startsWith('/comunicados')) return `Comunicados · ${marca}`;
   if (caminho.startsWith('/regulamento')) return `Regulamento · ${marca}`;
   if (caminho.startsWith('/patrocinadores')) return `Patrocinadores · ${marca}`;
+  if (caminho.startsWith('/campeoes')) return `Sala de Campeões · ${marca}`;
   return `${marca} · Campeonato de Pais e Mestres do Abel`;
 }

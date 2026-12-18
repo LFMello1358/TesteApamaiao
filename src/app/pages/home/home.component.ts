@@ -10,6 +10,8 @@ import { TimeTurno } from '../../shared/models/campeonato.model';
 import { COMUNICADOS_2027, quandoBR, rotuloCategoria } from '../../shared/data/comunicados-2027';
 import { Patros3dComponent } from './patros-3d.component';
 import { ListasTemporadaComponent } from './listas-temporada.component';
+import { CartazCampeaoComponent } from '../campeoes/cartaz-campeao.component';
+import { ULTIMOS_CAMPEOES } from '../../shared/data/campeoes';
 import { Cat, HOME_TEMPORADA, JogoHome, hojeISO, jogoDestaque } from './dados-home';
 
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -68,12 +70,13 @@ function montarPainel(cat: Cat, agora: Date): Painel {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Patros3dComponent, ListasTemporadaComponent],
+  imports: [RouterLink, Patros3dComponent, ListasTemporadaComponent, CartazCampeaoComponent],
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit, OnDestroy {
+  readonly campeoes = ULTIMOS_CAMPEOES;
   readonly temporada = HOME_TEMPORADA;
   readonly linkInstagram = LINK_INSTAGRAM;
   readonly linkYoutube = LINK_YOUTUBE;

@@ -22,5 +22,6 @@ export const routes: Routes = [
     // Comunicados da diretoria (histórico e comunicado completo)
     { path: 'comunicados', loadComponent: () => import('./pages/comunicados/comunicados.component').then(m => m.ComunicadosComponent) },
     { path: 'comunicados/:id', loadComponent: () => import('./pages/comunicados/comunicados.component').then(m => m.ComunicadosComponent) },
+    { path: 'campeoes', loadComponent: () => import('./pages/campeoes/campeoes.component').then(m => m.CampeoesComponent) },
     { path: 'blog', redirectTo: '/noticias', pathMatch: 'full' },
 ];

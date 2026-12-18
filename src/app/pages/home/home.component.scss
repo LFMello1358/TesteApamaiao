@@ -450,3 +450,8 @@ h1 { display: grid; justify-items: center; gap: 2px; line-height: .9; }
 @keyframes some { from { opacity: 0; } }
 
 .listas-cat { margin-top: 20px; min-width: 0; }
+
+/* Campeões da última temporada: A e B lado a lado em qualquer tela */
+.cp-galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 3vw, 16px); align-items: start; }
+.cp-galeria > li { min-width: 0; }
+@media (min-width: 1000px) { .cp-galeria { max-width: 760px; } }
