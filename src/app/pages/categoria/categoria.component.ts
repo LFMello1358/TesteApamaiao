@@ -74,7 +74,8 @@ export class CategoriaComponent {
   readonly dataCurta = dataCurta;
   readonly ddmm = ddmm;
 
-  /** O Mata-mata (aba, chave, G8, zona de classificação) só aparece faltando 8 rodadas para acabar o 3º turno. */
+  /** Previsão do mata-mata (times na chave, G8, zona de classificação) só faltando 8 rodadas para acabar o 3º turno.
+   *  A aba Mata-mata fica aberta sempre, com os confrontos da planilha. */
   readonly mataLiberado = this.d.mataVisivel;
   readonly abaPadrao: Aba = this.d.final.vencedor && this.mataLiberado ? 'tabela'
     : this.d.quartas[0].timeA && this.mataLiberado ? 'mata-mata'
@@ -82,7 +83,6 @@ export class CategoriaComponent {
   readonly aba = toSignal(
     this.rota.queryParamMap.pipe(map(q => {
       const a = q.get('aba') as Aba | null;
-      if (a === 'mata-mata' && !this.mataLiberado) return 'tabela' as Aba; // ?aba= direto cai na tabela
       return a && ABAS.some(x => x.id === a) ? a : this.abaPadrao;
     })),
     { initialValue: this.abaPadrao },
@@ -264,7 +264,8 @@ export class CategoriaComponent {
     this.router.navigate([], { relativeTo: this.rota, queryParams: { aba, ...(time ? { time } : {}) }, replaceUrl: true });
   }
 
-  linkTime(nome: string): string[] { return rotaTime(this.serie, nome); }
+  /** Só time de verdade tem página; posição do sorteio ("TIME 3") fica sem link. */
+  linkTime(nome: string): string[] | null { return this.d.info[nome] ? rotaTime(this.serie, nome) : null; }
   escudo(nome: string): string { return this.d.info[nome]?.escudo ?? ''; }
   posicaoGeral(t: TimeTurno | null): number { return t ? this.d.geral.findIndex(x => x.name === t.name) + 1 : 0; }
 

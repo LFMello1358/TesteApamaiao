@@ -115,14 +115,19 @@ export interface DadosCategoria {
   escudo: Record<string, string>;
 }
 
-const alfa = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
+/** Posição do sorteio na tabela de jogos ("TIME 3"): não é time, não tem página. */
+const POSICAO_SORTEIO = /^TIME \d+$/;
+const alfa = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base', numeric: true });
 const ordenarTurno = (t: TimeTurno[]) => t.map(x => ({ ...x, players: [] })).sort(ordemTabela);
 
 function confronto(d: Duelo, fase: Fase, indice: number, ida: string, volta: string, hIda: string, hVolta: string): Confronto {
   // Quartas: timeA é o melhor colocado (4º em "4º x 5º"); a ida é na casa do pior (timeB).
   const pos = d.rotulo.match(/(\d+)º x (\d+)º/);
-  const nomeA = d.timeA?.name ?? (pos ? `${pos[1]}º colocado` : 'A definir');
-  const nomeB = d.timeB?.name ?? (pos ? `${pos[2]}º colocado` : 'A definir');
+  // Sem time definido, o nome segue a planilha (timeA = mando da ida nas semifinais).
+  const vaga = fase === 'semifinais' ? (indice === 0 ? ['Venc. 3º x 6º', 'Venc. 2º x 7º'] : ['Venc. 4º x 5º', 'Venc. 1º x 8º'])
+    : fase === 'final' ? ['Venc. Semifinal 1', 'Venc. Semifinal 2'] : ['A definir', 'A definir'];
+  const nomeA = d.timeA?.name ?? (pos ? `${pos[1]}º colocado` : vaga[0]);
+  const nomeB = d.timeB?.name ?? (pos ? `${pos[2]}º colocado` : vaga[1]);
   const totalA = d.completo ? d.placar.idaA! + d.placar.voltaA! : null;
   const totalB = d.completo ? d.placar.idaB! + d.placar.voltaB! : null;
   const empateAgregado = d.completo && totalA === totalB;
@@ -148,7 +153,8 @@ function montar(serie: Serie): DadosCategoria {
   const escudos = new Map<string, string>();
   for (const t of f.times) escudos.set(t.nome, t.escudo);
   for (const t of f.turnos.flat()) if (!escudos.has(t.name)) escudos.set(t.name, t.icon);
-  const nomesTimes = [...new Set([...f.turnos.flat().map(t => t.name), ...f.jogos.flatMap(j => [j.mandante, j.visitante])])].sort(alfa);
+  // Posição do sorteio ("TIME 3") só existe na tabela de jogos: não entra na classificação.
+  const nomesTimes = [...new Set([...f.turnos.flat().map(t => t.name), ...f.jogos.flatMap(j => [j.mandante, j.visitante])])].filter(n => !POSICAO_SORTEIO.test(n)).sort(alfa);
   const resultados: Jogo[] = f.jogos
     .filter(j => !!j.gols && j.gols[0] != null && j.gols[1] != null && j.data <= hoje)
     .map(j => ({ turno: j.turno, data: j.data, mandante: j.mandante, visitante: j.visitante, gols: j.gols as [number, number], ...(j.wo ? { wo: j.wo } : {}) }));
@@ -175,8 +181,8 @@ function montar(serie: Serie): DadosCategoria {
       corrida[c.nome] = { top8: c.top8, primeiro: c.primeiro, garantido: c.garantido };
     }
   }
-  // Sem jogo na 1ª fase, o chaveamento fica "a definir" (não monta com a tabela zerada).
-  const mm = montarMataMata(iniciada ? geral : [], f.placares);
+  // Antes da regra das 8 rodadas o chaveamento fica como na planilha ("4º colocado", "Venc. 2º x 7º"): sem previsão de times.
+  const mm = montarMataMata(iniciada && mataVisivel ? geral : [], f.placares);
 
   const vazio = { ida: { data: '', horario: '' }, volta: { data: '', horario: '' } };
   const mk = (d: Duelo, fase: Fase, i: number, c = vazio) => confronto(d, fase, i, c.ida.data, c.volta.data, c.ida.horario, c.volta.horario);
@@ -210,7 +216,7 @@ function montar(serie: Serie): DadosCategoria {
       { data: c.dataVolta, horario: c.horarioVolta, rotulo: `${nome} · volta`, mandante: m2, visitante: v2, golsM: gm2, golsV: gv2, ...ref },
     ];
   };
-  const jogosMataMata: JogoCartao[] = !mataVisivel ? [] : [
+  const jogosMataMata: JogoCartao[] = [
     ...quartas.flatMap((c, i) => pernas(c, `Quartas ${i + 1}`)),
     ...semifinais.flatMap((c, i) => pernas(c, `Semifinal ${i + 1}`)),
     ...pernas(final, 'Final'),
@@ -237,8 +243,9 @@ function montar(serie: Serie): DadosCategoria {
   const info: Record<string, TimeInfo> = {};
   for (const t of f.times) info[t.nome] = t;
   // times que só aparecem nas tabelas (sem cadastro): escudo da tabela, sem cores
-  for (const t of [...f.turnos.flat(), ...f.elenco]) info[t.name] ??= { nome: t.name, slug: slugTime(t.name), escudo: t.icon, cores: [] };
-  const nomes = new Set([...f.turnos.flat().map(t => t.name), ...f.jogos.flatMap(j => [j.mandante, j.visitante])]);
+  // (posição do sorteio, "TIME 3", não é time: fica sem página nem link)
+  for (const t of [...f.turnos.flat(), ...f.elenco]) if (!POSICAO_SORTEIO.test(t.name)) info[t.name] ??= { nome: t.name, slug: slugTime(t.name), escudo: t.icon, cores: [] };
+  const nomes = new Set([...f.elenco.map(t => t.name), ...f.turnos.flat().map(t => t.name), ...f.jogos.flatMap(j => [j.mandante, j.visitante])]);
   const times = [...nomes].filter(n => info[n]).sort(alfa).map(n => info[n]);
   const escudo: Record<string, string> = {};
   for (const n in info) escudo[n] = info[n].escudo;

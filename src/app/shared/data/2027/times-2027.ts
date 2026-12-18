@@ -4,7 +4,7 @@
 // Escudos: os OFICIAIS de cada clube (src/assets/img/2027/escudos-oficiais), uso autorizado pelos clubes.
 // Origem de cada arquivo: Wikimedia Commons / Wikipédia (lista em prototipo-escudos/escudos/fontes.md).
 
-export const AVISO_FICTICIO_2027 = 'Times fictícios: a tabela tem as datas oficiais de 2027, mas os times ainda não foram sorteados.';
+export const AVISO_FICTICIO_2027 = 'Os times ainda não foram sorteados: a tabela de jogos mostra a posição de cada um no sorteio (TIME 1 a TIME 11), com as datas oficiais de 2027.';
 
 export type PadraoUniforme = 'liso' | 'listras' | 'faixas' | 'diagonal';
 export interface Uniforme2027 { cores: string[]; padrao: PadraoUniforme; }

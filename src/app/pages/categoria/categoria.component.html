@@ -313,7 +313,7 @@
     }
 
     <!-- ===================== MATA-MATA ===================== -->
-    @if (aba() === 'mata-mata' && mataLiberado) {
+    @if (aba() === 'mata-mata') {
       <section class="painel" id="painel-mata-mata" aria-label="Mata-mata">
         <div class="painel-cab">
           <h2>Mata-mata</h2>
@@ -321,7 +321,7 @@
         </div>
 
         @if (!d.quartas[0].timeA) {
-          <p class="vazio-linha">Os confrontos saem quando terminar a fase de classificação. As datas já estão definidas.</p>
+          <p class="vazio-linha">Datas e cruzamentos oficiais. Os times de cada confronto aparecem quando faltarem 8 rodadas para acabar o 3º turno.</p>
         }
 
         <div class="chave">

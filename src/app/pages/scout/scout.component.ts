@@ -51,7 +51,7 @@ export class ScoutComponent {
   private readonly agenda = this.mataVisivel ? this.s.agenda : this.s.agenda.filter(j => !j.fase);
   readonly linkJogos = linkSecao(this.serie, 'jogos');
   readonly grupos = this.mataVisivel ? GRUPOS : GRUPOS.filter(g => g.id !== 'final');
-  readonly notas = NOTAS_FASE_FINAL_2027;
+  readonly notas = NOTAS_FASE_FINAL_2027[this.serie];
   readonly inicio = INICIO_TEMPORADA;
   readonly minProb = MIN_RESULTADOS_PROB;
   readonly vagas = VAGAS_MATA_MATA;

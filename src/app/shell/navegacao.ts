@@ -18,10 +18,9 @@ export const SECOES_CATEGORIA: { id: SecaoCategoria; rotulo: string; curto: stri
   { id: 'scout', rotulo: 'Scout e estatísticas', curto: 'Scout' },
 ];
 
-/** Seções visíveis da categoria: o mata-mata só aparece faltando 8 rodadas para acabar o 3º turno. */
-export function secoesDaSerie(serie: Serie) {
-  const mata = dadosCategoria(serie).mataVisivel;
-  return SECOES_CATEGORIA.filter(s => s.id !== 'mata-mata' || mata);
+/** Seções da categoria (o Mata-mata fica aberto desde o início, com os confrontos da planilha). */
+export function secoesDaSerie(_serie: Serie) {
+  return SECOES_CATEGORIA;
 }
 
 /** Caminho + query de uma seção da categoria (para [routerLink] + [queryParams]). */

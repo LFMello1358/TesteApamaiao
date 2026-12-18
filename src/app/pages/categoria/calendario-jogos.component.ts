@@ -107,8 +107,8 @@ export class CalendarioJogosComponent implements OnInit {
   /** Jogos do recorte atual (time escolhido ou todos). */
   readonly alvo = computed<ItemCal[]>(() => this.time() ? this.itensTime() : this.itens());
   readonly proximoTime = computed(() => this.itensTime().find(i => i.ev.data >= this.hoje) ?? null);
-  /** true também quando o mata-mata ainda está oculto (faltam mais de 8 rodadas): assim a nota sobre ele não aparece. */
-  readonly mataDefinido = computed(() => !this.d().mataVisivel || this.d().quartas.some(c => !!c.timeA));
+  /** Classificados do mata-mata já definidos (até lá, os jogos de um time não incluem as fases finais). */
+  readonly mataDefinido = computed(() => this.d().quartas.some(c => !!c.timeA));
 
   // ---------------------------------------------------------------- meses
   readonly meses = computed(() => {

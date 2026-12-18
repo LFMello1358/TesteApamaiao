@@ -1,8 +1,8 @@
 // Adaptadores da temporada 2027 nos MESMOS formatos que as páginas de 2026 já usam
 // (serie-a.data.ts, jogos-serie-a.ts, calendario-mata-mata.ts): para trocar de temporada,
 // a página só troca os imports.
-// Times FICTÍCIOS (sorteio ainda não saiu) e campeonato ainda não começou: tudo zerado.
-// Elencos vazios de propósito: os convocados reais só entram nos times depois do sorteio.
+// Sorteio ainda não saiu: classificação e elenco mostram as equipes (zeradas); a tabela de jogos
+// usa as posições da planilha (TIME 1 a TIME 11) e não tem ligação com elas.
 import { Artilheiro, Goleiro, Jogo, PlacaresMataMata, TimeElenco, TimeTurno } from '../../models/campeonato.model';
 import { TIMES_2027 } from './times-2027';
 import { FASE_FINAL_2027, Jogo2027, JOGOS_2027_A, JOGOS_2027_B } from './tabela-2027';
@@ -12,7 +12,6 @@ export interface CalendarioMataMata { quartas: DatasConfronto[]; semifinais: Dat
 
 /** Os 11 times em ordem alfabética (como nas tabelas de 2026). */
 const TIMES_ORDENADOS = [...TIMES_2027].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-
 function turnoZerado(): TimeTurno[] {
   return TIMES_ORDENADOS.map(t => ({
     name: t.nome, icon: t.escudo, points: 0, games: 0, wins: 0, draws: 0, losses: 0,
@@ -27,7 +26,7 @@ export const TURNO_1_2027_B: TimeTurno[] = turnoZerado();
 export const TURNO_2_2027_B: TimeTurno[] = turnoZerado();
 export const TURNO_3_2027_B: TimeTurno[] = turnoZerado();
 
-/** Elenco: times sem jogadores até o sorteio oficial. */
+/** Elenco: as equipes (fictícias) sem jogadores até o sorteio oficial. */
 export const ELENCO_2027_A: TimeElenco[] = turnoZerado();
 export const ELENCO_2027_B: TimeElenco[] = turnoZerado();
 
@@ -62,15 +61,15 @@ export const PLACARES_MATA_MATA_2027_A: PlacaresMataMata = placaresVazios();
 export const PLACARES_MATA_MATA_2027_B: PlacaresMataMata = placaresVazios();
 
 /**
- * Datas do mata-mata 2027 no formato de calendario-mata-mata.ts (iguais para A e B).
+ * Datas do mata-mata 2027 no formato de calendario-mata-mata.ts (cada categoria tem a sua).
  * Quartas na ordem da planilha: q1 = 4º×5º, q2 = 3º×6º, q3 = 2º×7º, q4 = 1º×8º.
  */
-function calendario(): CalendarioMataMata {
-  const datas = (fase: string, perna: string) => FASE_FINAL_2027.filter(j => j.fase === fase && j.perna === perna).map(j => j.data);
+function calendario(serie: 'A' | 'B'): CalendarioMataMata {
+  const datas = (fase: string, perna: string) => FASE_FINAL_2027[serie].filter(j => j.fase === fase && j.perna === perna).map(j => j.data);
   const par = (fase: string) => {
     const ida = datas(fase, 'ida'), volta = datas(fase, 'volta');
     return ida.map((d, i) => ({ ida: d, volta: volta[i] }));
   };
   return { quartas: par('quartas'), semifinais: par('semifinais'), final: par('final')[0] };
 }
-export const CALENDARIO_MATA_MATA_2027: Record<'A' | 'B', CalendarioMataMata> = { A: calendario(), B: calendario() };
+export const CALENDARIO_MATA_MATA_2027: Record<'A' | 'B', CalendarioMataMata> = { A: calendario('A'), B: calendario('B') };

@@ -63,9 +63,9 @@ export interface FonteSerie {
 
 const hhmm = (h: string) => /^\d{1,2}h$/.test(h) ? h.replace('h', ':00').padStart(5, '0') : h;
 
-function calendario2027(): CalendarioFinal {
+function calendario2027(serie: Serie): CalendarioFinal {
   const pernas = (fase: string, perna: string): Perna[] =>
-    FASE_FINAL_2027.filter(j => j.fase === fase && j.perna === perna).map(j => ({ data: j.data, horario: hhmm(j.horario) }));
+    FASE_FINAL_2027[serie].filter(j => j.fase === fase && j.perna === perna).map(j => ({ data: j.data, horario: hhmm(j.horario) }));
   const par = (fase: string) => {
     const ida = pernas(fase, 'ida'), volta = pernas(fase, 'volta');
     return ida.map((p, i) => ({ ida: p, volta: volta[i] ?? { data: '', horario: '' } }));
@@ -79,19 +79,18 @@ const TIMES: TimeInfo[] = TIMES_2027.map(t => ({
   uniforme: (v, l) => recorteUniforme(t.id, v, l),
 }));
 const BLOQUEIOS = BLOQUEIOS_2027.map(b => ({ data: b.data, rotulo: b.rotulo }));
-const CAL = calendario2027();
 
 export function dadosDaSerie(serie: Serie): FonteSerie {
-  const comum = { temporada: 2027, aviso: AVISO_FICTICIO_2027, times: TIMES, calendario: CAL, bloqueios: BLOQUEIOS, pdfs: [] };
+  const comum = { temporada: 2027, aviso: AVISO_FICTICIO_2027, times: TIMES, bloqueios: BLOQUEIOS, pdfs: [] };
   return serie === 'A'
     ? {
       ...comum,
-      turnos: [TURNO_1_2027_A, TURNO_2_2027_A, TURNO_3_2027_A], elenco: ELENCO_2027_A,
+      calendario: calendario2027('A'), turnos: [TURNO_1_2027_A, TURNO_2_2027_A, TURNO_3_2027_A], elenco: ELENCO_2027_A,
       artilharia: ARTILHARIA_2027_A, goleiros: GOLEIROS_2027_A, placares: PLACARES_MATA_MATA_2027_A, jogos: JOGOS_2027_A,
     }
     : {
       ...comum,
-      turnos: [TURNO_1_2027_B, TURNO_2_2027_B, TURNO_3_2027_B], elenco: ELENCO_2027_B,
+      calendario: calendario2027('B'), turnos: [TURNO_1_2027_B, TURNO_2_2027_B, TURNO_3_2027_B], elenco: ELENCO_2027_B,
       artilharia: ARTILHARIA_2027_B, goleiros: GOLEIROS_2027_B, placares: PLACARES_MATA_MATA_2027_B, jogos: JOGOS_2027_B,
     };
 }

@@ -43,5 +43,18 @@ export const CAMPEOES: TemporadaCampea[] = [
   },
 ];
 
+/** Hall da Fama: feitos únicos na história do APAMAIÃO. */
+export const HALL_DA_FAMA = [
+  {
+    nome: 'Fenômeno Xingu',
+    feito: 'Único campeão da Categoria A e da Categoria B no mesmo ano',
+    detalhe: 'Em 2026 levantou as duas taças: zagueiro da França na A e goleiro da Espanha na B.',
+    conquistas: ['Campeão da Categoria A pela França', 'Campeão da Categoria B pela Espanha', 'Goleiro menos vazado da Categoria B: 31 gols sofridos'],
+    noticia: 'xingu-fenomeno',
+    cartaz: { src: I + 'xingu-campeao-a-b.jpg', largura: 1122, altura: 1402, titulo: 'Xingu', legenda: 'Campeão da A e da B em 2026',
+      alt: 'Cartaz: Xingu coroado no trono, campeão nas Categorias A e B em 2026, pela França e pela Espanha' } as Cartaz,
+  },
+];
+
 /** Campeões da última temporada (A e B), para a home. */
 export const ULTIMOS_CAMPEOES = { ano: CAMPEOES[0].ano, A: CAMPEOES[0].A[0], B: CAMPEOES[0].B[0] };
