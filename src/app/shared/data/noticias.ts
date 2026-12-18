@@ -975,5 +975,66 @@ export const NOTICIAS: Noticia[] = [
       "🟨 Daniel (URU)",
       "Terceiro lugar: Uruguai"
     ]
+  },
+  {
+    "id": "a-final-volta",
+    "categoria": "A",
+    "tipo": "jogo",
+    "rodada": "Final · volta",
+    "data": "2026-12-17",
+    "titulo": "O Rei foi coroado! França vira a final com 5 a 1 na Argentina e é campeã da Categoria A",
+    "linhaFina": "Depois de perder por 3 a 0 na ida, a França faz cinco, Topiquinho marca duas vezes, Luiz Fellipe fecha com 37 gols no ano e o título vem por 5 a 4 no agregado",
+    "chapeu": "Final · volta",
+    "jogo": {
+      "mandante": "França",
+      "visitante": "Argentina",
+      "placarMandante": 5,
+      "placarVisitante": 1
+    },
+    "corpo": [
+      "A pergunta da semana ganhou resposta em campo: o Rei deu a volta por cima. Em 17 de dezembro, a França goleou a Argentina por 5 a 1 e transformou o 3 a 0 sofrido na ida em um título por 5 a 4 no agregado. É a campeã da Categoria A do APAMAIÃO 2026.",
+      "A França precisava vencer por três gols de diferença e fez quatro. Abriu o placar ainda no primeiro tempo, voltou do intervalo com a vantagem e, no segundo tempo, passou a máquina: a Argentina descontou, mas viu a França chegar ao 3 a 1 antes da metade da etapa e ao 4 a 1 pouco depois. O quinto foi um presente de Flavinho, que mandou contra o próprio gol.",
+      "Entre os gols de verdade, Topiquinho foi o grande nome da noite, com dois, e chegou a 24 na temporada. Reseck também marcou e foi a 8. E Luiz Fellipe, o Caça-Rato, o Rei, fez o dele na hora certa: foi a 37 gols em 2026 e fecha o ano como o maior artilheiro da Categoria A, quatro à frente de Luizinho Costela.",
+      "A Argentina, que tinha construído a vantagem da ida com dois gols de Rafael Almeida e um de Alexandre, ainda descontou com Rafael, que chegou a 12 gols no ano. Perde a taça, mas termina a temporada de cabeça erguida: chegou à final passando por Alemanha e Espanha.",
+      "A noite teve ainda oito amarelos: Gilmar, Xingu, Rico, Topiquinho e Luiz Fellipe, pela França, e Somália, Victor Careca e Caroço, pela Argentina."
+    ],
+    "destaques": [
+      "🏆 França, campeã da Categoria A 2026",
+      "⚽ Topiquinho (FRA) — 2 gols · 24 no ano",
+      "⚽ Reseck (FRA) · Luiz Fellipe (FRA) — 37 gols no ano, artilheiro da categoria",
+      "⚽ Flavinho (ARG) — gol contra",
+      "⚽ Rafael Almeida (ARG) — 12 gols no ano",
+      "🟨 Gilmar · Xingu · Rico · Topiquinho · Luiz Fellipe (FRA) · Somália · Victor Careca · Caroço (ARG)",
+      "Agregado: França 5 × 4 Argentina · Ida 0 × 3 · Volta 5 × 1"
+    ]
+  },
+  {
+    "id": "a-terceiro",
+    "categoria": "A",
+    "tipo": "jogo",
+    "rodada": "Final · volta",
+    "data": "2026-12-17",
+    "titulo": "Espanha e Inglaterra empatam em 2 a 2, e a Espanha fica com o terceiro lugar da Categoria A",
+    "linhaFina": "Luizinho Costela e Bruno Pão marcam dois cada; o critério de desempate dá o bronze aos espanhóis, que terminaram a primeira fase na frente",
+    "chapeu": "Terceiro lugar · Categoria A",
+    "jogo": {
+      "mandante": "Espanha",
+      "visitante": "Inglaterra",
+      "placarMandante": 2,
+      "placarVisitante": 2
+    },
+    "corpo": [
+      "O terceiro lugar da Categoria A foi decidido no critério de desempate. Em 17 de dezembro, Espanha e Inglaterra empataram por 2 a 2 em um jogo movimentado, e o bronze ficou com os espanhóis, melhor colocados na primeira fase.",
+      "A Espanha saiu na frente ainda no primeiro tempo, mas a Inglaterra reagiu e o jogo ficou franco: no segundo tempo já estava 2 a 2, e nenhum dos dois conseguiu desempatar nos minutos finais.",
+      "O duelo dos artilheiros foi o prato principal da noite. Luizinho Costela fez os dois da Espanha e chegou a 33 gols na temporada, o vice-artilheiro da categoria. Do outro lado, Bruno Pão também marcou duas vezes e foi a 10.",
+      "Mauricio Batata, da Espanha, e Allan Titonelli, da Inglaterra, receberam amarelo.",
+      "A Inglaterra termina com a cabeça erguida: oitava colocada na primeira fase, derrubou o líder Uruguai nas quartas e chegou à semifinal."
+    ],
+    "destaques": [
+      "⚽ Luizinho Costela (ESP) — 2 gols · 33 no ano, vice-artilheiro",
+      "⚽ Bruno Pão (ING) — 2 gols",
+      "🟨 Mauricio Batata (ESP) · Allan Titonelli (ING)",
+      "Terceiro lugar: Espanha (vantagem do empate)"
+    ]
   }
 ];
