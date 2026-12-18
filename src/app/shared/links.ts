@@ -8,3 +8,5 @@ export const PRAZO_PRE_INSCRICAO_2027 = new Date(2026, 10, 18, 23, 59, 59); // 1
 
 // Peneira obrigatória do APAMAIÃO 2027 (aviso some depois do fim do dia).
 export const PENEIRA_2027 = new Date(2026, 10, 30, 23, 59, 59); // 30/11/2026, seg.: Cat. B 20h, Cat. A 21h
+
+export const FESTA_2026 = new Date(2026, 11, 19, 23, 59, 59); // sáb. 19/12/2026, 20h, Praia Clube São Francisco

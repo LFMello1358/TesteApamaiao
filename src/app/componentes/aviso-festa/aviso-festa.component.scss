@@ -1,0 +1,20 @@
+// O convite é a própria arte: o modal só a enquadra.
+.festa {
+  width: min(440px, calc(100vw - 24px));
+  background: #0b1f3a;
+  line-height: 0;
+
+  img { display: block; width: 100%; height: auto; }
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// o X claro some em cima da arte escura sem ajuda: dá um fundo sólido
+.festa .fechar { background: rgba(0, 0, 0, 0.55); }

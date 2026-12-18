@@ -1,0 +1,36 @@
+<app-componets></app-componets>
+
+<main class="sala">
+  <header class="capa">
+    <span class="selo"><mat-icon aria-hidden="true">emoji_events</mat-icon> Hall da fama</span>
+    <h1>Sala de <span>Campeões</span></h1>
+    <p>Quem levantou a taça em cada temporada do APAMAIÃO, separado por categoria.</p>
+  </header>
+
+  @for (t of temporadas; track t.ano) {
+    <section [attr.aria-labelledby]="'temp-' + t.ano">
+      <h2 [id]="'temp-' + t.ano">Campeões de {{ t.ano }}</h2>
+      <div class="cartazes">
+        @for (c of t.cartazes; track c.src) {
+          <a class="cartaz" [href]="c.src" target="_blank" rel="noopener" [attr.aria-label]="'Abrir cartaz: ' + c.alt">
+            <img [src]="c.src" [alt]="c.alt" loading="lazy" />
+            <span class="rotulo">{{ c.rotulo }} <mat-icon aria-hidden="true">open_in_full</mat-icon></span>
+          </a>
+        }
+      </div>
+
+      @if (t.destaque) {
+        <div class="xingu">
+          <h3><mat-icon aria-hidden="true">sports_handball</mat-icon> Fenômeno Xingu · campeão nas duas categorias</h3>
+          <div class="cartazes">
+            @for (x of xingu; track x.src) {
+              <a class="cartaz" [href]="x.src" target="_blank" rel="noopener" [attr.aria-label]="'Abrir cartaz: ' + x.alt">
+                <img [src]="x.src" [alt]="x.alt" loading="lazy" />
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+</main>

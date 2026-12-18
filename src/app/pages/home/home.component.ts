@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, HostListener, OnDestroy, OnInit, co
 import { SharedModule } from '../../shared/shared.module';
 import { ComponetsComponent } from '../../componentes/componets/componets.component';
 import { AvisoInscricaoComponent } from '../../componentes/aviso-inscricao/aviso-inscricao.component';
+import { AvisoFestaComponent } from '../../componentes/aviso-festa/aviso-festa.component';
 import { AvisoPeneiraComponent } from '../../componentes/aviso-peneira/aviso-peneira.component';
 import { TimeTurno } from '../../shared/models/campeonato.model';
 import { TURNO_1_SERIE_A, TURNO_2_SERIE_A, TURNO_3_SERIE_A } from '../../shared/data/serie-a.data';
@@ -34,7 +35,7 @@ function numerosDaTemporada(): { valor: string; rotulo: string }[] {
 
 @Component({
   selector: 'app-home',
-  imports: [SharedModule, ComponetsComponent, AvisoInscricaoComponent, AvisoPeneiraComponent],
+  imports: [SharedModule, ComponetsComponent, AvisoInscricaoComponent, AvisoPeneiraComponent, AvisoFestaComponent],
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.scss'
@@ -45,8 +46,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly linkYoutube = LINK_YOUTUBE;
 
   readonly cartazes = [
-    { categoria: 'Categoria A', src: 'assets/img/JogosMataMataA.jpg' },
-    { categoria: 'Categoria B', src: 'assets/img/JogosMataMataB.jpg' },
+    { categoria: 'Categoria A · França', src: 'assets/img/campeao-2026-franca-a.jpg' },
+    { categoria: 'Categoria B · Espanha', src: 'assets/img/campeao-2026-espanha-b.jpg' },
   ];
 
   readonly patrocinadores: Patrocinador[] = embaralhar([

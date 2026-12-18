@@ -863,3 +863,22 @@ $gold: #f2c14e;
 @media (prefers-reduced-motion: reduce) {
   .convocados-home .conv-brilho, .conv-botao.destaque { animation: none; }
 }
+
+.sala-link {
+  margin: 20px 0 0;
+  text-align: center;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: $green;
+    color: $white;
+    font-weight: 800;
+    text-decoration: none;
+    &:hover { background: $green-deep; }
+    &:focus-visible { outline: 3px solid $green-light; outline-offset: 3px; }
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  }
+}

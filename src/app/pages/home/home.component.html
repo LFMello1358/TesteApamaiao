@@ -5,6 +5,7 @@
   <app-aviso-inscricao></app-aviso-inscricao>
   <!-- PENEIRA 2027: aviso institucional (modal ao entrar + faixa; some depois de 30/11) -->
   <app-aviso-peneira></app-aviso-peneira>
+  <app-aviso-festa></app-aviso-festa>
 
   <!-- CONVOCADOS 2027: destaque da lista oficial de selecionados -->
   <section class="convocados-home" aria-labelledby="convocados-home-titulo">
@@ -194,16 +195,17 @@
   <section class="secao">
     <header class="secao-topo">
       <span class="secao-tag">Galeria</span>
-      <h2>Campeões de 2025</h2>
+      <h2>Campeões de 2026</h2>
     </header>
 
     <div class="cartazes">
       @for (c of cartazes; track c.categoria) {
-        <a class="cartaz" [href]="c.src" target="_blank" rel="noopener" [attr.aria-label]="'Abrir cartaz do campeão da ' + c.categoria">
-          <img [src]="c.src" [alt]="'Campeão de 2025 da ' + c.categoria" loading="lazy" />
+        <a class="cartaz" [href]="c.src" target="_blank" rel="noopener" [attr.aria-label]="'Abrir cartaz do campeão: ' + c.categoria">
+          <img [src]="c.src" [alt]="'Campeão de 2026, ' + c.categoria" loading="lazy" />
           <span class="cartaz-rotulo">{{ c.categoria }} <mat-icon aria-hidden="true">open_in_full</mat-icon></span>
         </a>
       }
     </div>
+    <p class="sala-link"><a routerLink="/sala-de-campeoes">Ver a Sala de Campeões <mat-icon aria-hidden="true">arrow_forward</mat-icon></a></p>
   </section>
 </main>

@@ -1,0 +1,22 @@
+@if (ativo) {
+  <button type="button" class="faixa" (click)="abrir()">
+    <span class="faixa-pulso" aria-hidden="true"></span>
+    <span class="faixa-texto">
+      <strong>Festa de encerramento APAMAIÃO 2026</strong>
+      <span>Sábado, 19/12 · 20h · Praia Clube São Francisco</span>
+    </span>
+    <span class="faixa-acao">Ver convite <mat-icon aria-hidden="true">chevron_right</mat-icon></span>
+  </button>
+
+  @if (aberto()) {
+    <div class="fundo" (click)="fechar()"></div>
+    <div class="modal festa" role="dialog" aria-modal="true" aria-labelledby="festa-titulo">
+      <button type="button" class="fechar" (click)="fechar()" aria-label="Fechar convite">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+      <h2 id="festa-titulo" class="so-leitor">Festa de encerramento do APAMAIÃO 2026</h2>
+      <img src="assets/img/festa-encerramento-2026.jpg"
+           alt="Festa de encerramento APAMAIÃO 2026, sábado 19 de dezembro às 20h, Praia Clube São Francisco, com música ao vivo de Júlia e Greg e buffet. Vendas de convites encerradas." />
+    </div>
+  }
+}
